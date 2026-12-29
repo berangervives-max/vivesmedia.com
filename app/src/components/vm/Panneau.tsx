@@ -3,10 +3,10 @@ import Link from 'next/link'
 
 // Projets dont on a les deux écrans en haute définition : ils s’ouvrent en pleine largeur, sur leur propre couleur.
 export const VUES: Record<string, { fond: string; pc: string; mobile: string }> = {
-  'vives-reports': { fond: '#14373b', pc: 'vives-reports', mobile: 'vives-reports-mobile' },
-  'yannis-amielh': { fond: '#7d1410', pc: 'yannis', mobile: 'yannis-mobile' },
-  'marine-caro': { fond: '#2a3d60', pc: 'marine', mobile: 'marine-mobile' },
-  stoop: { fond: '#4d2f1a', pc: 'stoop', mobile: 'stoop-mobile' },
+  'vives-reports': { fond: '#16211f', pc: 'vives-reports', mobile: 'vives-reports-mobile' },
+  'yannis-amielh': { fond: '#211615', pc: 'yannis', mobile: 'yannis-mobile' },
+  'marine-caro': { fond: '#171c26', pc: 'marine', mobile: 'marine-mobile' },
+  stoop: { fond: '#1f1a15', pc: 'stoop', mobile: 'stoop-mobile' },
 }
 export default function Panneau({ p, statut }: { p: { name: string; href: string; secteur: string }; statut?: string }) {
   const v = VUES[p.href.split('/').pop()!]

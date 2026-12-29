@@ -51,7 +51,7 @@ export default function Methode({ etapes }: { etapes: Etape[] }) {
           <svg className="vm-m-plan" viewBox="0 0 1440 900" aria-hidden="true">
             <rect width="1440" height="900" fill="#f1f2f4" />
             <path d="M720 250V400M240 480V400H1200V480M720 400V480" stroke="#101114" strokeWidth="6" fill="none" />
-            <rect x="540" y="130" width="360" height="130" rx="14" fill="#ff5c22" /><text x="720" y="212" textAnchor="middle">Accueil</text>
+            <rect x="540" y="130" width="360" height="130" rx="14" fill="#141414" /><text x="720" y="212" textAnchor="middle" fill="#fff">Accueil</text>
             {['Visites', 'Rome', 'Réserver'].map((t, i) => <g key={t}><rect x={80 + i * 480} y="480" width="320" height="230" rx="14" fill="#fff" stroke="#101114" strokeWidth="6" /><text x={240 + i * 480} y="612" textAnchor="middle">{t}</text></g>)}
           </svg>
           <div className="vm-m-brief">

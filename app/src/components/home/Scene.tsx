@@ -8,10 +8,10 @@ import { openBooking } from '@/lib/booking'
 
 const E = '/images/vm/ecrans/'
 const PROJETS = [
-  { slug: 'vives-reports', nom: ['Vives', 'Reports'], statut: 'Site client', texte: 'Un guide touristique à Rome reçoit ses demandes de visite en ligne, en quatre langues.', fond: '#14373b', url: 'vivesreports.com', pc: ['vives-reports'], mobile: 'vives-reports-mobile' },
-  { slug: 'yannis-amielh', nom: ['Yannis', 'Amielh'], statut: 'Site client', texte: 'Le book d’un mannequin, avec le bouton de booking toujours sous le pouce.', fond: '#7d1410', url: 'yannis-portfolio-xi.vercel.app', pc: ['yannis', 'yannis-2'], mobile: 'yannis-mobile' },
-  { slug: 'marine-caro', nom: ['Marine', 'Caro'], statut: 'Concept', texte: 'Une architecte en Provence : ses maisons d’abord, le premier rendez-vous ensuite.', fond: '#2a3d60', url: 'concept', pc: ['marine'], mobile: 'marine-mobile' },
-  { slug: 'stoop', nom: ['Stoop'], statut: 'Concept', texte: 'Un transporteur international, présenté en anglais, avec une seule action par écran.', fond: '#4d2f1a', url: 'concept', pc: ['stoop'], mobile: 'stoop-mobile' },
+  { slug: 'vives-reports', nom: ['Vives', 'Reports'], statut: 'Site client', texte: 'Un guide touristique à Rome reçoit ses demandes de visite en ligne, en quatre langues.', fond: '#16211f', url: 'vivesreports.com', pc: ['vives-reports'], mobile: 'vives-reports-mobile' },
+  { slug: 'yannis-amielh', nom: ['Yannis', 'Amielh'], statut: 'Site client', texte: 'Le book d’un mannequin, avec le bouton de booking toujours sous le pouce.', fond: '#211615', url: 'yannis-portfolio-xi.vercel.app', pc: ['yannis', 'yannis-2'], mobile: 'yannis-mobile' },
+  { slug: 'marine-caro', nom: ['Marine', 'Caro'], statut: 'Concept', texte: 'Une architecte en Provence : ses maisons d’abord, le premier rendez-vous ensuite.', fond: '#171c26', url: 'concept', pc: ['marine'], mobile: 'marine-mobile' },
+  { slug: 'stoop', nom: ['Stoop'], statut: 'Concept', texte: 'Un transporteur international, présenté en anglais, avec une seule action par écran.', fond: '#1f1a15', url: 'concept', pc: ['stoop'], mobile: 'stoop-mobile' },
 ]
 const HERO = 0.75 // part d’écran que dure l’ouverture
 const PAS = 0.85 // part d’écran que dure chaque projet

@@ -6,7 +6,7 @@ import { BOOKING, BOOKING_EVENT } from '@/lib/booking'
 import { track } from '@/lib/analytics'
 
 // Un seul planning : le visiteur choisit un créneau, pas un outil.
-const PLANNING = `${BOOKING.calendly}?hide_gdpr_banner=1&embed_type=Inline&primary_color=ff5c22`
+const PLANNING = `${BOOKING.calendly}?hide_gdpr_banner=1&embed_type=Inline&primary_color=141414`
 
 export default function BookingModal() {
   const [open, setOpen] = useState(false)

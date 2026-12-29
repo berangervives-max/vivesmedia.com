@@ -41,7 +41,7 @@ const Photo = ({ n }: { n: string }) => <Image src={`${P}${n}.webp`} alt="" widt
 
 /** Une gamme qu’on filtre, puis un devis demandé depuis la fiche. */
 export function Catalogue() {
-  const L = [['chene', 'Chêne clair'], ['noir', 'Laine noire'], ['lin', 'Lin naturel'], ['olive', 'Laine olive'], ['terre', 'Terre cuite'], ['pot', 'Émail orange']]
+  const L = [['chene', 'Chêne clair'], ['noir', 'Laine noire'], ['lin', 'Lin naturel'], ['olive', 'Laine olive'], ['terre', 'Terre cuite'], ['vase', 'Grès vert']]
   return (
     <div className="v-ca" role="img" aria-label="Exemple de catalogue de matières filtré par type, avec une demande de devis">
       <p aria-hidden="true"><b>Tissus</b><span>Bois</span><span>Terre</span></p>
@@ -54,9 +54,9 @@ export function Catalogue() {
 export function Panier() {
   return (
     <div className="v-pa" role="img" aria-label="Exemple de commande payée dans une boutique en ligne">
-      <div aria-hidden="true"><Photo n="pot" /></div>
+      <div aria-hidden="true"><Photo n="vase" /></div>
       <div aria-hidden="true">
-        <b>Pot en émail</b><span>39 €</span>
+        <b>Vase en grès</b><span>39 €</span>
         <ul><li>Quantité<b>2</b></li><li>Livraison<b>Offerte</b></li><li>Total<b>78 €</b></li></ul>
         <p>Payer 78 €</p><p><Check />Commande payée</p>
       </div>

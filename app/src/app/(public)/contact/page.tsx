@@ -277,7 +277,7 @@ export default function ContactPage() {
                 <input value={rTel} onChange={e => setRTel(e.target.value)} required inputMode="tel" aria-label="Téléphone" autoComplete="tel" placeholder="Téléphone"
                   className="vm-champ" />
                 <button type="submit" disabled={rStatus === 'loading' || !rNom || !rTel}
-                  className="vm-btn">
+                  className="vm-btn vm-btn-rappel">
                   {rStatus === 'loading' ? '…' : 'Être rappelé'}
                 </button>
               </form>
