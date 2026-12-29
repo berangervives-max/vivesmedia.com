@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { createServiceClient } from '@/lib/supabase'
 import { annulerNonPartis, lireReglages, opposer } from '@/lib/prospection'
+import { ADMIN } from '@/services/email.service'
 
 // Actions du back-office sur les envois de prospection (administrateur seul).
 // GET  : réglages + envois avec leur fiche.
@@ -10,7 +11,7 @@ import { annulerNonPartis, lireReglages, opposer } from '@/lib/prospection'
 async function admin() {
   const sb = await createServerSupabaseClient()
   const { data: { user } } = await sb.auth.getUser()
-  return !!process.env.ADMIN_EMAIL && user?.email === process.env.ADMIN_EMAIL
+  return user?.email === (process.env.ADMIN_EMAIL || ADMIN)
 }
 const refus = () => NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
 const NON_PARTIS = ['a_valider', 'valide', 'erreur']

@@ -2,7 +2,7 @@ import 'server-only'
 import { createServiceClient } from '@/lib/supabase'
 import { submitGoogle } from '@/lib/indexing'
 import { envoyerDus, lireReglages } from '@/lib/prospection'
-import { sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
+import { ADMIN, sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
 
 // ── Moteur d'automatisations ──────────────────────────────────────────────
 // Registre déclaratif d'automatisations classées par onglet. Toutes tournent
@@ -68,7 +68,7 @@ async function toutesLesFiches<T>(sb: Sb, colonnes: string, statut?: string): Pr
 // Les essais faits avec les adresses de l'agence ne créent pas de fiche client.
 async function emailsConnus(sb: Sb): Promise<Set<string>> {
   const fiches = await toutesLesFiches<{ email: string | null }>(sb, 'email')
-  const internes = [process.env.ADMIN_EMAIL, process.env.PROSPECT_NOTIFY_EMAIL]
+  const internes = [ADMIN,process.env.PROSPECT_NOTIFY_EMAIL]
   return new Set([...internes, ...fiches.map(c => c.email)].map(e => (e || '').trim().toLowerCase()))
 }
 
