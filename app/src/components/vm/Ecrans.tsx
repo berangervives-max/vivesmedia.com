@@ -14,5 +14,5 @@ export function Telephone({ children, className = '' }: { children: React.ReactN
 }
 
 export function Capture({ src, alt, sizes, priority }: { src: string; alt: string; sizes: string; priority?: boolean }) {
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="vm-cap" />
+  return <Image quality={90} src={src} alt={alt} fill sizes={sizes} priority={priority} className="vm-cap" />
 }

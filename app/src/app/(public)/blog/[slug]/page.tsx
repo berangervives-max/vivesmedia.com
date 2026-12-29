@@ -149,7 +149,7 @@ export default async function BlogArticlePage({ params }: Props) {
               <p className="text-lg leading-relaxed text-muted-foreground">{article.extrait}</p>
             )}
             <div className="mt-6 flex items-center gap-3">
-              <img src="/images/vm/portrait.webp" alt="" className="h-12 w-12 shrink-0 rounded-md bg-[#e9e9e6] object-cover object-top" />
+              <img src="/images/vm/beranger.webp" alt="" className="h-12 w-12 shrink-0 rounded-md bg-[#e9e9e6] object-cover object-top" />
               <div className="text-sm">
                 <p className="font-semibold text-foreground">Béranger Vivès</p>
                 <p className="text-muted-foreground">Fondateur de Vives Media</p>

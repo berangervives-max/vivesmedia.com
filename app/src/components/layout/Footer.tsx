@@ -6,6 +6,7 @@ import { track } from '@/lib/analytics'
 
 const NAV = [
   { label: 'Réalisations', href: '/realisations' },
+  { label: 'Résultats', href: '/resultats' },
   { label: 'Méthode', href: '/methode' },
   { label: 'Tarifs', href: '/tarifs' },
   { label: 'À propos', href: '/a-propos' },

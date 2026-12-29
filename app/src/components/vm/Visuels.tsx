@@ -9,7 +9,7 @@ const Google = () => <svg viewBox="0 0 48 48" aria-label="Google" role="img"><pa
 export function Eventail() {
   return (
     <div className="v-ev">
-      {['yannis-mobile', 'vives-reports-mobile', 'marine-mobile'].map(x => <div key={x}><Image src={`${E}${x}.webp`} alt="" width={900} height={1948} sizes="(max-width: 900px) 40vw, 18vw" /></div>)}
+      {['yannis-mobile', 'vives-reports-mobile', 'marine-mobile'].map(x => <div key={x}><Image quality={90} src={`${E}${x}.webp`} alt="" width={900} height={1948} sizes="(max-width: 900px) 40vw, 18vw" /></div>)}
     </div>
   )
 }
@@ -37,7 +37,7 @@ export function Suivi() {
 }
 
 const P = '/images/vm/matieres/'
-const Photo = ({ n }: { n: string }) => <Image src={`${P}${n}.webp`} alt="" width={360} height={360} sizes="200px" loading="eager" />
+const Photo = ({ n }: { n: string }) => <Image quality={90} src={`${P}${n}.webp`} alt="" width={360} height={360} sizes="200px" loading="eager" />
 
 /** Une gamme qu’on filtre, puis un devis demandé depuis la fiche. */
 export function Catalogue() {
@@ -75,7 +75,7 @@ export function Verticales() {
   return (
     <div className="v-ve" role="img" aria-label="Exemples de vidéos verticales pour les réseaux sociaux">
       <div aria-hidden="true"><b>3 erreurs sur votre devis</b></div>
-      <div aria-hidden="true"><Image src="/images/vm/portrait.webp" alt="" width={1107} height={1200} sizes="260px" /><b>Je réponds en une minute</b></div>
+      <div aria-hidden="true"><Image quality={90} src="/images/vm/beranger.webp" alt="" width={1000} height={1250} sizes="260px" /><b>Je réponds en une minute</b></div>
       <div aria-hidden="true"><Photo n="terre" /><b>D’où vient cette terre ?</b></div>
     </div>
   )

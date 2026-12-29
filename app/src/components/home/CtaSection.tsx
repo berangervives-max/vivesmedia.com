@@ -16,7 +16,7 @@ export default function CtaSection({ sansPhoto = false }: { sansPhoto?: boolean 
             <button type="button" onClick={openBooking} className="vm-btn vm-btn-l">Réserver un appel</button>
           </div>
         </div>
-        {!sansPhoto && <div className="fi-p"><Image src="/images/vm/portrait.webp" alt="Béranger Vivès" width={1107} height={1200} sizes="(max-width: 900px) 100vw, 45vw" /></div>}
+        {!sansPhoto && <figure className="fi-p"><span><Image quality={90} src="/images/vm/beranger.webp" alt="Portrait de Béranger Vivès" width={1000} height={1250} sizes="(max-width: 900px) 100vw, 32vw" /></span><figcaption><b>Béranger Vivès</b>C’est moi qui vous réponds.</figcaption></figure>}
       </div>
     </section>
   )

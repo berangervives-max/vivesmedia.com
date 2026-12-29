@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
-import Scene from '@/components/home/Scene'
+import Ouverture from '@/components/home/Ouverture'
+import Projets from '@/components/home/Projets'
+import Resultats from '@/components/home/Resultats'
+import Pile from '@/components/home/Pile'
 import Manifeste from '@/components/home/Manifeste'
 import Besoins from '@/components/home/Besoins'
 import Delais from '@/components/home/Delais'
@@ -20,7 +23,11 @@ export default async function HomePage() {
   const offres = await getOffres()
   return (
     <>
-      <Scene />
+      <Pile>
+        <Ouverture />
+        <Resultats />
+        <Projets />
+      </Pile>
       <Manifeste />
       <Besoins />
       <Delais />

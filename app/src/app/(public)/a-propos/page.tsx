@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Factory } from 'lucide-react'
 import { Ouverture } from '@/components/vm/Blocs'
 import CtaSection from '@/components/home/CtaSection'
 
@@ -17,6 +17,7 @@ const PARCOURS = [
   { quand: '2021 à 2022', titre: 'Hurier Moto', texte: 'Réseaux sociaux, stratégie et créations graphiques d’une concession moto à Cavaillon.', logo: L + 'hurier-moto.jpg' },
   { quand: '2022 à 2023', titre: 'Ducati, à Avignon', texte: 'Site, annonces, photos et vidéos de la concession, satisfaction des clients.', logo: L + 'ducati.png' },
   { quand: '2023 à 2025', titre: 'Matos Import', texte: 'Boutique en ligne PrestaShop de matériel nautique : site, campagnes, emails et événements.', logo: L + 'matos-import.png' },
+  { quand: 'Depuis 2026', titre: 'Groupe industriel', texte: 'En parallèle de l’agence : référencement, HubSpot, Power BI, parcours client et connecteur IA.', logo: '' },
   { quand: 'Depuis 2025', titre: 'Vives Media', texte: 'Je mets ce que j’ai appris en entreprise au service des artisans, des commerces et des marques.', logo: '/images/vm/logo-nuit.svg' },
 ]
 const O = '/images/vm/outils/'
@@ -37,7 +38,7 @@ export default function AProposPage() {
       <Ouverture
         titre="Béranger Vivès"
         texte="Je conçois, j’écris et je développe des sites internet à Avignon. Je viens du marketing et de l’e-commerce, donc je pense d’abord à ce que votre site doit vous rapporter."
-        visuel={<div className="vm-ouv-b"><Image src="/images/vm/portrait.webp" alt="Portrait de Béranger Vivès" width={1107} height={1200} priority sizes="(max-width: 900px) 70vw, 40vw" /></div>}
+        visuel={<div className="vm-ouv-b"><Image quality={90} src="/images/vm/beranger.webp" alt="Portrait de Béranger Vivès" width={1000} height={1250} priority sizes="(max-width: 900px) 70vw, 40vw" /></div>}
       >
         <div className="vm-cta"><Link href="/contact" className="vm-btn">Me parler de votre projet <ArrowRight aria-hidden /></Link><a href="https://www.linkedin.com/in/b%C3%A9ranger-viv%C3%A8s-3397b61aa/" target="_blank" rel="noopener noreferrer" className="vm-btn vm-btn-l">LinkedIn</a></div>
       </Ouverture>
@@ -46,8 +47,9 @@ export default function AProposPage() {
         <div className="vm-w">
           <div className="vm-tete"><h2>J’ai travaillé côté client avant de travailler pour vous</h2></div>
           <ol className="vm-pas vm-pas-l">
-            {PARCOURS.map(p => <li key={p.titre}><span className="vm-pas-i"><Image src={p.logo} alt="" width={160} height={80} unoptimized={p.logo.endsWith('.svg')} /></span><b>{p.quand}</b><h3>{p.titre}</h3><p>{p.texte}</p></li>)}
+            {PARCOURS.map(p => <li key={p.titre}><span className="vm-pas-i">{p.logo ? <Image quality={90} src={p.logo} alt="" width={160} height={80} unoptimized={p.logo.endsWith('.svg')} /> : <Factory aria-hidden strokeWidth={1.4} />}</span><b>{p.quand}</b><h3>{p.titre}</h3><p>{p.texte}</p></li>)}
           </ol>
+          <p className="ap-r"><Link href="/resultats" className="vm-btn">Voir mes résultats en entreprise <ArrowRight aria-hidden /></Link></p>
         </div>
       </section>
 
@@ -55,7 +57,7 @@ export default function AProposPage() {
         <div className="vm-w">
           <div className="vm-tete"><h2>Les outils que j’utilise</h2><p>Je choisis l’outil selon votre projet et ce que vous voulez pouvoir modifier vous-même.</p></div>
           <div className="vm-outils">
-            {OUTILS.map(g => <div key={g.titre}><h3>{g.titre}</h3><ul>{g.logos.map(([n, src]) => <li key={n}><Image src={src} alt="" width={32} height={32} unoptimized />{n}</li>)}</ul></div>)}
+            {OUTILS.map(g => <div key={g.titre}><h3>{g.titre}</h3><ul>{g.logos.map(([n, src]) => <li key={n}><Image quality={90} src={src} alt="" width={32} height={32} unoptimized />{n}</li>)}</ul></div>)}
           </div>
         </div>
       </section>

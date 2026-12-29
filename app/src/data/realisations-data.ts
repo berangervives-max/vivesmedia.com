@@ -189,7 +189,7 @@ export const REALISATIONS_DATA: RealisationData[] = [
     ],
     stack: ['Framer'],
     services: [VITRINE, { label: 'Automatisation', href: '/services/crm-automatisation' }],
-    palette: [{ hex: '#0F2C3C', name: 'Bleu nuit' }, { hex: '#D4891A', name: 'Ambre' }, { hex: '#FEF3DC', name: 'Ambre clair' }, { hex: '#FAFAF8', name: 'Blanc chaud' }],
+    palette: [{ hex: '#0F2C3C', name: 'Bleu nuit' }, { hex: '#2563EB', name: 'Bleu vif' }, { hex: '#F7F7F7', name: 'Gris clair' }, { hex: '#FFFFFF', name: 'Blanc' }],
   },
   {
     slug: 'paul-et-louis-sport',

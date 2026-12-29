@@ -14,8 +14,8 @@ export default function Panneau({ p, statut }: { p: { name: string; href: string
     <Link href={p.href} className="pa" style={{ background: v.fond }}>
       <div className="pa-t"><h3>{p.name}</h3><p>{p.secteur}{statut && <span>{statut}</span>}</p></div>
       <span className="pa-v">
-        <span><Image src={`/images/vm/ecrans/${v.pc}.webp`} alt={`Le site ${p.name} sur ordinateur`} width={1440} height={900} sizes="(max-width: 900px) 90vw, 50vw" /></span>
-        <span><Image src={`/images/vm/ecrans/${v.mobile}.webp`} alt={`Le site ${p.name} sur téléphone`} width={900} height={1948} sizes="(max-width: 900px) 40vw, 14vw" /></span>
+        <span><Image quality={90} src={`/images/vm/ecrans/${v.pc}.webp`} alt={`Le site ${p.name} sur ordinateur`} width={1440} height={900} sizes="(max-width: 900px) 90vw, 50vw" /></span>
+        <span><Image quality={90} src={`/images/vm/ecrans/${v.mobile}.webp`} alt={`Le site ${p.name} sur téléphone`} width={900} height={1948} sizes="(max-width: 900px) 40vw, 14vw" /></span>
       </span>
     </Link>
   )

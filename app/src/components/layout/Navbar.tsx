@@ -9,6 +9,7 @@ import { openBooking } from '@/lib/booking'
 const LIENS = [
   { label: 'Réalisations', href: '/realisations' },
   { label: 'Services', href: '/services' },
+  { label: 'Résultats', href: '/resultats' },
   { label: 'Méthode', href: '/methode' },
   { label: 'Tarifs', href: '/tarifs' },
   { label: 'À propos', href: '/a-propos' },
