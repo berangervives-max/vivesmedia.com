@@ -127,8 +127,9 @@ export const REALISATIONS_DATA: RealisationData[] = [
     ],
     results: [],
     gallery: [
-      { src: `${IMG}/cadence-disciplines.png`, caption: 'Les six disciplines' },
-      { src: `${IMG}/cadence-mobile.png`, caption: 'Les disciplines sur téléphone', mobile: true },
+      { src: '/images/vm/details/ca-1.webp', caption: 'Les disciplines, chacune avec sa page' },
+      { src: '/images/vm/details/ca-2.webp', caption: 'Le Comptoir, le bar à matcha du studio' },
+      { src: '/images/vm/ecrans/cadence-mobile.webp', caption: 'L’accueil sur téléphone', mobile: true },
     ],
     stack: ['Next.js', 'Tailwind CSS'],
     services: [VITRINE, SEO],
