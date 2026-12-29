@@ -1,7 +1,8 @@
 'use client'
+/* eslint-disable @next/next/no-img-element -- petit logo SVG */
 import { useEffect, useRef, useState } from 'react'
 import { PROJETS } from './projets'
-import { Capture, Filaire, Navigateur } from './Ecrans'
+import { Capture, Navigateur } from './Ecrans'
 
 export type Etape = { titre: string; texte: string; duree?: string; scene: 'brief' | 'plan' | 'maquette' | 'code' | 'ligne' }
 
@@ -45,7 +46,7 @@ export default function Methode({ etapes }: { etapes: Etape[] }) {
       <div className="vm-meth-s" data-s={s}>
         <Navigateur url={s === 'ligne' ? p.url : s === 'code' ? 'lien de prévisualisation' : 'projet en préparation'}>
           <Capture src={p.desktop} alt="La page d’accueil de Vives Reports, de la première idée à la mise en ligne" sizes="(max-width: 900px) 92vw, 55vw" />
-          <div className="vm-m-fil"><Filaire blocs={p.filaire} w={1440} h={900} /></div>
+          <div className="vm-m-fil"><Capture src={p.desktop} alt="" sizes="(max-width: 900px) 92vw, 55vw" /><i /><img src="/images/vm/outils/figma.svg" alt="" width={64} height={64} /></div>
           <i className="vm-m-trait" />
           <svg className="vm-m-plan" viewBox="0 0 1440 900" aria-hidden="true">
             <rect width="1440" height="900" fill="#f1f2f4" />

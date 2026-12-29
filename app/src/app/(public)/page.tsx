@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
-import HeroSection from '@/components/home/HeroSection'
-import ServicesSection from '@/components/home/ServicesSection'
-import ProcessSection from '@/components/home/ProcessSection'
-import WorkSection from '@/components/home/WorkSection'
+import Scene from '@/components/home/Scene'
+import Manifeste from '@/components/home/Manifeste'
+import Besoins from '@/components/home/Besoins'
+import Delais from '@/components/home/Delais'
 import PrixSection from '@/components/home/PrixSection'
-import AboutSection from '@/components/home/AboutSection'
 import FaqSection from '@/components/home/FaqSection'
 import CtaSection from '@/components/home/CtaSection'
 import { getOffres } from '@/components/vm/offres'
@@ -21,12 +20,11 @@ export default async function HomePage() {
   const offres = await getOffres()
   return (
     <>
-      <HeroSection />
-      <WorkSection />
-      <ServicesSection />
-      <ProcessSection />
+      <Scene />
+      <Manifeste />
+      <Besoins />
+      <Delais />
       <PrixSection offres={offres} />
-      <AboutSection />
       <FaqSection />
       <CtaSection />
     </>

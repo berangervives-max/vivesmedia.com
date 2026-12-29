@@ -10,7 +10,13 @@ export default function StickyMobileCta() {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 600)
+    const onScroll = () => {
+      // Sur l’accueil, la barre attend la fin de la scène des projets pour ne rien recouvrir.
+      const scene = document.querySelector<HTMLElement>('.sc')
+      // Elle s’efface aussi devant l’appel final, qui porte déjà les deux mêmes boutons.
+      const fin = document.querySelector('.fi')
+      setShow(window.scrollY > (scene ? scene.offsetTop + scene.offsetHeight - 200 : 600) && !(fin && fin.getBoundingClientRect().top < window.innerHeight * 0.6))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)

@@ -6,12 +6,13 @@ import { SERVICES_DATA, getServiceBySlug } from '@/data/services-data'
 import JsonLd from '@/components/seo/JsonLd'
 import TrackView from '@/components/analytics/TrackView'
 import BuyButton from '@/components/ui/BuyButton'
-import SceneService from '@/components/vm/ScenesServices'
+import { VISUEL } from '@/components/vm/Visuels'
+import Arrivee from '@/components/vm/Arrivee'
 import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
 import { Etapes, Ouverture, Questions } from '@/components/vm/Blocs'
 import { net } from '@/components/vm/texte'
 import CtaSection from '@/components/home/CtaSection'
-import ProcessSection from '@/components/home/ProcessSection'
+import Delais from '@/components/home/Delais'
 import { getBuyableOffer } from '@/lib/checkout-catalog'
 import { serviceSchema, faqSchema, breadcrumbSchema, SITE_URL } from '@/lib/schema'
 
@@ -52,7 +53,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         { name: s.title, url: `${SITE_URL}/services/${s.slug}` },
       ])} />
 
-      <Ouverture titre={net(s.title)} texte={net(s.tagline)} visuel={<div className="vm-ouv-s"><SceneService slug={s.slug} /></div>}>
+      <Ouverture titre={net(s.title).replace('e-commerce', 'e\u2011commerce')} texte={net(s.tagline)} famille={VISUEL[s.slug]?.famille} visuel={<Arrivee className="ou-v" seuil={0.1}>{VISUEL[s.slug]?.v}</Arrivee>}>
         <p className="vm-montant">{net(s.price)}</p>
         <p className="vm-ouv-n">{net(s.priceNote)}</p>
         <div className="vm-cta">
@@ -90,7 +91,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      {s.slug === 'site-vitrine' ? <ProcessSection /> : (
+      {s.slug === 'site-vitrine' ? <Delais /> : (
         <section className="vm-s"><div className="vm-w"><div className="vm-tete"><h2>Comment ça se passe</h2></div><Etapes items={s.process} /></div></section>
       )}
 
@@ -99,8 +100,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <Link href={s.proof.href} className="vm-pj vm-pj-a">
             <div className="vm-pj-t"><p className="vm-pj-n">Vives Reports<span>Site client</span></p><h2 className="vm-h3">{net(s.proof.projectName)}</h2><p>{net(s.proof.caption)}</p><span className="vm-lien">Voir le projet <ArrowRight aria-hidden /></span></div>
             <div className="vm-pj-i">
-              <Navigateur url="vivesreports.com"><Capture src="/images/realisations/vivesreports-desktop.png" alt="Le site Vives Reports sur ordinateur" sizes="(max-width: 900px) 90vw, 50vw" /></Navigateur>
-              <Telephone><Capture src="/images/realisations/vivesreports-mobile.png" alt="Le site Vives Reports sur téléphone" sizes="220px" /></Telephone>
+              <Navigateur url="vivesreports.com"><Capture src="/images/vm/ecrans/vives-reports.webp" alt="Le site Vives Reports sur ordinateur" sizes="(max-width: 900px) 90vw, 50vw" /></Navigateur>
+              <Telephone><Capture src="/images/vm/ecrans/vives-reports-mobile.webp" alt="Le site Vives Reports sur téléphone" sizes="220px" /></Telephone>
             </div>
           </Link>
         </section>

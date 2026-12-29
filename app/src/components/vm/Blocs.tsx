@@ -1,9 +1,9 @@
 import { net } from './texte'
 
 /** Bandeau d’ouverture commun à toutes les pages intérieures. */
-export function Ouverture({ titre, texte, children, visuel, sombre }: { titre: React.ReactNode; texte?: React.ReactNode; children?: React.ReactNode; visuel?: React.ReactNode; sombre?: boolean }) {
+export function Ouverture({ titre, texte, children, visuel, sombre, famille }: { titre: React.ReactNode; texte?: React.ReactNode; children?: React.ReactNode; visuel?: React.ReactNode; sombre?: boolean; famille?: 'site' | 'vu' | 'temps' }) {
   return (
-    <header className={`vm-ouv ${visuel ? 'vm-ouv-v' : ''} ${sombre ? 'vm-noir' : ''}`}>
+    <header className={`vm-ouv ${visuel ? 'vm-ouv-v' : ''} ${sombre || famille === 'site' ? 'vm-noir' : ''} ${famille ? `ou-${famille}` : ''}`}>
       <div className="vm-w">
         <div><h1>{titre}</h1>{texte && <p>{texte}</p>}{children}</div>
         {visuel}

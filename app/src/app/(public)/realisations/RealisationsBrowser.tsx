@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
+import Panneau, { VUES } from '@/components/vm/Panneau'
 import { STATUT } from '@/components/vm/texte'
 
 export type ProjectCard = { name: string; href: string; img: string; secteur: string }
@@ -11,8 +12,9 @@ const NOMS = { Tous: 'Tous les projets', 'Site client': 'Sites clients', Concept
 /** Deux rythmes : les sites clients en grand, les autres projets en grille. */
 export default function RealisationsBrowser({ projects }: { projects: ProjectCard[] }) {
   const [actif, setActif] = useState<(typeof FILTRES)[number]>('Tous')
-  const statut = (p: ProjectCard) => STATUT[p.href.split('/').pop()!]
-  const liste = actif === 'Tous' ? projects : projects.filter(p => statut(p) === actif)
+  const slug = (p: ProjectCard) => p.href.split('/').pop()!
+  const statut = (p: ProjectCard) => STATUT[slug(p)]
+  const liste = (actif === 'Tous' ? projects : projects.filter(p => statut(p) === actif)).toSorted((a, b) => Number(slug(b) in VUES) - Number(slug(a) in VUES))
   return (
     <section className="vm-s vm-rea">
       <div className="vm-w">
@@ -22,7 +24,8 @@ export default function RealisationsBrowser({ projects }: { projects: ProjectCar
         </div>
         <div className="vm-rea-g">
           {liste.map(p => (
-            <Link key={p.href} href={p.href} data-grand={statut(p) === 'Site client'}>
+            VUES[slug(p)] ? <Panneau key={p.href} p={p} statut={statut(p)} /> :
+            <Link key={p.href} href={p.href}>
               {/* eslint-disable-next-line @next/next/no-img-element -- images du back-office, domaines variables */}
               <span className="vm-rea-i"><img src={p.img} alt={`Page d’accueil du site ${p.name}`} loading="lazy" /></span>
               <h3>{p.name}</h3>

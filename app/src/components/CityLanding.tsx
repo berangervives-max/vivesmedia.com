@@ -3,8 +3,8 @@ import { ArrowRight } from 'lucide-react'
 import JsonLd from '@/components/seo/JsonLd'
 import { Ouverture, Questions } from '@/components/vm/Blocs'
 import CtaSection from '@/components/home/CtaSection'
-import ProcessSection from '@/components/home/ProcessSection'
-import WorkSection from '@/components/home/WorkSection'
+import Delais from '@/components/home/Delais'
+import { SitesLivres } from '@/components/vm/Panneau'
 import PrixSection from '@/components/home/PrixSection'
 import { getOffres } from '@/components/vm/offres'
 import { faqSchema, breadcrumbSchema, SITE_URL, LOCALBUSINESS_ID } from '@/lib/schema'
@@ -22,8 +22,8 @@ export async function PageLocale({ titre, accroche, titreIntro, intro, lieux, fa
       </Ouverture>
       <section className="vm-s"><div className="vm-w vm-loc"><h2>{titreIntro}</h2><div>{intro}</div></div></section>
       <PrixSection offres={offres} />
-      <WorkSection />
-      <ProcessSection />
+      <SitesLivres />
+      <Delais />
       <section className="vm-s"><div className="vm-w vm-loc">
         <h2>Où je me déplace</h2>
         <div><ul className="vm-lieux">{lieux.map(l => <li key={l.nom}>{l.href ? <Link href={l.href}>{l.nom}</Link> : <span>{l.nom}</span>}</li>)}</ul><p>Je travaille à distance avec le reste de la France.</p></div>

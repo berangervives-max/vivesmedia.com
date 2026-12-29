@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Ouverture } from '@/components/vm/Blocs'
 import Maintenance from '@/components/vm/Maintenance'
-import ServicesSection from '@/components/home/ServicesSection'
+import Besoins from '@/components/home/Besoins'
 import CtaSection from '@/components/home/CtaSection'
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export default function ServicesPage() {
   return (
     <>
       <Ouverture titre="Neuf services, un seul interlocuteur" texte="Le site d’abord, puis ce qui le fait connaître et ce qui vous fait gagner du temps. Chaque prix est affiché." />
-      <ServicesSection sansTitre />
+      <Besoins sansTitre />
       <Maintenance />
       <CtaSection />
     </>

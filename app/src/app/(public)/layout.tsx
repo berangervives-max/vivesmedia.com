@@ -1,4 +1,5 @@
 import './vm.css'
+import './vm2.css'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import StickyMobileCta from '@/components/layout/StickyMobileCta'
