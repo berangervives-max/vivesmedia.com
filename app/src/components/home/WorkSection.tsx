@@ -1,50 +1,48 @@
-﻿'use client'
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
-import { motion } from 'framer-motion'
-import ProjectCardMagazine, { type MagazineCard } from '@/components/realisations/ProjectCardMagazine'
+import { ArrowRight } from 'lucide-react'
+import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
 
-const PROJECTS: MagazineCard[] = [
-  { name: 'Vives Reports', type: 'Site Éditorial · Guide Touristique Rome', year: '2026', href: '/realisations/vives-reports', img: '/images/realisations/vivesreports-desktop.png', tags: ['Éditorial', 'SEO', 'React'], featured: true, status: 'livre' },
-  { num: '01', name: 'Marine Caro', type: 'Site Vitrine · Architecte en Provence', year: '2026', href: '/realisations/marine-caro', img: '/images/realisations/marine-desktop.jpg', tags: ['Site Vitrine', 'Architecture', 'SEO'], status: 'concept' },
-  { num: '02', name: 'CADENCE', type: 'Concept & Site · Studio Multisport', year: '2026', href: '/realisations/cadence', img: '/images/realisations/cadence-desktop.png', tags: ['Concept', 'Direction Artistique', 'Sport'], status: 'concept' },
-  { num: '03', name: 'Stoop', type: 'Site Vitrine · Logistique & Transport', year: '2026', href: '/realisations/stoop', img: '/images/realisations/stoop-desktop.jpg', tags: ['Site Vitrine', 'Direction Artistique', 'SEO'], status: 'concept' },
-  { num: '04', name: 'Sésame Informatique', type: 'Refonte Site · ERP B2B Négoce', year: '2026', href: '/realisations/sesame-informatique', img: '/thumbnails/sesame-hero.png', tags: ['B2B', 'ERP', 'Refonte'], status: 'concept' },
-  { num: '05', name: 'Yannis Amielh', type: 'Portfolio · Mannequin Éditorial', year: '2026', href: '/realisations/yannis-amielh', img: '/images/realisations/yannis-site-desktop.jpg', tags: ['Portfolio', 'Direction Artistique', '3D'], status: 'livre' },
+const CLIENTS = [
+  { slug: 'vives-reports', nom: 'Vives Reports', url: 'vivesreports.com', classe: 'vm-pj-a', img: '/images/realisations/vivesreports-desktop.png', mob: '/images/realisations/vivesreports-mobile.png', titre: 'Un guide touristique à Rome qui reçoit ses réservations en ligne', texte: 'Site en quatre langues, articles écrits sur le terrain, fiches de visite et formulaire de réservation.' },
+  { slug: 'yannis-amielh', nom: 'Yannis Amielh', url: 'yannis-portfolio-xi.vercel.app', classe: 'vm-pj-b', img: '/images/realisations/yannis-site-desktop.jpg', mob: '/images/realisations/yannis-site-mobile.jpg', titre: 'Le book d’un mannequin, pensé comme une campagne', texte: 'Photos plein écran, élément 3D et demande de booking accessible à tout moment sur téléphone.' },
+]
+const CONCEPTS = [
+  { slug: 'marine-caro', nom: 'Marine Caro', genre: 'Architecture', img: '/images/realisations/marine-desktop.jpg' },
+  { slug: 'cadence', nom: 'Cadence', genre: 'Studio de sport', img: '/images/realisations/cadence-desktop.png' },
+  { slug: 'stoop', nom: 'Stoop', genre: 'Transport et logistique', img: '/images/realisations/stoop-desktop.jpg' },
+  { slug: 'sesame-informatique', nom: 'Sésame Informatique', genre: 'Logiciel pour négociants', img: '/thumbnails/sesame-hero.png' },
 ]
 
 export default function WorkSection() {
-  const featured = PROJECTS.find((p) => p.featured)
-  const rest = PROJECTS.filter((p) => !p.featured)
-
   return (
-    <section id="work" className="bg-white py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest" style={{ color: '#FF6B00' }}>Réalisations</p>
-            <h2 className="max-w-xl text-3xl font-bold leading-tight text-foreground sm:text-4xl md:text-5xl">
-              Des projets pensés pour{' '}<span className="font-accent font-normal text-foreground/50">marquer les esprits</span>
-            </h2>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.15 }}>
-            <Link href="/realisations" className="group inline-flex items-center gap-2 text-sm font-medium text-foreground/50 transition-colors hover:text-foreground">
-              Voir toutes les réalisations <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </motion.div>
+    <section id="work" className="vm-s">
+      <div className="vm-w">
+        <div className="vm-tete">
+          <h2>Des sites livrés, à ouvrir et à essayer</h2>
+          <p><Link href="/realisations" className="vm-lien">Toutes les réalisations <ArrowRight aria-hidden /></Link></p>
         </div>
-
-        {/* Projet à la une — grand format côte à côte */}
-        {featured && (
-          <div className="mb-16">
-            <ProjectCardMagazine p={featured} index={0} big />
-          </div>
-        )}
-
-        {/* Grille éditoriale — 3 colonnes */}
-        <div className="grid gap-x-8 gap-y-12 md:grid-cols-3">
-          {rest.map((project, i) => (
-            <ProjectCardMagazine key={project.href} p={project} index={i} />
+        {CLIENTS.map(c => (
+          <Link key={c.slug} href={`/realisations/${c.slug}`} className={`vm-pj ${c.classe}`}>
+            <div className="vm-pj-t">
+              <p className="vm-pj-n">{c.nom}<span>Site client</span></p>
+              <h3>{c.titre}</h3>
+              <p>{c.texte}</p>
+              <span className="vm-lien">Voir le projet <ArrowRight aria-hidden /></span>
+            </div>
+            <div className="vm-pj-i">
+              <Navigateur url={c.url}><Capture src={c.img} alt={`Le site ${c.nom} sur ordinateur`} sizes="(max-width: 900px) 90vw, 50vw" /></Navigateur>
+              <Telephone><Capture src={c.mob} alt={`Le site ${c.nom} sur téléphone`} sizes="220px" /></Telephone>
+            </div>
+          </Link>
+        ))}
+        <div className="vm-cc-t"><h3>Concepts</h3><p>Des sites imaginés pour un métier, afin de montrer ce que je ferais pour le vôtre.</p></div>
+        <div className="vm-cc">
+          {CONCEPTS.map(c => (
+            <Link key={c.slug} href={`/realisations/${c.slug}`}>
+              <span className="vm-cc-i"><Image src={c.img} alt={`Concept de site ${c.nom}`} fill sizes="(max-width: 900px) 78vw, 25vw" /></span>
+              <b>{c.nom}</b><span>{c.genre}</span>
+            </Link>
           ))}
         </div>
       </div>

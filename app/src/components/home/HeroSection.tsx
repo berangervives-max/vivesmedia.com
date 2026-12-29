@@ -1,84 +1,96 @@
-﻿'use client'
+'use client'
 import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowUpRight, Star, CalendarClock } from 'lucide-react'
-import { motion } from 'framer-motion'
-import AnimatedCounter from '@/components/ui/AnimatedCounter'
-import { GoogleGLogo } from '@/components/BrandLogos'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Pause, Play } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { openBooking } from '@/lib/booking'
+import { PROJETS } from '@/components/vm/projets'
+import { Capture, Filaire, Navigateur, Telephone } from '@/components/vm/Ecrans'
+
+const DUREE = 6500
 
 export default function HeroSection() {
+  const [actif, setActif] = useState(0)
+  const [avant, setAvant] = useState<number | null>(null)
+  const [lecture, setLecture] = useState(true)
+  const [visible, setVisible] = useState(true)
+  const scene = useRef<HTMLDivElement>(null)
+
+  const aller = (i: number) => { if (i !== actif) { setAvant(actif); setActif(i) } }
+
+  useEffect(() => {
+    const el = scene.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!lecture || !visible || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => { setAvant(actif); setActif((actif + 1) % PROJETS.length) }, DUREE)
+    return () => clearTimeout(t)
+  }, [actif, lecture, visible])
+
+  const p = PROJETS[actif]
+  const q = avant === null ? null : PROJETS[avant]
+  const premier = avant === null
+
   return (
-    <section className="relative min-h-screen flex items-center pt-32 pb-20 bg-gradient-to-b from-[#f0eeff] via-background to-background">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[540px] h-[380px] rounded-full bg-primary/10 blur-[80px]" />
-        <div className="absolute top-20 right-10 w-[240px] h-[240px] rounded-full bg-orange-200/30 blur-[60px]" />
-      </div>
-      {/* Mont Ventoux — ancrage local (Avignon), fondu SANS couture via multiply (le blanc de l'image disparaît dans le fond), adaptatif tous formats */}
-      <div className="absolute inset-x-0 bottom-0 z-0 pointer-events-none overflow-hidden h-[46vh] sm:h-[52vh] lg:h-[58vh]">
-        <Image src="/images/mont-ventoux.webp" alt="" fill priority sizes="100vw" className="object-cover object-bottom select-none mix-blend-multiply" style={{ maskImage: 'linear-gradient(to bottom, transparent 0%, #000 42%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 42%)' }} />
-      </div>
-      {/* Voile de lisibilité : lève le texte au-dessus de la montagne sans la masquer */}
-      <div className="absolute inset-0 z-[1] pointer-events-none" style={{ background: 'radial-gradient(125% 82% at 50% 38%, rgba(249,249,249,0.8) 0%, rgba(249,249,249,0.48) 50%, rgba(249,249,249,0) 74%)' }} />
-      <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-        <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}
-          className="text-5xl sm:text-6xl md:text-7xl lg:text-[88px] font-bold text-foreground leading-[1.05] tracking-tight">
-          Des sites qui convertissent vos{' '}
-          <span className="font-accent font-normal text-foreground">visiteurs en clients</span>
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }}
-          className="mt-7 text-foreground/75 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-          Sites sur-mesure pour artisans, commerces et marques à Avignon et dans le Vaucluse. Dès 1 800€, livraison en 3 semaines, full remote partout en France.
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }}
-          className="mt-10 flex flex-col items-center gap-6">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/contact" onClick={() => track('cta_clicked', { location: 'hero', label: 'Lancer mon projet', destination: '/contact' })}
-              className="flex items-center gap-2 text-white font-semibold px-8 py-4 rounded-xl btn-orange-glow"
-              style={{ backgroundColor: 'var(--brand-cta)' }}>
-              Lancer mon projet <ArrowUpRight className="w-4 h-4" />
+    <section className="vm-hero">
+      <div className="vm-w vm-hero-g">
+        <div className="vm-hero-t">
+          <h1>
+            <span className="vm-l"><span>Un site qui</span></span>{' '}
+            <span className="vm-l"><span>vous amène</span></span>{' '}
+            <span className="vm-l"><span>des clients.</span></span>
+          </h1>
+          <p>
+            Création de sites internet sur mesure à Avignon et partout en France, pour les artisans, les commerces et les marques. À partir de 1&nbsp;800&nbsp;€.
+          </p>
+          <div className="vm-cta">
+            <Link href="/contact" className="vm-btn" onClick={() => track('cta_clicked', { location: 'hero', label: 'Demander un devis', destination: '/contact' })}>
+              Demander un devis <ArrowRight aria-hidden />
             </Link>
-            <button type="button"
-              onClick={() => { track('cta_clicked', { location: 'hero', label: 'Réserver un appel', destination: 'booking_modal' }); openBooking() }}
-              className="flex items-center gap-2 font-semibold px-8 py-4 rounded-xl border transition-colors hover:bg-foreground/5"
-              style={{ borderColor: 'rgba(17,24,39,0.18)', color: '#111827' }}>
-              <CalendarClock className="w-4 h-4" style={{ color: '#FF6B00' }} /> Réserver un appel
+            <button type="button" className="vm-btn vm-btn-l" onClick={() => { track('cta_clicked', { location: 'hero', label: 'Réserver un appel', destination: 'booking_modal' }); openBooking() }}>
+              Réserver un appel
             </button>
           </div>
-          <a href="https://g.page/r/CVrzNHW-E9f0EAE/review" target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <div className="flex -space-x-2">
-              {[
-                '/images/42247233d_6a15c44f5826e1ea74a830ea_Ellipse24.jpg',
-                '/images/9fcc2f99a_6a15c44f5826e1ea74a830eb_Ellipse23.jpg',
-                '/images/0c5e109b4_6a15c44f5826e1ea74a830ec_Ellipse21.jpg',
-                '/images/3d0d5b02d_6a15c44f5826e1ea74a830ed_Ellipse22.jpg',
-              ].map((src, i) => (
-                <img key={i} src={src} alt="client" className="w-9 h-9 rounded-full border-2 border-white object-cover" />
-              ))}
-            </div>
-            <div className="text-left">
-              <div className="flex items-center gap-0.5">{[1,2,3,4,5].map((i) => <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />)}</div>
-              <p className="flex items-center gap-1 text-xs text-foreground/75 mt-0.5">
-                <GoogleGLogo size={13} /> Avis Google · 5,0/5
-              </p>
-            </div>
-          </a>
-        </motion.div>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.5 }}
-          className="mt-5 text-xs sm:text-sm text-foreground/80 font-medium">
-          Devis gratuit ou appel de 30&nbsp;min · réponse sous 24&nbsp;h · sans engagement
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55 }}
-          className="mt-16 flex flex-wrap justify-center gap-12">
-          {[{ num: 5, suffix: '+', label: "ans d'expérience" }, { num: 10, suffix: '+', label: 'projets livrés' }, { num: 100, suffix: '%', label: 'full remote · France' }].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <AnimatedCounter value={stat.num} suffix={stat.suffix} className="block text-3xl font-bold text-foreground" />
-              <p className="text-sm text-foreground/75 mt-1 font-medium">{stat.label}</p>
-            </div>
-          ))}
-        </motion.div>
+        </div>
+
+        <div className="vm-scene" ref={scene}>
+          <div className={`vm-ecrans ${premier ? 'is-first' : ''}`}>
+            <Navigateur url={p.url} className="vm-h-nav">
+              {q && <Capture src={q.desktop} alt="" sizes="(max-width: 900px) 90vw, 60vw" />}
+              <div className="vm-slide" key={`d${actif}`}>
+                <Capture src={p.desktop} alt={`Page d’accueil du site ${p.nom}, ${p.genre.toLowerCase()}`} sizes="(max-width: 900px) 90vw, 60vw" priority={actif === 0} />
+                <div className="vm-wipe"><Filaire blocs={p.filaire} w={1440} h={900} /></div>
+                <i className="vm-trait" aria-hidden="true" />
+              </div>
+            </Navigateur>
+            <Telephone className="vm-h-tel">
+              {q && <Capture src={q.mobile} alt="" sizes="300px" />}
+              <div className="vm-slide" key={`m${actif}`}>
+                <Capture src={p.mobile} alt={`Le site ${p.nom} sur téléphone`} sizes="300px" priority={actif === 0} />
+                <div className="vm-wipe"><Filaire blocs={p.filaireMobile} w={390} h={844} /></div>
+                <i className="vm-trait" aria-hidden="true" />
+              </div>
+            </Telephone>
+          </div>
+
+          <div className="vm-choix">
+            {PROJETS.map((x, i) => (
+              <button key={x.slug} type="button" aria-pressed={i === actif} onClick={() => { setLecture(false); aller(i) }}>
+                <b>{x.nom}</b>
+                <span>{x.statut === 'client' ? 'Site client' : 'Concept'}</span>
+                {i === actif && lecture && visible && <i key={actif} style={{ animationDuration: `${DUREE}ms` }} />}
+              </button>
+            ))}
+            <button type="button" className="vm-pause" onClick={() => setLecture(!lecture)} aria-label={lecture ? 'Mettre le défilement en pause' : 'Relancer le défilement'}>
+              {lecture ? <Pause aria-hidden /> : <Play aria-hidden />}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   )

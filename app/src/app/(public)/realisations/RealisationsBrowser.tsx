@@ -1,63 +1,36 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import ProjectCardMagazine from '@/components/realisations/ProjectCardMagazine'
+import { STATUT } from '@/components/vm/texte'
 
-export type ProjectCard = {
-  num: string
-  name: string
-  type: string
-  year: string
-  href: string
-  img: string
-  tags: string[]
-  featured?: boolean
-  secteur: string
-}
+export type ProjectCard = { name: string; href: string; img: string; secteur: string }
 
-/** Page Réalisations : filtres par secteur + grille éditoriale « carte magazine ». */
+const FILTRES = ['Tous', 'Site client', 'Concept'] as const
+const NOMS = { Tous: 'Tous les projets', 'Site client': 'Sites clients', Concept: 'Concepts' }
+
+/** Deux rythmes : les sites clients en grand, les autres projets en grille. */
 export default function RealisationsBrowser({ projects }: { projects: ProjectCard[] }) {
-  const secteurs = ['Tous', ...Array.from(new Set(projects.map((p) => p.secteur)))]
-  const [actif, setActif] = useState('Tous')
-
-  const filtered = actif === 'Tous' ? projects : projects.filter((p) => p.secteur === actif)
-  const featured = actif === 'Tous' ? filtered.find((p) => p.featured) : undefined
-  const grid = featured ? filtered.filter((p) => p !== featured) : filtered
-
+  const [actif, setActif] = useState<(typeof FILTRES)[number]>('Tous')
+  const statut = (p: ProjectCard) => STATUT[p.href.split('/').pop()!]
+  const liste = actif === 'Tous' ? projects : projects.filter(p => statut(p) === actif)
   return (
-    <>
-      {/* Filtres par secteur */}
-      <div className="mb-12 flex flex-wrap gap-2">
-        {secteurs.map((s) => (
-          <button
-            key={s}
-            onClick={() => setActif(s)}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-              actif === s
-                ? 'border-foreground bg-foreground text-white'
-                : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
-            }`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
-
-      {/* Projet à la une — pleine largeur */}
-      {featured && (
-        <div className="mb-14">
-          <ProjectCardMagazine p={featured} index={0} big />
+    <section className="vm-s vm-rea">
+      <div className="vm-w">
+        <h2 className="sr-only">Les projets</h2>
+        <div className="vm-filtres" role="group" aria-label="Filtrer les projets">
+          {FILTRES.map(f => <button key={f} type="button" aria-pressed={f === actif} onClick={() => setActif(f)}>{NOMS[f]}</button>)}
         </div>
-      )}
-
-      {/* Grille éditoriale — 2 colonnes */}
-      <motion.div layout className="mb-20 grid gap-x-8 gap-y-14 md:grid-cols-2">
-        <AnimatePresence mode="popLayout">
-          {grid.map((project, i) => (
-            <ProjectCardMagazine key={project.href} p={project} index={i} />
+        <div className="vm-rea-g">
+          {liste.map(p => (
+            <Link key={p.href} href={p.href} data-grand={statut(p) === 'Site client'}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- images du back-office, domaines variables */}
+              <span className="vm-rea-i"><img src={p.img} alt={`Page d’accueil du site ${p.name}`} loading="lazy" /></span>
+              <h3>{p.name}</h3>
+              <p>{p.secteur}{statut(p) && <span>{statut(p)}</span>}</p>
+            </Link>
           ))}
-        </AnimatePresence>
-      </motion.div>
-    </>
+        </div>
+      </div>
+    </section>
   )
 }

@@ -1,89 +1,24 @@
-﻿'use client'
-import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
-import { motion, useInView } from 'framer-motion'
-
-function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0)
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true })
-  useEffect(() => {
-    if (!inView) return
-    let start = 0
-    const step = target / (2000 / 16)
-    const timer = setInterval(() => {
-      start += step
-      if (start >= target) { setCount(target); clearInterval(timer) }
-      else setCount(Math.floor(start))
-    }, 16)
-    return () => clearInterval(timer)
-  }, [inView, target])
-  return <span ref={ref}>{count}{suffix}</span>
-}
-
-const STATS = [
-  { value: 9, suffix: '+', label: 'Projets livrés avec succès' },
-  { value: 5, suffix: '+', label: "Ans d'expérience" },
-  { value: 5, suffix: '.0/5', label: 'sur Google' },
-]
+import { ArrowRight } from 'lucide-react'
 
 export default function AboutSection() {
   return (
-    <section className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-              className="text-xs font-semibold uppercase tracking-widest mb-4" style={{ color: '#FF6B00' }}>À propos</motion.p>
-            <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
-              className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight">
-              Un freelance dédié à votre{' '}<span className="font-accent font-normal">croissance digitale</span>
-            </motion.h2>
-            <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
-              className="mt-6 text-muted-foreground leading-relaxed text-base">
-              Je crée des sites web sur-mesure, pensés pour convertir — pas juste pour être beaux.
-              Originaire d'Avignon, je travaille en full remote avec des entreprises partout en France.
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}
-              className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4">
-              {[
-                { label: 'Full Remote', desc: 'Je travaille à distance, partout en France' },
-                { label: 'Interlocuteur unique', desc: 'Un seul contact du brief à la livraison' },
-                { label: 'Devis sous 24h', desc: 'Réponse garantie, sans engagement' },
-                { label: 'Basé à Avignon', desc: 'Déplacement possible sur demande' },
-              ].map((item, i) => (
-                <motion.div key={item.label} initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.35 + i * 0.05 }}
-                  className="border-l-2 pl-3.5" style={{ borderColor: '#FF6B00' }}>
-                  <p className="text-sm font-semibold text-foreground">{item.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
-                </motion.div>
-              ))}
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}
-              className="mt-8 flex gap-3">
-              <Link href="/realisations"
-                className="flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl text-white btn-orange-glow"
-                style={{ backgroundColor: 'var(--brand-cta)' }}>
-                Voir mes réalisations <ArrowUpRight className="w-4 h-4" />
-              </Link>
-              <Link href="/a-propos"
-                className="flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-xl border border-border text-foreground hover:border-foreground transition-colors">
-                En savoir plus
-              </Link>
-            </motion.div>
-          </div>
-          <div className="flex flex-col gap-0 divide-y divide-border">
-            {STATS.map((stat, i) => (
-              <motion.div key={stat.label} initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.15 * i }}
-                className="py-8 first:pt-0 last:pb-0">
-                <span className="text-6xl md:text-7xl font-bold tracking-tight" style={{ color: '#FF6B00' }}>
-                  <CountUp target={stat.value} suffix={stat.suffix} />
-                </span>
-                <p className="text-muted-foreground text-sm mt-2 font-medium">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
+    <section className="vm-s vm-moi">
+      <div className="vm-w vm-moi-g">
+        <div className="vm-moi-p">
+          <Image src="/images/vm/portrait.webp" alt="Béranger Vivès" width={1107} height={1200} sizes="(max-width: 900px) 80vw, 40vw" />
+        </div>
+        <div className="vm-moi-t">
+          <h2>Vous parlez à la personne qui fait le site</h2>
+          <p>Je m’appelle Béranger Vivès, je suis basé à Avignon. Je conçois, j’écris et je développe votre site moi-même, du premier appel à la mise en ligne.</p>
+          <p>Avant Vives Media, j’ai géré des sites, des campagnes et des boutiques en ligne pour des marques de moto, d’auto et de nautisme. Je sais ce qui se passe après la mise en ligne, quand il faut vendre.</p>
+          <ul className="vm-marques" aria-label="Entreprises pour lesquelles j’ai travaillé">
+            <li><Image src="/images/about/logos/ducati.png" alt="Ducati" width={180} height={101} /></li>
+            <li><Image src="/images/about/logos/matos-import.png" alt="Matos Import" width={329} height={120} /></li>
+            <li><Image src="/images/about/logos/hurier-moto.jpg" alt="Hurier Moto" width={120} height={115} /></li>
+          </ul>
+          <Link href="/a-propos" className="vm-lien">Mon parcours <ArrowRight aria-hidden /></Link>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
-import { articlesService, getPublishedRealisationsData } from '@/services/supabase.service'
-import { REALISATIONS_DATA } from '@/data/realisations-data'
+import { articlesService } from '@/services/supabase.service'
+import { getProjets } from '@/lib/projets-live'
 import { CITY_SLUGS } from '@/lib/cities-data'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -41,12 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {}
 
   // Pages détail des réalisations (statiques + back-office)
-  const realisationSlugs = new Set<string>(REALISATIONS_DATA.map(r => r.slug))
-  try {
-    const dbR = await getPublishedRealisationsData()
-    dbR.forEach(r => realisationSlugs.add(r.slug))
-  } catch {}
-  const realisationPages: MetadataRoute.Sitemap = Array.from(realisationSlugs).map(slug => ({
+  const realisationPages: MetadataRoute.Sitemap = (await getProjets()).map(({ slug }) => ({
     url: `${base}/realisations/${slug}`,
     lastModified: now,
     changeFrequency: 'monthly' as const,
