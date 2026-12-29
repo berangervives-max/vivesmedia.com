@@ -54,7 +54,7 @@ export function Ligne({ href, onClick, titre, sous, milieu, etat, fin }: { href?
         {sous && <div className="bo-l-sous">{sous}</div>}
       </div>
       {milieu !== undefined && <div className="bo-l-mid">{milieu}</div>}
-      <div style={{ minWidth: 0 }}>{etat}</div>
+      <div style={{ minWidth: 0 }}>{typeof etat === 'string' ? <Etat>{etat}</Etat> : etat}</div>
       <div className="bo-l-fin">{fin}</div>
     </div>
   )

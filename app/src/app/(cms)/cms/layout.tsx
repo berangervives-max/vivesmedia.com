@@ -55,6 +55,9 @@ export default function CmsLayout({ children }: { children: React.ReactNode }) {
       .then(r => setAttente(r.some(x => !!x.data?.length))).catch(() => {})
   }, [connexion, checking, pathname])
 
+  // Sur mobile, la sous-partie ouverte reste visible dans la barre qui défile.
+  useEffect(() => { document.querySelector('.bo-sous [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [pathname, checking])
+
   const deconnexion = async () => {
     await createClient().auth.signOut()
     router.replace('/cms/login')

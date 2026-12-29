@@ -272,8 +272,8 @@ export function buildInsights(gsc: GscData, ga4: Ga4Data, ph: PostHogData): Insi
     out.push({
       severity: 'opportunity',
       title: `« ${q.keys[0]} » est en position ${q.position.toFixed(0)}`,
-      detail: `${q.impressions} impressions mais seulement ${q.clicks} clic(s). Tu es à la porte de la page 1.`,
-      action: `Crée/enrichis une page dédiée à « ${q.keys[0] }» (titre, H1, contenu) pour gagner des places.`,
+      detail: `${q.impressions} affichages et ${q.clicks} clic${q.clicks > 1 ? 's' : ''}. La première page de Google est proche.`,
+      action: `Créez ou enrichissez une page consacrée à cette recherche.`,
     })
   }
 
@@ -285,18 +285,18 @@ export function buildInsights(gsc: GscData, ga4: Ga4Data, ph: PostHogData): Insi
   for (const q of lowCtr) {
     out.push({
       severity: 'warning',
-      title: `CTR faible sur « ${q.keys[0]} »`,
-      detail: `Position ${q.position.toFixed(1)}, ${q.impressions} impressions, mais CTR de ${(q.ctr * 100).toFixed(1)} %.`,
-      action: `Réécris le titre et la meta description de la page pour donner plus envie de cliquer.`,
+      title: `« ${q.keys[0]} » s’affiche mais attire peu de clics`,
+      detail: `Position ${q.position.toFixed(0)}, ${q.impressions} affichages, ${(q.ctr * 100).toFixed(1).replace('.', ',')} % de clics.`,
+      action: `Réécrivez le titre et la description de la page dans Google.`,
     })
   }
 
   // 3. Tendance de trafic GA4
   if (ga4.available) {
     if (ga4.trendSessionsPct >= 15) {
-      out.push({ severity: 'good', title: `Trafic en hausse de ${ga4.trendSessionsPct} %`, detail: `Tes sessions des 7 derniers jours dépassent la semaine précédente.`, action: `Identifie quelle source/page a porté cette hausse et capitalise dessus.` })
+      out.push({ severity: 'good', title: `Trafic en hausse de ${ga4.trendSessionsPct} %`, detail: `Les visites des 7 derniers jours dépassent celles de la semaine précédente.`, action: `Repérez la source ou la page à l’origine de cette hausse.` })
     } else if (ga4.trendSessionsPct <= -15) {
-      out.push({ severity: 'warning', title: `Trafic en baisse de ${Math.abs(ga4.trendSessionsPct)} %`, detail: `Tes sessions reculent vs la semaine précédente.`, action: `Publie un contenu/post LinkedIn et vérifie qu'aucune page clé n'a chuté dans Google.` })
+      out.push({ severity: 'warning', title: `Trafic en baisse de ${Math.abs(ga4.trendSessionsPct)} %`, detail: `Les visites reculent par rapport à la semaine précédente.`, action: `Vérifiez qu’aucune page importante n’a chuté dans Google.` })
     }
   }
 
@@ -306,9 +306,9 @@ export function buildInsights(gsc: GscData, ga4: Ga4Data, ph: PostHogData): Insi
   if (total > 0 && direct && direct.sessions / total > 0.7) {
     out.push({
       severity: 'opportunity',
-      title: 'Trafic très dépendant du « Direct »',
-      detail: `${Math.round((direct.sessions / total) * 100)} % de tes sessions sont en accès direct — peu d'acquisition SEO/réseaux.`,
-      action: `Travaille le SEO (contenus ciblés) et poste régulièrement sur LinkedIn/Instagram pour diversifier tes sources.`,
+      title: 'La plupart des visites arrivent en direct',
+      detail: `${Math.round((direct.sessions / total) * 100)} % des visites arrivent sans passer par Google ni par un réseau social.`,
+      action: `Publiez des contenus ciblés et partagez-les sur LinkedIn et Instagram.`,
     })
   }
 
@@ -317,9 +317,9 @@ export function buildInsights(gsc: GscData, ga4: Ga4Data, ph: PostHogData): Insi
     const p = gsc.topPages[0]
     out.push({
       severity: 'good',
-      title: `Ta page la plus performante`,
-      detail: `${p.keys[0].replace('https://vivesmedia.com', '') || '/'} génère ${p.clicks} clics et ${p.impressions} impressions.`,
-      action: `Ajoute des liens internes depuis cette page vers tes pages services pour diffuser son autorité.`,
+      title: 'Votre page la plus cliquée dans Google',
+      detail: `${p.keys[0].replace('https://vivesmedia.com', '') || '/'} a reçu ${p.clicks} clics pour ${p.impressions} affichages.`,
+      action: `Ajoutez des liens depuis cette page vers vos prestations.`,
     })
   }
 
@@ -327,9 +327,9 @@ export function buildInsights(gsc: GscData, ga4: Ga4Data, ph: PostHogData): Insi
   if (gsc.totals.impressions < 50) {
     out.push({
       severity: 'opportunity',
-      title: 'Site récemment (ré)indexé',
-      detail: `Encore peu d'impressions Google — c'est normal après la bascule. Les données vont monter.`,
-      action: `Demande l'indexation de tes pages clés dans Search Console et publie 1 article de blog par semaine.`,
+      title: 'Le site s’affiche encore peu dans Google',
+      detail: `Moins de 50 affichages en 28 jours.`,
+      action: `Demandez l’indexation de vos pages principales dans la Search Console.`,
     })
   }
 

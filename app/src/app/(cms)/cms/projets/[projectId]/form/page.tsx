@@ -1,172 +1,58 @@
 'use client'
-
-import { useState, useEffect } from 'react'
-import { useRouter, useParams } from 'next/navigation'
-import Link from 'next/link'
-import { ArrowLeft, Plus, Trash2, GripVertical } from 'lucide-react'
-import { toast } from 'sonner'
+import { useCallback, useEffect, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
 import type { FormField, FormFieldType } from '@/types/hub'
+import { Btn, Champ, Chargement, Erreur, Tete, confirmer, toast } from '@/components/cms/ui'
+import { Coche, Repeteur } from '@/components/cms/contenu'
 
-const FIELD_TYPES: { value: FormFieldType; label: string }[] = [
-  { value: 'text', label: 'Texte court' },
-  { value: 'textarea', label: 'Texte long' },
-  { value: 'select', label: 'Liste déroulante (un seul choix)' },
-  { value: 'multiselect', label: 'Choix multiples' },
-  { value: 'url', label: 'URL / Lien' },
-  { value: 'file', label: 'Fichier (lien de partage)' },
-]
+const TYPES: [FormFieldType, string][] = [['text', 'Texte court'], ['textarea', 'Texte long'], ['select', 'Un choix dans une liste'], ['multiselect', 'Plusieurs choix'], ['url', 'Lien'], ['file', 'Lien vers un fichier']]
 
-export default function FormBuilderPage() {
+export default function QuestionnairePage() {
   const router = useRouter()
-  const params = useParams()
-  const projectId = params.projectId as string
+  const projectId = useParams().projectId as string
+  const url = `/hub/api/admin/projects/${projectId}/form`, retour = `/cms/projets/${projectId}`
+  const [id, setId] = useState<string | null>(null)
+  const [titre, setTitre] = useState('Questionnaire de démarrage')
+  const [champs, setChamps] = useState<FormField[]>([])
+  const [etat, setEtat] = useState<'charge' | 'pret' | 'erreur'>('charge')
+  const [occupe, setOccupe] = useState(false)
+  const charger = useCallback(() => fetch(url).then(async r => {
+    if (!r.ok) throw 0
+    const { form } = await r.json()
+    if (form) { setId(form.id); setTitre(form.title); setChamps(form.fields ?? []) }
+    setEtat('pret')
+  }).catch(() => setEtat('erreur')), [url])
+  useEffect(() => { charger() }, [charger])
 
-  const [formId, setFormId] = useState<string | null>(null)
-  const [title, setTitle] = useState('Formulaire de démarrage')
-  const [fields, setFields] = useState<FormField[]>([])
-  const [loading, setLoading] = useState(false)
-  const [fetching, setFetching] = useState(true)
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch(`/hub/api/admin/projects/${projectId}/form`)
-        if (res.ok) {
-          const data = await res.json()
-          if (data.form) { setFormId(data.form.id); setTitle(data.form.title); setFields(data.form.fields ?? []) }
-        }
-      } finally { setFetching(false) }
-    }
-    load()
-  }, [projectId])
-
-  function addField() {
-    setFields((prev) => [...prev, { id: crypto.randomUUID(), type: 'text', label: 'Nouveau champ', required: false }])
-  }
-  function removeField(id: string) { setFields((prev) => prev.filter((f) => f.id !== id)) }
-  function updateField(id: string, patch: Partial<FormField>) { setFields((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f))) }
-  function updateOptions(id: string, raw: string) { updateField(id, { options: raw.split('\n').map((s) => s.trim()).filter(Boolean) }) }
-
-  async function handleSave() {
-    if (!title.trim()) { toast.error('Le titre est requis.'); return }
-    setLoading(true)
+  async function enregistrer(e: React.FormEvent) {
+    e.preventDefault(); setOccupe(true)
     try {
-      const method = formId ? 'PUT' : 'POST'
-      const res = await fetch(`/hub/api/admin/projects/${projectId}/form`, {
-        method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: formId, title, fields }),
-      })
-      if (!res.ok) throw new Error(await res.text())
-      const data = await res.json()
-      if (!formId) setFormId(data.form.id)
-      toast.success('Formulaire sauvegardé !')
-    } catch {
-      toast.error('Erreur lors de la sauvegarde.')
-    } finally { setLoading(false) }
+      const fields = champs.map(c => ({ ...c, options: c.options?.map(o => o.trim()).filter(Boolean) }))
+      const r = await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, title: titre, fields }) })
+      if (!r.ok) throw 0
+      const d = await r.json(); if (!id) setId(d.form.id)
+      toast.success('Questionnaire enregistré.')
+    } catch { toast.error('Le questionnaire n’a pas été enregistré.') } finally { setOccupe(false) }
   }
-
-  async function handleDelete() {
-    if (!formId) return
-    if (!confirm('Supprimer le formulaire et toutes les réponses ?')) return
-    setLoading(true)
-    try {
-      const res = await fetch(`/hub/api/admin/projects/${projectId}/form`, { method: 'DELETE' })
-      if (!res.ok) throw new Error(await res.text())
-      toast.success('Formulaire supprimé.')
-      router.push(`/cms/projets/${projectId}`)
-    } catch {
-      toast.error('Erreur lors de la suppression.')
-    } finally { setLoading(false) }
+  async function supprimer() {
+    if (!(await confirmer({ titre: 'Supprimer ce questionnaire ?', texte: 'Les réponses déjà données par le client seront effacées aussi.', action: 'Supprimer', danger: true }))) return
+    const r = await fetch(url, { method: 'DELETE' }).catch(() => null)
+    if (r?.ok) { toast.success('Questionnaire supprimé.'); router.push(retour) } else toast.error('Le questionnaire n’a pas été supprimé.')
   }
-
-  if (fetching) {
-    return <div className="p-8 flex items-center justify-center h-64"><p className="text-sm text-muted-foreground">Chargement...</p></div>
-  }
-
   return (
-    <div className="max-w-2xl">
-      <Link href={`/cms/projets/${projectId}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
-        <ArrowLeft className="w-4 h-4" /> Retour au projet
-      </Link>
-
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <p className="cms-eyebrow">Formulaire d&apos;onboarding</p>
-          <h1 className="text-2xl font-bold tracking-tight mt-1" style={{ color: 'var(--cms-ink)' }}>Éditeur de formulaire</h1>
-          <p className="text-sm text-muted-foreground mt-1">Ce formulaire sera envoyé au client pour récupérer les informations de démarrage.</p>
-        </div>
-        {formId && <button onClick={handleDelete} disabled={loading} className="text-xs transition-colors" style={{ color: 'var(--cms-danger-fg)' }}>Supprimer</button>}
-      </div>
-
-      <div className="space-y-5">
-        <div className="bg-card rounded-2xl border border-border p-5">
-          <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-[0.12em] mb-2">Titre du formulaire</label>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)}
-            className="w-full text-sm bg-secondary rounded-xl px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none border border-transparent focus:border-border transition-colors" />
-        </div>
-
-        <div className="bg-card rounded-2xl border border-border p-5">
-          <div className="flex items-center justify-between mb-4">
-            <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-[0.12em]">Champs ({fields.length})</label>
-            <button type="button" onClick={addField} className="flex items-center gap-1.5 text-xs text-white px-3 py-1.5 rounded-full hover:opacity-90 transition-all" style={{ backgroundColor: 'var(--cms-brand)' }}>
-              <Plus className="w-3 h-3" /> Ajouter un champ
-            </button>
-          </div>
-
-          {fields.length === 0 && (
-            <div className="text-center py-8 bg-secondary/50 rounded-xl border-2 border-dashed border-border">
-              <p className="text-sm text-muted-foreground">Aucun champ. Cliquez sur &quot;Ajouter un champ&quot; pour commencer.</p>
-            </div>
-          )}
-
-          <div className="space-y-3">
-            {fields.map((field, index) => (
-              <FieldEditor key={field.id} field={field} index={index}
-                onUpdate={(patch) => updateField(field.id, patch)} onRemove={() => removeField(field.id)} onOptionsChange={(raw) => updateOptions(field.id, raw)} />
-            ))}
-          </div>
-        </div>
-
-        <button onClick={handleSave} disabled={loading} className="w-full text-white text-sm font-semibold py-3 rounded-full hover:opacity-90 disabled:opacity-50 transition-all" style={{ backgroundColor: 'var(--cms-brand)' }}>
-          {loading ? 'Sauvegarde...' : formId ? 'Mettre à jour le formulaire' : 'Créer le formulaire'}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function FieldEditor({ field, index, onUpdate, onRemove, onOptionsChange }: {
-  field: FormField; index: number; onUpdate: (patch: Partial<FormField>) => void; onRemove: () => void; onOptionsChange: (raw: string) => void
-}) {
-  const needsOptions = field.type === 'select' || field.type === 'multiselect'
-  return (
-    <div className="bg-secondary/40 border border-border rounded-xl p-4 space-y-3">
-      <div className="flex items-center gap-3">
-        <GripVertical className="w-4 h-4 text-muted-foreground/40 shrink-0" />
-        <span className="text-xs font-medium text-muted-foreground w-5">{index + 1}</span>
-        <div className="flex-1 grid grid-cols-2 gap-2">
-          <input type="text" value={field.label} onChange={(e) => onUpdate({ label: e.target.value })} placeholder="Label du champ"
-            className="text-sm text-foreground bg-card border border-border rounded-lg px-3 py-1.5 focus:outline-none focus:border-foreground/20 transition-colors" />
-          <select value={field.type} onChange={(e) => onUpdate({ type: e.target.value as FormFieldType })}
-            className="text-sm text-foreground bg-card border border-border rounded-lg px-3 py-1.5 focus:outline-none">
-            {FIELD_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
-        </div>
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0 cursor-pointer">
-          <input type="checkbox" checked={field.required} onChange={(e) => onUpdate({ required: e.target.checked })} className="rounded accent-orange-500" /> Requis
-        </label>
-        <button type="button" onClick={onRemove} className="text-muted-foreground/40 hover:text-(--sem-danger-fg) transition-colors"><Trash2 className="w-4 h-4" /></button>
-      </div>
-
-      <input type="text" value={field.placeholder ?? ''} onChange={(e) => onUpdate({ placeholder: e.target.value })} placeholder="Placeholder (optionnel)"
-        className="w-full text-sm text-foreground bg-card border border-border rounded-lg px-3 py-1.5 focus:outline-none focus:border-foreground/20 ml-7 transition-colors" />
-
-      {needsOptions && (
-        <div className="ml-7">
-          <label className="block text-xs text-muted-foreground mb-1">Options (une par ligne)</label>
-          <textarea rows={3} value={field.options?.join('\n') ?? ''} onChange={(e) => onOptionsChange(e.target.value)} placeholder={'Option 1\nOption 2\nOption 3'}
-            className="w-full text-sm text-foreground bg-card border border-border rounded-lg px-3 py-2 focus:outline-none resize-none" />
-        </div>
-      )}
-    </div>
+    <>
+      <Tete titre="Questionnaire" retour={{ href: retour, label: 'Projet' }}>Le client y répond depuis son espace, avant le début du projet.</Tete>
+      {etat === 'charge' ? <Chargement /> : etat === 'erreur' ? <Erreur quoi="Les questions" onRetry={charger} /> : (
+        <form onSubmit={enregistrer} className="bo-form">
+          <Champ label="Titre" large><input className="bo-in" required value={titre} onChange={e => setTitre(e.target.value)} /></Champ>
+          <Repeteur titre="Questions" ajouter="Ajouter une question" items={champs} neuf={() => ({ id: crypto.randomUUID(), type: 'text', label: '', required: false } as FormField)} onChange={setChamps}>{(c, set) => <>
+            <Champ label="Question"><input className="bo-in" required value={c.label} onChange={e => set({ label: e.target.value })} /></Champ>
+            <Champ label="Type de réponse"><select className="bo-in" value={c.type} onChange={e => set({ type: e.target.value as FormFieldType })}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Champ>
+            {(c.type === 'select' || c.type === 'multiselect') && <Champ label="Choix possibles" aide="Un par ligne"><textarea className="bo-in" rows={4} value={(c.options ?? []).join('\n')} onChange={e => set({ options: e.target.value.split('\n') })} /></Champ>}
+            <Champ label="Exemple de réponse" aide="Facultatif"><input className="bo-in" value={c.placeholder ?? ''} onChange={e => set({ placeholder: e.target.value })} /></Champ>
+            <Coche checked={!!c.required} onChange={v => set({ required: v })}>Réponse obligatoire</Coche></>}</Repeteur>
+          <div className="bo-form-pied"><Btn type="submit" disabled={occupe}>{occupe ? 'Enregistrement…' : 'Enregistrer'}</Btn><Btn v="texte" href={retour}>Annuler</Btn>{id && <Btn v="texte" onClick={supprimer}>Supprimer</Btn>}</div>
+        </form>)}
+    </>
   )
 }

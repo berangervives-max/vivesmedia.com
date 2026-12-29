@@ -1,10 +1,10 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, type FormEvent } from 'react'
 import { realisationsService } from '@/services/supabase.service'
 import { createClient } from '@/lib/supabase'
 import type { Realisation } from '@/types'
-import { Plus, Pencil, Trash2, Eye, EyeOff, Briefcase, X, Upload } from 'lucide-react'
-import Kpis from '@/components/cms/Kpis'
+import { Btn, Champ, Chargement, Erreur, Etat, Ligne, Tete, Vide, confirmer, message, pluriel, toast } from '@/components/cms/ui'
+import { Coche, Image, Repeteur, Retour } from '@/components/cms/contenu'
 
 type Form = Omit<Realisation, 'id' | 'created_at' | 'updated_at'>
 
@@ -18,10 +18,6 @@ function toSlug(s: string) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
-const inputCls = "w-full px-3 py-2 rounded-lg text-sm outline-none"
-const inputStyle = { border: '1px solid var(--cms-border-2)', background: 'var(--cms-card)', color: 'var(--cms-ink)' }
-const labelCls = "text-xs font-semibold block mb-1.5 uppercase tracking-wide"
-
 /** Upload un fichier vers le bucket Supabase `realisations` et renvoie l'URL publique. */
 async function uploadToBucket(file: File, slug: string): Promise<string> {
   const sb = createClient()
@@ -32,311 +28,70 @@ async function uploadToBucket(file: File, slug: string): Promise<string> {
   return sb.storage.from('realisations').getPublicUrl(path).data.publicUrl
 }
 
-export default function CmsRealisationsPage() {
-  const [items, setItems] = useState<Realisation[]>([])
-  const [editing, setEditing] = useState<string | null>(null)
-  const [form, setForm] = useState<Form>({ ...EMPTY })
-  const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState<string | null>(null)
+export default function RealisationsPage() {
+  const [liste, setListe] = useState<Realisation[] | null>(null)
+  const [erreur, setErreur] = useState(false)
+  const [edit, setEdit] = useState<{ id: string | null; f: Form } | null>(null)
+  const [occupe, setOccupe] = useState(false)
+  const charger = useCallback(() => realisationsService.getAll().then(l => { setListe(l); setErreur(false) }).catch(() => setErreur(true)), [])
+  useEffect(() => { charger() }, [charger])
 
-  const load = () => realisationsService.getAll().then(setItems).catch(() => {})
-  useEffect(() => { load() }, [])
-
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm(p => ({ ...p, [k]: v }))
-
-  const open = (r?: Realisation) => {
-    setEditing(r?.id || 'new')
-    setForm(r ? {
-      slug: r.slug, name: r.name, type: r.type || '', year: r.year || '', tags: r.tags || [],
-      hero_image: r.hero_image || '', live_url: r.live_url || '', intro: r.intro || '',
-      context_client: r.context_client || '', context_problem: r.context_problem || '',
-      solution: r.solution || [], results: r.results || [], gallery: r.gallery || [],
-      stack: r.stack || [], services: r.services || [], publie: r.publie, ordre: r.ordre ?? 0,
-    } : { ...EMPTY })
+  const ouvrir = (r?: Realisation) => { window.scrollTo(0, 0); setEdit({ id: r?.id ?? null, f: r ? {
+    slug: r.slug, name: r.name, type: r.type || '', year: r.year || '', tags: r.tags || [], hero_image: r.hero_image || '', live_url: r.live_url || '', intro: r.intro || '',
+    context_client: r.context_client || '', context_problem: r.context_problem || '', solution: r.solution || [], results: r.results || [], gallery: r.gallery || [],
+    stack: r.stack || [], services: r.services || [], publie: r.publie, ordre: r.ordre ?? 0 } : { ...EMPTY } }) }
+  const enregistrer = async (e: FormEvent) => {
+    e.preventDefault(); if (!edit) return; setOccupe(true)
+    // Les listes se nettoient à l'enregistrement : la saisie d'une virgule ou d'un espace reste libre.
+    const net = (l: string[]) => l.map(t => t.trim()).filter(Boolean), f = { ...edit.f, tags: net(edit.f.tags), stack: net(edit.f.stack) }
+    try { if (edit.id) await realisationsService.update(edit.id, f); else await realisationsService.create(f); setEdit(null); toast.success('Réalisation enregistrée.'); charger() }
+    catch (x) { toast.error(message(x)) } finally { setOccupe(false) }
   }
+  const basculer = async (r: Realisation) => { try { await realisationsService.update(r.id, { publie: !r.publie }); toast.success(r.publie ? 'Projet retiré du site.' : 'Projet publié.'); charger() } catch (x) { toast.error(message(x)) } }
+  const supprimer = async (r: Realisation) => { if (!(await confirmer({ titre: 'Supprimer ce projet ?', texte: `« ${r.name} » sera effacé définitivement.`, action: 'Supprimer', danger: true }))) return; try { await realisationsService.delete(r.id); toast.success('Projet supprimé.'); setEdit(null); charger() } catch (x) { toast.error(message(x)) } }
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault(); setSaving(true)
-    try {
-      if (editing === 'new') await realisationsService.create(form)
-      else if (editing) await realisationsService.update(editing, form)
-      setEditing(null); load()
-    } catch (err: any) { alert(err.message) }
-    finally { setSaving(false) }
+  if (edit) {
+    const { f } = edit, poser = (c: Partial<Form>) => setEdit(p => p && { ...p, f: { ...p.f, ...c } })
+    const envoyer = (file: File) => uploadToBucket(file, f.slug), actuel = liste?.find(r => r.id === edit.id)
+    return (
+      <>
+        <Retour onClick={() => setEdit(null)}>Réalisations</Retour>
+        <Tete titre={actuel ? actuel.name : 'Ajouter un projet'} />
+        <form onSubmit={enregistrer} className="bo-form">
+          <Champ label="Nom du projet"><input className="bo-in" required value={f.name} onChange={e => poser({ name: e.target.value, ...(edit.id ? {} : { slug: toSlug(e.target.value) }) })} /></Champ>
+          <Champ label="Type de site"><input className="bo-in" value={f.type} onChange={e => poser({ type: e.target.value })} /></Champ>
+          <Champ label="Adresse de la page" aide={`vivesmedia.com/realisations/${f.slug || '…'}`}><input className="bo-in" required value={f.slug} onChange={e => poser({ slug: e.target.value })} /></Champ>
+          <Champ label="Année"><input className="bo-in" inputMode="numeric" value={f.year} onChange={e => poser({ year: e.target.value })} /></Champ>
+          <Champ label="Lien du site"><input className="bo-in" type="url" value={f.live_url} onChange={e => poser({ live_url: e.target.value })} /></Champ>
+          <Champ label="Mots-clés" aide="Séparés par des virgules"><input className="bo-in" value={f.tags.join(',')} onChange={e => poser({ tags: e.target.value ? e.target.value.split(',') : [] })} /></Champ>
+          <Champ label="Présentation" large><textarea className="bo-in" rows={3} value={f.intro} onChange={e => poser({ intro: e.target.value })} /></Champ>
+          <Image label="Image principale" value={f.hero_image || ''} envoyer={envoyer} onChange={v => poser({ hero_image: v })} />
+          <Champ label="Le client" large><textarea className="bo-in" rows={3} value={f.context_client} onChange={e => poser({ context_client: e.target.value })} /></Champ>
+          <Champ label="Son problème" large><textarea className="bo-in" rows={3} value={f.context_problem} onChange={e => poser({ context_problem: e.target.value })} /></Champ>
+          <Repeteur titre="Ce qui a été fait" ajouter="Ajouter une étape" items={f.solution} neuf={{ title: '', desc: '' }} onChange={v => poser({ solution: v })}>{(s, set) => <>
+            <Champ label="Titre"><input className="bo-in" value={s.title} onChange={e => set({ title: e.target.value })} /></Champ><Champ label="Description"><textarea className="bo-in" rows={2} value={s.desc} onChange={e => set({ desc: e.target.value })} /></Champ></>}</Repeteur>
+          <Repeteur titre="Résultats chiffrés" ajouter="Ajouter un chiffre" items={f.results} neuf={{ value: '', label: '' }} onChange={v => poser({ results: v })}>{(s, set) => <>
+            <Champ label="Chiffre"><input className="bo-in" value={s.value} onChange={e => set({ value: e.target.value })} /></Champ><Champ label="Ce qu’il mesure"><input className="bo-in" value={s.label} onChange={e => set({ label: e.target.value })} /></Champ></>}</Repeteur>
+          <Repeteur titre="Galerie" ajouter="Ajouter une image" items={f.gallery} neuf={{ src: '', caption: '', mobile: false }} onChange={v => poser({ gallery: v })}>{(g, set) => <>
+            <Image label="Image" value={g.src} envoyer={envoyer} onChange={v => set({ src: v })} /><Champ label="Légende"><input className="bo-in" value={g.caption} onChange={e => set({ caption: e.target.value })} /></Champ>
+            <Champ label="Pourquoi ce choix" aide="Facultatif"><input className="bo-in" value={g.rationale || ''} onChange={e => set({ rationale: e.target.value })} /></Champ>
+            <Image label="Version d’avant, pour comparer" value={g.before || ''} envoyer={envoyer} onChange={v => set({ before: v || undefined })} /><Coche checked={!!g.mobile} onChange={v => set({ mobile: v })}>Capture de téléphone</Coche></>}</Repeteur>
+          <Repeteur titre="Prestations liées" ajouter="Ajouter un lien" items={f.services} neuf={{ label: '', href: '' }} onChange={v => poser({ services: v })}>{(s, set) => <>
+            <Champ label="Nom"><input className="bo-in" value={s.label} onChange={e => set({ label: e.target.value })} /></Champ><Champ label="Page"><input className="bo-in" value={s.href} onChange={e => set({ href: e.target.value })} /></Champ></>}</Repeteur>
+          <Champ label="Outils utilisés" aide="Séparés par des virgules"><input className="bo-in" value={f.stack.join(',')} onChange={e => poser({ stack: e.target.value ? e.target.value.split(',') : [] })} /></Champ>
+          <Champ label="Place dans la liste" aide="1 s’affiche en premier"><input className="bo-in" type="number" value={f.ordre} onChange={e => poser({ ordre: Number(e.target.value) })} /></Champ>
+          <Coche checked={f.publie} onChange={v => poser({ publie: v })}>Visible sur le site</Coche>
+          <div className="bo-form-pied"><Btn type="submit" disabled={occupe}>{occupe ? 'Enregistrement…' : 'Enregistrer'}</Btn><Btn v="texte" onClick={() => setEdit(null)}>Annuler</Btn>{actuel && <Btn v="texte" onClick={() => supprimer(actuel)}>Supprimer</Btn>}</div>
+        </form>
+      </>
+    )
   }
-
-  const toggle = async (r: Realisation) => { await realisationsService.update(r.id, { publie: !r.publie }); load() }
-
-  const onUploadHero = async (file?: File) => {
-    if (!file) return
-    setUploading('hero')
-    try { set('hero_image', await uploadToBucket(file, form.slug)) }
-    catch (err: any) { alert('Upload échoué : ' + err.message) }
-    finally { setUploading(null) }
-  }
-
-  const onUploadGallery = async (file?: File) => {
-    if (!file) return
-    setUploading('gallery')
-    try {
-      const src = await uploadToBucket(file, form.slug)
-      set('gallery', [...form.gallery, { src, caption: '', mobile: false }])
-    } catch (err: any) { alert('Upload échoué : ' + err.message) }
-    finally { setUploading(null) }
-  }
-
-  // Image « avant » d'un visuel (active le slider avant/après sur la page publique)
-  const onUploadBefore = async (i: number, file?: File) => {
-    if (!file) return
-    setUploading(`before-${i}`)
-    try {
-      const before = await uploadToBucket(file, form.slug)
-      set('gallery', form.gallery.map((x, j) => j === i ? { ...x, before } : x))
-    } catch (err: any) { alert('Upload échoué : ' + err.message) }
-    finally { setUploading(null) }
-  }
-
-  // ── FORMULAIRE ──
-  if (editing) return (
-    <div>
-      <div className="mb-6">
-        <button onClick={() => setEditing(null)} className="text-xs mb-2 flex items-center gap-1" style={{ color: 'var(--cms-muted)' }}>← Retour aux réalisations</button>
-        <h1 className="text-xl font-bold" style={{ color: 'var(--cms-ink)' }}>{editing === 'new' ? 'Nouvelle réalisation' : 'Modifier la réalisation'}</h1>
-      </div>
-      <form onSubmit={save} className="space-y-4 max-w-3xl">
-
-        {/* Infos principales */}
-        <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Nom du projet *</label>
-            <input required value={form.name}
-              onChange={e => setForm(p => ({ ...p, name: e.target.value, slug: editing === 'new' ? toSlug(e.target.value) : p.slug }))}
-              className={inputCls} style={inputStyle} />
-          </div>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Slug</label>
-              <input value={form.slug} onChange={e => set('slug', e.target.value)} className={`${inputCls} font-mono`} style={{ ...inputStyle, fontSize: '12px', background: 'var(--cms-surface-2)' }} />
-            </div>
-            <div>
-              <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Année</label>
-              <input value={form.year} onChange={e => set('year', e.target.value)} className={inputCls} style={inputStyle} />
-            </div>
-          </div>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Type (ex: Site Vitrine · Club Padel)</label>
-            <input value={form.type} onChange={e => set('type', e.target.value)} className={inputCls} style={inputStyle} />
-          </div>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Tags (séparés par des virgules)</label>
-            <input value={form.tags.join(', ')} onChange={e => set('tags', e.target.value.split(',').map(t => t.trim()).filter(Boolean))} className={inputCls} style={inputStyle} />
-          </div>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Lien vers le site (live)</label>
-            <input value={form.live_url} onChange={e => set('live_url', e.target.value)} placeholder="https://…" className={inputCls} style={inputStyle} />
-          </div>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Intro (résumé du projet)</label>
-            <textarea value={form.intro} onChange={e => set('intro', e.target.value)} rows={3} className={`${inputCls} resize-none`} style={inputStyle} />
-          </div>
-        </div>
-
-        {/* Image héro */}
-        <div className="rounded-xl p-5 space-y-3" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Image principale (héro)</label>
-          {form.hero_image && <img src={form.hero_image} alt="" className="w-full max-w-sm rounded-lg border" style={{ borderColor: 'var(--cms-border-2)' }} />}
-          <div className="flex items-center gap-3">
-            <label className="inline-flex items-center gap-2 text-sm px-3 py-2 rounded-lg cursor-pointer" style={{ border: '1px solid var(--cms-border-2)', color: 'var(--cms-ink-2)' }}>
-              <Upload className="w-4 h-4" /> {uploading === 'hero' ? 'Envoi…' : 'Choisir un fichier'}
-              <input type="file" accept="image/*" className="hidden" onChange={e => onUploadHero(e.target.files?.[0])} />
-            </label>
-            <input value={form.hero_image} onChange={e => set('hero_image', e.target.value)} placeholder="…ou coller une URL" className={inputCls} style={inputStyle} />
-          </div>
-        </div>
-
-        {/* Contexte */}
-        <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <p className="text-sm font-bold" style={{ color: 'var(--cms-ink)' }}>Contexte</p>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Le client</label>
-            <textarea value={form.context_client} onChange={e => set('context_client', e.target.value)} rows={2} className={`${inputCls} resize-none`} style={inputStyle} />
-          </div>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Le problème</label>
-            <textarea value={form.context_problem} onChange={e => set('context_problem', e.target.value)} rows={2} className={`${inputCls} resize-none`} style={inputStyle} />
-          </div>
-        </div>
-
-        {/* Solution (liste dynamique) */}
-        <div className="rounded-xl p-5 space-y-3" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-bold" style={{ color: 'var(--cms-ink)' }}>Solution — ce qui a été conçu</p>
-            <button type="button" onClick={() => set('solution', [...form.solution, { title: '', desc: '' }])} className="text-xs flex items-center gap-1" style={{ color: 'var(--cms-brand)' }}><Plus className="w-3 h-3" /> Ajouter</button>
-          </div>
-          {form.solution.map((s, i) => (
-            <div key={i} className="flex gap-2 items-start p-3 rounded-lg" style={{ background: 'var(--cms-surface-2)' }}>
-              <div className="flex-1 space-y-2">
-                <input value={s.title} onChange={e => set('solution', form.solution.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} placeholder="Titre" className={inputCls} style={inputStyle} />
-                <textarea value={s.desc} onChange={e => set('solution', form.solution.map((x, j) => j === i ? { ...x, desc: e.target.value } : x))} placeholder="Description" rows={2} className={`${inputCls} resize-none`} style={inputStyle} />
-              </div>
-              <button type="button" onClick={() => set('solution', form.solution.filter((_, j) => j !== i))} className="p-1.5 rounded-md" style={{ color: 'var(--cms-muted)' }}><X className="w-4 h-4" /></button>
-            </div>
-          ))}
-        </div>
-
-        {/* Résultats (liste dynamique) */}
-        <div className="rounded-xl p-5 space-y-3" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-bold" style={{ color: 'var(--cms-ink)' }}>Résultats — chiffres clés</p>
-            <button type="button" onClick={() => set('results', [...form.results, { value: '', label: '' }])} className="text-xs flex items-center gap-1" style={{ color: 'var(--cms-brand)' }}><Plus className="w-3 h-3" /> Ajouter</button>
-          </div>
-          {form.results.map((s, i) => (
-            <div key={i} className="flex gap-2 items-center p-3 rounded-lg" style={{ background: 'var(--cms-surface-2)' }}>
-              <input value={s.value} onChange={e => set('results', form.results.map((x, j) => j === i ? { ...x, value: e.target.value } : x))} placeholder="Valeur (ex: +60%)" className={`${inputCls} max-w-[140px]`} style={inputStyle} />
-              <input value={s.label} onChange={e => set('results', form.results.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} placeholder="Libellé" className={inputCls} style={inputStyle} />
-              <button type="button" onClick={() => set('results', form.results.filter((_, j) => j !== i))} className="p-1.5 rounded-md shrink-0" style={{ color: 'var(--cms-muted)' }}><X className="w-4 h-4" /></button>
-            </div>
-          ))}
-        </div>
-
-        {/* Galerie (uploads) */}
-        <div className="rounded-xl p-5 space-y-3" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-bold" style={{ color: 'var(--cms-ink)' }}>Galerie</p>
-            <label className="text-xs flex items-center gap-1 cursor-pointer" style={{ color: 'var(--cms-brand)' }}>
-              <Upload className="w-3 h-3" /> {uploading === 'gallery' ? 'Envoi…' : 'Ajouter une image'}
-              <input type="file" accept="image/*" className="hidden" onChange={e => onUploadGallery(e.target.files?.[0])} />
-            </label>
-          </div>
-          {form.gallery.map((g, i) => (
-            <div key={i} className="p-3 rounded-lg space-y-2" style={{ background: 'var(--cms-surface-2)' }}>
-              <div className="flex gap-3 items-center">
-                <img src={g.src} alt="" className="w-16 h-12 object-cover rounded-md shrink-0 border" style={{ borderColor: 'var(--cms-border-2)' }} />
-                <input value={g.caption} onChange={e => set('gallery', form.gallery.map((x, j) => j === i ? { ...x, caption: e.target.value } : x))} placeholder="Légende" className={inputCls} style={inputStyle} />
-                <label className="flex items-center gap-1.5 text-xs shrink-0 cursor-pointer" style={{ color: 'var(--cms-ink-2)' }}>
-                  <input type="checkbox" checked={!!g.mobile} onChange={e => set('gallery', form.gallery.map((x, j) => j === i ? { ...x, mobile: e.target.checked } : x))} className="w-3.5 h-3.5 accent-orange-500" /> mobile
-                </label>
-                <button type="button" onClick={() => set('gallery', form.gallery.filter((_, j) => j !== i))} className="p-1.5 rounded-md shrink-0" style={{ color: 'var(--cms-muted)' }}><X className="w-4 h-4" /></button>
-              </div>
-              <textarea value={g.rationale || ''} onChange={e => set('gallery', form.gallery.map((x, j) => j === i ? { ...x, rationale: e.target.value } : x))} placeholder="Pourquoi ce choix ? (légende « rationale », optionnel)" rows={2} className={`${inputCls} resize-none`} style={inputStyle} />
-              <div className="flex items-center gap-3">
-                {g.before
-                  ? <img src={g.before} alt="avant" className="w-16 h-12 object-cover rounded-md shrink-0 border" style={{ borderColor: 'var(--cms-border-2)' }} />
-                  : <span className="text-xs shrink-0" style={{ color: 'var(--cms-muted)' }}>Image « avant » :</span>}
-                <label className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg cursor-pointer" style={{ border: '1px solid var(--cms-border-2)', color: 'var(--cms-ink-2)' }}>
-                  <Upload className="w-3.5 h-3.5" /> {uploading === `before-${i}` ? 'Envoi…' : g.before ? 'Remplacer l\'avant' : 'Ajouter un avant/après'}
-                  <input type="file" accept="image/*" className="hidden" onChange={e => onUploadBefore(i, e.target.files?.[0])} />
-                </label>
-                {g.before && <button type="button" onClick={() => set('gallery', form.gallery.map((x, j) => j === i ? { ...x, before: undefined } : x))} className="text-xs" style={{ color: 'var(--cms-muted)' }}>retirer</button>}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Stack + Services */}
-        <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <div>
-            <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Stack technique (séparée par des virgules)</label>
-            <input value={form.stack.join(', ')} onChange={e => set('stack', e.target.value.split(',').map(t => t.trim()).filter(Boolean))} className={inputCls} style={inputStyle} />
-          </div>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-bold" style={{ color: 'var(--cms-ink)' }}>Services liés</p>
-            <button type="button" onClick={() => set('services', [...form.services, { label: '', href: '' }])} className="text-xs flex items-center gap-1" style={{ color: 'var(--cms-brand)' }}><Plus className="w-3 h-3" /> Ajouter</button>
-          </div>
-          {form.services.map((s, i) => (
-            <div key={i} className="flex gap-2 items-center p-3 rounded-lg" style={{ background: 'var(--cms-surface-2)' }}>
-              <input value={s.label} onChange={e => set('services', form.services.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} placeholder="Libellé (ex: Site Vitrine)" className={inputCls} style={inputStyle} />
-              <input value={s.href} onChange={e => set('services', form.services.map((x, j) => j === i ? { ...x, href: e.target.value } : x))} placeholder="/services/site-vitrine" className={`${inputCls} font-mono`} style={{ ...inputStyle, fontSize: '12px' }} />
-              <button type="button" onClick={() => set('services', form.services.filter((_, j) => j !== i))} className="p-1.5 rounded-md shrink-0" style={{ color: 'var(--cms-muted)' }}><X className="w-4 h-4" /></button>
-            </div>
-          ))}
-        </div>
-
-        {/* Publication */}
-        <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-          <div className="grid md:grid-cols-2 gap-4 items-end">
-            <div>
-              <label className={labelCls} style={{ color: 'var(--cms-ink-2)' }}>Ordre d'affichage</label>
-              <input type="number" value={form.ordre} onChange={e => set('ordre', Number(e.target.value))} className={inputCls} style={inputStyle} />
-            </div>
-            <label className="flex items-center gap-3 cursor-pointer pb-2">
-              <input type="checkbox" checked={form.publie} onChange={e => set('publie', e.target.checked)} className="w-4 h-4 rounded accent-orange-500" />
-              <span className="text-sm font-medium" style={{ color: 'var(--cms-ink-2)' }}>Publié (visible sur le site)</span>
-            </label>
-          </div>
-        </div>
-
-        <div className="flex gap-3">
-          <button type="submit" disabled={saving} className="px-5 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-50" style={{ background: 'var(--cms-brand)' }}>
-            {saving ? 'Sauvegarde...' : 'Sauvegarder'}
-          </button>
-          <button type="button" onClick={() => setEditing(null)} className="px-5 py-2 rounded-lg text-sm" style={{ border: '1px solid var(--cms-border-2)', color: 'var(--cms-ink-2)' }}>
-            Annuler
-          </button>
-        </div>
-      </form>
-    </div>
-  )
-
-  // ── LISTE ──
   return (
-    <div>
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <p className="cms-eyebrow">Marketing</p>
-          <h1 className="text-2xl font-bold tracking-tight mt-1" style={{ color: 'var(--cms-ink)' }}>Réalisations</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--cms-muted)' }}>
-            {items.length} réalisation(s) · {items.filter(a => a.publie).length} publiée(s)
-            <span className="ml-1">— les projets historiques restent gérés dans le code</span>
-          </p>
-        </div>
-        <button onClick={() => open()} className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg text-white" style={{ background: 'var(--cms-brand)' }}>
-          <Plus className="w-4 h-4" /> Nouvelle réalisation
-        </button>
-      </div>
-
-      <Kpis items={[
-        { label: 'Total en base', value: items.length, icon: Briefcase, color: 'var(--cms-brand)' },
-        { label: 'En ligne', value: items.filter(r => r.publie).length, icon: Eye, color: 'var(--cms-ok-fg)', hint: 'visibles sur le site' },
-        { label: 'Brouillons', value: items.filter(r => !r.publie).length, icon: EyeOff, color: 'var(--cms-muted)', hint: 'non publiés' },
-      ]} />
-
-      {items.length === 0 && (
-        <div className="rounded-xl p-12 text-center text-sm" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)', color: 'var(--cms-muted)' }}>
-          Aucune réalisation en base pour l'instant
-        </div>
-      )}
-      <div className="space-y-2">
-        {items.map(r => (
-          <div key={r.id} className="flex items-center gap-4 p-4 rounded-xl" style={{ background: 'var(--cms-card)', border: '1px solid var(--cms-border)' }}>
-            {r.hero_image ? (
-              <img src={r.hero_image} alt={r.name} className="w-14 h-10 object-cover rounded-lg shrink-0" />
-            ) : (
-              <div className="w-14 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--cms-surface-2)' }}>
-                <Briefcase className="w-4 h-4" style={{ color: 'var(--cms-muted)' }} />
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm truncate" style={{ color: 'var(--cms-ink)' }}>{r.name}</p>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--cms-muted)' }}>{r.type}{r.type && r.year ? ' · ' : ''}{r.year}</p>
-            </div>
-            <span className="cms-badge shrink-0" style={r.publie ? { background: 'var(--cms-ok-bg)', color: 'var(--cms-ok-fg)' } : { background: 'var(--cms-surface-2)', color: 'var(--cms-muted)' }}>
-              {r.publie ? 'Publié' : 'Brouillon'}
-            </span>
-            <div className="flex gap-1 shrink-0">
-              <button onClick={() => toggle(r)} className="p-1.5 rounded-md" style={{ color: 'var(--cms-muted)' }} title={r.publie ? 'Dépublier' : 'Publier'}>
-                {r.publie ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              </button>
-              <button onClick={() => open(r)} className="p-1.5 rounded-md" style={{ color: 'var(--cms-muted)' }}>
-                <Pencil className="w-3.5 h-3.5" />
-              </button>
-              <button onClick={() => { if (confirm('Supprimer cette réalisation ?')) realisationsService.delete(r.id).then(load) }} className="p-1.5 rounded-md" style={{ color: 'var(--cms-muted)' }}>
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+      <Tete titre="Réalisations" actions={<Btn onClick={() => ouvrir()}>Ajouter un projet</Btn>}>{liste ? `${pluriel(liste.filter(r => r.publie).length, 'projet')} en ligne depuis le back-office. Les autres projets du site sont écrits dans son code.` : null}</Tete>
+      {erreur ? <Erreur quoi="Les projets" onRetry={charger} /> : !liste ? <Chargement /> : liste.length ? <div className="bo-liste">{liste.map(r => (
+        <Ligne key={r.id} onClick={() => ouvrir(r)} titre={r.name} sous={[r.type, r.year].filter(Boolean).join(', ')} etat={<Etat>{r.publie ? 'En ligne' : 'Brouillon'}</Etat>} fin={<button type="button" onClick={() => basculer(r)}>{r.publie ? 'Retirer' : 'Publier'}</button>} />
+      ))}</div> : <Vide titre="Aucun projet dans la base." />}
+    </>
   )
 }

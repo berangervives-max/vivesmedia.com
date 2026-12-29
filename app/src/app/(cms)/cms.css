@@ -322,3 +322,31 @@ button.bo-l-titre { text-align: left; width: 100%; }
   .bo-outils { grid-template-columns: 1fr; }
   .bo-ligne.bo-auto { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
 }
+/* ── Contenu du site ── */
+.bo-vignette { width: 260px; max-width: 100%; border-radius: 6px; border: 1px solid var(--cms-border); margin-bottom: 14px; display: block; }
+.bo-fichier { cursor: pointer; position: relative; } .bo-fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.bo-fichier:focus-within { outline: 2px solid #141414; outline-offset: 2px; }
+.bo-repete { border: 0; border-top: 1px solid var(--cms-border); margin: 14px 0 0; padding: 26px 0 0; min-width: 0; }
+.bo-repete legend { float: left; width: 100%; font-family: var(--font-archivo), sans-serif; font-weight: 500; font-size: 20px; letter-spacing: -.03em; margin-bottom: 18px; }
+.bo-repete > div { clear: both; background: var(--cms-surface-2); border-radius: 6px; padding: 20px; margin-bottom: 14px; display: grid; gap: 16px; justify-items: start; }
+.bo-repete > div > .bo-champ { width: 100%; } .bo-repete > .bo-btn { clear: both; }
+.bo-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 620px; margin-top: 32px; }
+.bo-grille button { aspect-ratio: 4 / 5; background: var(--cms-surface-2); overflow: hidden; font-size: 14px; color: var(--cms-muted); padding: 0; }
+.bo-grille img { width: 100%; height: 100%; object-fit: cover; } .bo-grille span { display: block; padding: 10px; }
+/* ── Trafic ── */
+.bo-barres.trente { gap: 3px; margin-top: 24px; } .bo-barres.trente i { transition: background .15s; } .bo-barres.trente > div:hover i { background: #141414; }
+.bo-axe { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; margin-top: 0; border-top: 1px solid var(--cms-border); font-size: 14px; color: var(--cms-muted); }
+.bo-conseils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 72px; border-top: 1px solid var(--cms-border); }
+.bo-conseils article { padding: 22px 0; border-bottom: 1px solid var(--cms-border); } .bo-conseils h3 { font-weight: 600; margin-bottom: 6px; }
+.bo-conseils p { color: var(--cms-muted); font-size: 15px; overflow-wrap: anywhere; } .bo-conseils p + p { margin-top: 8px; color: var(--cms-ink); } .bo-conseils strong { font-weight: 500; }
+@media (max-width: 899px) { .bo-conseils { grid-template-columns: minmax(0, 1fr); } .bo-barres.trente { gap: 2px; } }
+/* ── Projet : étapes ── */
+.bo-phases { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.bo-phases li { border-top: 4px solid var(--cms-border); padding-top: 12px; font-size: 15px; color: var(--cms-muted); }
+.bo-phases li[data-fait] { border-color: #141414; } .bo-phases li[aria-current] { color: var(--cms-ink); font-weight: 600; }
+@media (max-width: 899px) { .bo-phases { gap: 4px; } .bo-phases li { font-size: 0; } .bo-phases li[aria-current] { font-size: 15px; white-space: nowrap; overflow: visible; } .bo-phases li[aria-current]:nth-child(n+4) { direction: rtl; } }
+.bo-repete .bo-repete { width: 100%; padding-top: 20px; margin-top: 4px; border-color: var(--cms-border-2); } .bo-repete .bo-repete legend { font-size: 17px; margin-bottom: 14px; }
+.bo-repete .bo-repete > div { background: #FFFFFF; }
+@media (max-width: 899px) { .bo-repete > div { padding: 18px 16px; } .bo-repete .bo-repete > div { padding: 16px 14px; } }
+.bo-duo.bo-section { margin-top: 56px; }
+@media (max-width: 899px) { .bo-duo.bo-section { margin-top: 44px; } }

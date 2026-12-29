@@ -1,131 +1,37 @@
 'use client'
+import { useState, type FormEvent } from 'react'
+import { PHASE_LABELS, PHASE_ORDER, type ProjectPhase } from '@/types/hub'
+import { Btn, Champ, toast } from '@/components/cms/ui'
 
-import { useState } from 'react'
-import { Sparkles, Copy, Check, Loader2 } from 'lucide-react'
-import { PHASE_LABELS, type ProjectPhase } from '@/types/hub'
+const TYPES = [['ecommerce-shopify', 'Boutique Shopify'], ['site-vitrine', 'Site vitrine'], ['portfolio', 'Portfolio'], ['refonte', 'Refonte']]
+const SUJETS = ['Découvrir l’espace client', 'Prendre en main Shopify', 'Ajouter des produits', 'Traiter les commandes', 'Lire ses statistiques', 'Valider les maquettes', 'Bases du référencement']
 
-const PROJECT_TYPES = [
-  { value: 'ecommerce-shopify', label: 'E-commerce Shopify' },
-  { value: 'site-vitrine', label: 'Site vitrine' },
-  { value: 'portfolio', label: 'Portfolio' },
-  { value: 'refonte', label: 'Refonte' },
-]
-const LEVELS = [
-  { value: 'debutant', label: 'Débutant' },
-  { value: 'intermediaire', label: 'Intermédiaire' },
-]
-const PHASES: ProjectPhase[] = ['onboarding', 'design', 'dev', 'recette', 'livraison', 'maintenance']
-const QUICK_SUBJECTS = [
-  'Tour du Hub Client', 'Prise en main Shopify Admin', 'Ajouter et gérer des produits', 'Traiter les commandes',
-  'Comprendre les statistiques', 'Valider les maquettes', 'Créer un ticket de support', 'SEO de base pour sa boutique',
-]
-
-export default function FormationGenerator(_props: { projectId?: string }) {
-  const [subject, setSubject] = useState('')
-  const [phase, setPhase] = useState<ProjectPhase>('livraison')
-  const [projectType, setProjectType] = useState('ecommerce-shopify')
-  const [clientSector, setClientSector] = useState('')
-  const [level, setLevel] = useState<'debutant' | 'intermediaire'>('debutant')
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState('')
-  const [copied, setCopied] = useState(false)
-
-  async function generate() {
-    if (!subject.trim()) return
-    setLoading(true); setResult('')
+export default function FormationGenerator() {
+  const [f, setF] = useState({ subject: '', phase: 'livraison' as ProjectPhase, projectType: 'ecommerce-shopify', clientSector: '', level: 'debutant' })
+  const [occupe, setOccupe] = useState(false)
+  const [texte, setTexte] = useState('')
+  const poser = (c: Partial<typeof f>) => setF(p => ({ ...p, ...c }))
+  async function rediger(e: FormEvent) {
+    e.preventDefault(); setOccupe(true); setTexte('')
     try {
-      const res = await fetch('/api/cms/ai/formation', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject, phase, projectType, clientSector: clientSector || undefined, level }),
-      })
-      const data = await res.json()
-      setResult(data.content ?? data.error ?? 'Erreur lors de la génération.')
-    } catch {
-      setResult('Erreur réseau. Réessayez.')
-    } finally {
-      setLoading(false)
-    }
+      const r = await fetch('/api/cms/ai/formation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, clientSector: f.clientSector || undefined }) })
+      const d = await r.json(); if (!r.ok || !d.content) throw 0
+      setTexte(d.content)
+    } catch { toast.error('Le module n’a pas été rédigé. Réessayez.') } finally { setOccupe(false) }
   }
-
-  async function copyToClipboard() {
-    await navigator.clipboard.writeText(result)
-    setCopied(true); setTimeout(() => setCopied(false), 2000)
-  }
-
   return (
-    <div className="space-y-6">
-      <div className="bg-card rounded-2xl border border-border p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10"><Sparkles className="w-3.5 h-3.5 text-primary" /></div>
-          <p className="text-sm font-semibold text-foreground">Générateur de module IA</p>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-2">Sujets rapides</p>
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_SUBJECTS.map((s) => (
-                <button key={s} onClick={() => setSubject(s)} className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${subject === s ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/30'}`}>{s}</button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-medium text-foreground block mb-1.5">Sujet personnalisé</label>
-            <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ex : Configurer les frais de livraison Shopify"
-              className="w-full text-sm bg-secondary rounded-xl px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none border border-transparent focus:border-border transition-colors" />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium text-foreground block mb-1.5">Phase client</label>
-              <select value={phase} onChange={(e) => setPhase(e.target.value as ProjectPhase)} className="w-full text-sm bg-secondary rounded-xl px-3 py-2.5 text-foreground focus:outline-none border border-transparent">
-                {PHASES.map((p) => <option key={p} value={p}>{PHASE_LABELS[p]}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-foreground block mb-1.5">Type de projet</label>
-              <select value={projectType} onChange={(e) => setProjectType(e.target.value)} className="w-full text-sm bg-secondary rounded-xl px-3 py-2.5 text-foreground focus:outline-none border border-transparent">
-                {PROJECT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium text-foreground block mb-1.5">Secteur client (optionnel)</label>
-              <input type="text" value={clientSector} onChange={(e) => setClientSector(e.target.value)} placeholder="Ex : restauration, mode..."
-                className="w-full text-sm bg-secondary rounded-xl px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none border border-transparent" />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-foreground block mb-1.5">Niveau</label>
-              <div className="flex gap-2">
-                {LEVELS.map((l) => (
-                  <button key={l.value} onClick={() => setLevel(l.value as 'debutant' | 'intermediaire')} className={`flex-1 text-xs py-2.5 rounded-xl border transition-colors font-medium ${level === l.value ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground'}`}>{l.label}</button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <button onClick={generate} disabled={loading || !subject.trim()} className="hub-btn hub-btn-primary w-full py-3 disabled:opacity-50">
-            {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Génération en cours…</> : <><Sparkles className="w-4 h-4" /> Générer le module</>}
-          </button>
-        </div>
-      </div>
-
-      {result && (
-        <div className="bg-card rounded-2xl border border-border overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-            <p className="text-sm font-semibold text-foreground">Module généré</p>
-            <button onClick={copyToClipboard} className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">
-              {copied ? <Check className="w-3.5 h-3.5 text-(--sem-ok-fg)" /> : <Copy className="w-3.5 h-3.5" />}{copied ? 'Copié !' : 'Copier'}
-            </button>
-          </div>
-          <div className="p-5">
-            <pre className="text-sm text-foreground whitespace-pre-wrap leading-relaxed font-sans">{result}</pre>
-          </div>
-        </div>
-      )}
-    </div>
+    <section className="bo-section"><h2>Préparer un module de formation</h2>
+      <p className="bo-note" style={{ marginBottom: 22 }}>Un premier texte est rédigé automatiquement. Relisez-le avant de le donner au client.</p>
+      <form onSubmit={rediger} className="bo-form">
+        <Champ label="Sujet" large><input className="bo-in" required list="sujets-formation" value={f.subject} onChange={e => poser({ subject: e.target.value })} /></Champ>
+        <datalist id="sujets-formation">{SUJETS.map(s => <option key={s} value={s} />)}</datalist>
+        <Champ label="Type de projet"><select className="bo-in" value={f.projectType} onChange={e => poser({ projectType: e.target.value })}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Champ>
+        <Champ label="Étape du projet"><select className="bo-in" value={f.phase} onChange={e => poser({ phase: e.target.value as ProjectPhase })}>{PHASE_ORDER.map(p => <option key={p} value={p}>{PHASE_LABELS[p]}</option>)}</select></Champ>
+        <Champ label="Métier du client" aide="Facultatif"><input className="bo-in" value={f.clientSector} onChange={e => poser({ clientSector: e.target.value })} /></Champ>
+        <Champ label="Niveau"><select className="bo-in" value={f.level} onChange={e => poser({ level: e.target.value })}><option value="debutant">Débutant</option><option value="intermediaire">Intermédiaire</option></select></Champ>
+        <div className="bo-form-pied"><Btn type="submit" v="contour" disabled={occupe}>{occupe ? 'Rédaction…' : 'Rédiger le module'}</Btn></div>
+      </form>
+      {texte && <div className="bo-encart" style={{ marginTop: 28 }}><p className="bo-message">{texte}</p><Btn v="texte" className="ajout" onClick={() => navigator.clipboard.writeText(texte).then(() => toast.success('Texte copié.'), () => toast.error('La copie a échoué.'))}>Copier le texte</Btn></div>}
+    </section>
   )
 }

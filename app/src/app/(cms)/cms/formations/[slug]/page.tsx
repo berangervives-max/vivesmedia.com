@@ -1,30 +1,19 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import Link from 'next/link'
 import { coursesService } from '@/services/courses.service'
-import type { Course } from '@/types/courses'
+import type { CourseRow } from '@/types/courses'
 import CourseEditor from '@/components/cms/CourseEditor'
+import { Btn, Chargement, Erreur, Vide } from '@/components/cms/ui'
 
-export default function EditCoursePage() {
-  const params = useParams<{ slug: string }>()
-  const slug = params?.slug
-  const [course, setCourse] = useState<Course | null>(null)
-  const [state, setState] = useState<'loading' | 'ok' | 'notfound'>('loading')
-
-  useEffect(() => {
-    if (!slug) return
-    coursesService.getOne(slug)
-      .then((row) => { if (row?.data) { setCourse(row.data); setState('ok') } else setState('notfound') })
-      .catch(() => setState('notfound'))
-  }, [slug])
-
-  if (state === 'loading') return <p className="p-8 text-sm" style={{ color: 'var(--cms-faint)' }}>Chargement…</p>
-  if (state === 'notfound' || !course) return (
-    <div className="p-8 max-w-md">
-      <p className="font-semibold mb-2" style={{ color: 'var(--cms-ink)' }}>Cours introuvable</p>
-      <Link href="/cms/formations" className="text-sm font-semibold" style={{ color: 'var(--cms-brand)' }}>← Retour aux formations</Link>
-    </div>
-  )
-  return <CourseEditor initial={course} isNew={false} />
+export default function FormationPage() {
+  const slug = useParams<{ slug: string }>().slug
+  const [f, setF] = useState<CourseRow | null | undefined>()
+  const [erreur, setErreur] = useState(false)
+  const charger = useCallback(() => coursesService.getOne(slug).then(r => { setF(r); setErreur(false) }).catch(() => setErreur(true)), [slug])
+  useEffect(() => { charger() }, [charger])
+  if (erreur) return <Erreur quoi="La formation" onRetry={charger} />
+  if (f === undefined) return <Chargement />
+  if (!f?.data) return <Vide titre="Cette formation n’existe pas ou plus." action={<Btn v="contour" href="/cms/formations">Voir les formations</Btn>} />
+  return <CourseEditor initial={f.data} isNew={false} publie={f.published} position={f.position} />
 }
