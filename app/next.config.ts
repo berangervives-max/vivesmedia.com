@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       // prix-site-ecommerce-shopify-2026, shopify-woocommerce-prestashop-comparatif-2026.
       // 301 vers /contact pour récupérer ces clics au lieu de les perdre sur un 404.
       { source: "/devis", destination: "/contact", permanent: true },
+      // Anciennes pages statiques du portfolio, remplacées par l'accès signé.
+      { source: "/portfolio/index.html", destination: "/portfolio", permanent: false },
+      { source: "/portfolio/connecteur-ia.html", destination: "/portfolio", permanent: false },
     ];
   },
   async headers() {
@@ -91,11 +94,8 @@ const nextConfig: NextConfig = {
     // l'administration (Projets, invitation, inscription cours, génération IA) sont
     // désormais NATIFS dans cette appli. Plus aucun proxy vers vivesmedia-hub.
     // L'ancien back-office externe /hub/admin (doublon du /cms) n'est plus servi.
-    // /portfolio : page statique autonome (public/portfolio/index.html).
-    return [
-      { source: "/portfolio", destination: "/portfolio/index.html" },
-      { source: "/portfolio/connecteur-ia", destination: "/portfolio/connecteur-ia.html" },
-    ];
+    // /portfolio : accès signé, servi par src/app/portfolio (pages chiffrées dans src/data).
+    return [];
   },
 };
 

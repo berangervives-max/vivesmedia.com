@@ -10,22 +10,23 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY
 // → envoi possible vers n'importe quel destinataire depuis contact@vivesmedia.com.
 const FROM = 'vivesmedia.com <contact@vivesmedia.com>'
 // ADMIN reste sur le Gmail : c'est la boîte de RÉCEPTION réelle (pas de mailbox sur le domaine).
-const ADMIN = 'berangervives@gmail.com'
+export const ADMIN = 'berangervives@gmail.com'
 
-async function send(to: string, subject: string, html: string) {
+export async function send(to: string, subject: string, html: string, options: { from?: string; replyTo?: string } = {}): Promise<boolean> {
   if (!RESEND_API_KEY || RESEND_API_KEY === 're_PLACEHOLDER') {
-    console.log('[email] RESEND_API_KEY manquante — email non envoyé:', { to, subject })
-    return
+    console.log('[email] RESEND_API_KEY manquante — email non envoyé:', { subject })
+    return false
   }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to, subject, html }),
+    body: JSON.stringify({ from: options.from ?? FROM, to, subject, html, ...(options.replyTo ? { reply_to: options.replyTo } : {}) }),
   })
   if (!res.ok) {
     const err = await res.text()
     console.error('[email] Erreur Resend:', err)
   }
+  return res.ok
 }
 
 export async function sendDevisReceived(devis: { nom: string; email: string; service?: string; message?: string }) {
@@ -148,16 +149,5 @@ export async function sendRevenueReport(data: { mois: string; total: number; pay
     <p><strong>Total encaissé :</strong> ${data.total.toFixed(2)} €</p>
     <p><strong>Factures payées :</strong> ${data.payees}</p>
     <p><strong>En attente :</strong> ${data.en_attente}</p>
-  `)
-}
-
-/** Portfolio : prévient Béranger qu'un engagement de confidentialité a été signé. */
-export async function sendDossierSignature(s: { nom: string; email: string; entreprise: string; date: string; id: string; empreinte: string; attente: boolean }) {
-  const quand = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(s.date))
-  await send(ADMIN, `${s.attente ? 'Demande d’accès à valider' : 'Engagement signé'} : ${s.nom.replace(/[\r\n]/g, ' ')}, ${s.entreprise.replace(/[\r\n]/g, ' ')}`, `
-    <h2>${s.attente ? 'Une demande d’accès attend votre accord' : 'Votre dossier vient d’être ouvert'}</h2>
-    <p><strong>Nom :</strong> ${esc(s.nom)}<br><strong>Email :</strong> ${esc(s.email)}<br><strong>Entreprise :</strong> ${esc(s.entreprise)}<br><strong>Date :</strong> ${esc(quand)}</p>
-    ${s.attente ? '<p>L’accès n’a pas été ouvert. Répondez à cette personne si vous le souhaitez.</p>' : ''}
-    <p>Référence : ${esc(s.id)}<br>Empreinte du texte signé : ${esc(s.empreinte)}</p>
   `)
 }

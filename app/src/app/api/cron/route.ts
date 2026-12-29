@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { runDueAutomations } from '@/lib/automations'
+import { suiviQuotidien } from '@/services/portfolio-email.service'
 
 // Autorisé si : (1) appel Vercel Cron avec le bon CRON_SECRET, ou (2) admin connecté
 // (déclenchement manuel depuis le CMS).
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
   if (!(await isAuthorized(req))) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   }
+  const portfolio = await suiviQuotidien()
   const result = await runDueAutomations()
-  return NextResponse.json({ ok: true, ran_at: new Date().toISOString(), result })
+  return NextResponse.json({ ok: true, ran_at: new Date().toISOString(), result, portfolio })
 }
