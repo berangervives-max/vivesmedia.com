@@ -41,9 +41,7 @@ export async function signer(req: NextRequest, niveau: Niveau, page: (c: Champs)
   const lire = (k: string, max: number) => String(f?.get(k) ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
   const c = { nom: lire('nom', 90), email: lire('email', 160).toLowerCase(), entreprise: lire('entreprise', 90), signature: lire('signature', 90) }
   const trace = nettoyerTrace(lire('trace', 24001))
-  // Champ piège : invisible pour une personne, rempli par les robots.
-  if (lire('site', 50)) return html(page({}))
-  const refus = (erreur: string) => html(page({ ...c, erreur }), 400)
+  const refus = (erreur: string) => html(page({ ...c, trace, erreur }), 400)
   // Ces champs repartent dans un email : ni adresse web, ni chiffres dans un nom.
   if (c.nom.length < 4 || !c.nom.includes(' ') || /[\d:/@<>]|www\./i.test(c.nom)) return refus('Indiquez votre prénom et votre nom.')
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(c.email)) return refus('Vérifiez votre adresse email.')
@@ -55,7 +53,8 @@ export async function signer(req: NextRequest, niveau: Niveau, page: (c: Champs)
   const attente = aValider(c.email, c.entreprise)
   try {
     const preuve = await garderSignature({ ...c, signature: trace ? '' : c.signature, trace }, niveau, attente ? 'demande' : 'signe')
-    after(() => envoyerSignature(preuve))
+    // Sans geste détecté dans la page (robot probable), le lecteur ne reçoit pas d'email.
+    after(() => envoyerSignature(preuve, lire('main', 3) === 'oui'))
     if (attente) return html(page({ attente: true }))
     const r = vers(req, suite)
     // Le dossier demande l'engagement le plus complet : il ouvre aussi le portfolio.
@@ -68,6 +67,6 @@ export async function signer(req: NextRequest, niveau: Niveau, page: (c: Champs)
     return r
   } catch (e) {
     console.error('[portfolio] signature non enregistrée', e)
-    return html(page({ ...c, erreur: 'Votre signature n’a pas pu être enregistrée. Réessayez, ou écrivez-moi.' }), 503)
+    return html(page({ ...c, trace, erreur: 'Votre signature n’a pas pu être enregistrée. Réessayez, ou écrivez-moi.' }), 503)
   }
 }

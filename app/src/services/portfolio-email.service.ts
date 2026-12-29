@@ -6,10 +6,10 @@ const EXPEDITEUR = 'Béranger Vivès <contact@vivesmedia.com>'
 // Email automatique au signataire : texte relu et activé par Béranger le 29/12/2026.
 const EMAIL_SIGNATAIRE_ACTIF = true
 
-export async function envoyerSignature(p: Preuve) {
+export async function envoyerSignature(p: Preuve, geste: boolean) {
   const alerte = emailAlerteSignature(p)
   const envois = [send(ADMIN, alerte.sujet, alerte.html, { replyTo: p.email })]
-  if (EMAIL_SIGNATAIRE_ACTIF) {
+  if (EMAIL_SIGNATAIRE_ACTIF && geste) {
     const m = emailSignataire(p)
     envois.push(send(p.email, m.sujet, m.html, { from: EXPEDITEUR, replyTo: ADMIN }))
   }

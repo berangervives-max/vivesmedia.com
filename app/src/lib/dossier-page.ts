@@ -1,7 +1,7 @@
 import 'server-only'
 import { ENGAGEMENT, ENGAGEMENT_ENTREE, type Preuve, type Visiteur } from '@/lib/dossier'
 
-export type Champs = { nom?: string; email?: string; entreprise?: string; signature?: string; erreur?: string; attente?: boolean }
+export type Champs = { trace?: string; nom?: string; email?: string; entreprise?: string; signature?: string; erreur?: string; attente?: boolean }
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
 const jour = (d: Date) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' }).format(d)
 const heure = (d: Date) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(d).replace(':', ' h ')
@@ -23,8 +23,7 @@ body{background:radial-gradient(900px 760px at 12% 340px,#2447f0 0,#1a31b4 32%,r
 main{width:min(1240px,100% - 40px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,680px);gap:72px;padding:40px 0 96px;align-items:start}
 .l{color:#fff;position:sticky;top:40px}.l h1{font-size:clamp(42px,5vw,72px);line-height:.98;letter-spacing:-.05em}.l>p{margin-top:22px;color:#dfe5fb;max-width:27em;font-size:18px}
 .pas{margin-top:44px;display:grid}.pas li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;min-height:72px;position:relative;font-weight:600;font-size:18px}.pas li+li::before{content:'';position:absolute;left:21px;top:-14px;width:2px;height:28px;background:rgba(255,255,255,.35)}.pas i{width:44px;height:44px;border-radius:44px;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;font:800 18px B;transition:.35s}.pas svg{display:none;width:22px}.pas .ok i{background:#fff;border-color:#fff;color:var(--b)}.pas .ok i span{display:none}.pas .ok svg{display:block}
-.f{background:#fff;border-radius:28px;box-shadow:0 50px 90px -40px rgba(0,0,0,.8);position:relative}
-.f::before{content:'';position:absolute;inset:14px -12px -12px 14px;border-radius:28px;background:var(--b);z-index:-1;border:1.5px solid rgba(255,255,255,.3)}
+.f{background:#fff;border-radius:28px;box-shadow:12px 12px 0 var(--b),0 50px 90px -40px rgba(0,0,0,.8);position:relative}
 .hd{padding:34px 40px 28px;display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.hd h2{font-size:clamp(30px,3.2vw,42px);line-height:1.02}.hd img{width:76px;height:76px;border-radius:76px;flex:none}
 .en2{margin:0 40px;background:var(--l);border-radius:18px;padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.en2 small{display:block;color:var(--s);font-size:14.5px}.en2 b{font:800 21px/1.15 B;letter-spacing:-.02em;overflow-wrap:anywhere}.en2 span{display:block;font-size:15px}
 .cl{padding:14px 40px 8px}.cl li{display:grid;grid-template-columns:52px 1fr;gap:20px;padding:20px 0;border-top:1px solid #e0e4ef;align-items:start}.cl li:first-child{border:0}.cl svg{width:52px;height:52px;background:var(--g);border-radius:15px;padding:12px;color:var(--b)}.cl li:nth-child(3) svg{background:var(--o);color:var(--k)}.cl h3{font-size:19.5px;letter-spacing:-.02em;line-height:1.2}.cl p{margin-top:4px;font-size:16px}
@@ -40,8 +39,8 @@ main{width:min(1240px,100% - 40px);margin:auto;display:grid;grid-template-column
 .pv{margin-top:20px;font-size:14px;line-height:1.5;color:var(--s)}.hp{position:absolute;left:-9999px}
 .at{padding:44px 40px}.at p{margin:16px 0 28px}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr);gap:34px;padding:22px 0 60px}.l{position:static}.pas{grid-template-columns:repeat(3,1fr);margin-top:28px}.pas li{grid-template-columns:1fr;justify-items:start;gap:9px;min-height:0;font-size:15.5px;line-height:1.25;align-items:start}.pas li+li::before{left:-36px;right:auto;top:21px;width:28px;height:2px;left:auto;right:calc(100% + 8px);width:calc(100% - 62px)}}
-@media(max-width:620px){header div{height:60px}header b{display:none}.l h1{font-size:clamp(42px,12.5vw,56px)}main{width:calc(100% - 24px)}.l{padding:0 8px}.f,.f::before{border-radius:24px}.f::before{inset:10px -6px -8px 6px}.hd{padding:26px 20px 20px}.hd img{width:60px;height:60px}.en2{margin:0 12px;padding:16px;gap:14px}.en2 b{font-size:18px}.cl{padding:8px 20px 4px}.cl li{grid-template-columns:46px 1fr;gap:15px;padding:17px 0}.cl svg{width:46px;height:46px;padding:10px}.id{padding:24px 20px;grid-template-columns:minmax(0,1fr)}.si{padding:26px 14px 26px}.sh,.ck,.pv{padding-inline:6px}.pad{aspect-ratio:2/1}.ty{height:172px;padding:0 20px}.ty input{font-size:58px;height:130px}.er{margin:0 12px 18px}.zo::after{left:20px;right:20px}.ai{left:20px}.at{padding:32px 20px}}
-@media(prefers-reduced-motion:no-preference){@keyframes mo{from{transform:translateY(46px);opacity:0}}@keyframes co{from{transform:translate(-14px,-14px)}}.f{animation:mo .9s var(--e) .1s backwards}.f::before{animation:co .8s var(--e) .7s backwards}}`
+@media(max-width:620px){header div{height:60px}header b{display:none}.l h1{font-size:clamp(42px,12.5vw,56px)}main{width:calc(100% - 24px)}.l{padding:0 8px}.f{border-radius:24px;box-shadow:6px 8px 0 var(--b)}.hd{padding:26px 20px 20px}.hd img{width:60px;height:60px}.en2{margin:0 12px;padding:16px;gap:14px}.en2 b{font-size:18px}.cl{padding:8px 20px 4px}.cl li{grid-template-columns:46px 1fr;gap:15px;padding:17px 0}.cl svg{width:46px;height:46px;padding:10px}.id{padding:24px 20px;grid-template-columns:minmax(0,1fr)}.si{padding:26px 14px 26px}.sh,.ck,.pv{padding-inline:6px}.pad{aspect-ratio:2/1}.ty{height:172px;padding:0 20px}.ty input{font-size:58px;height:130px}.er{margin:0 12px 18px}.zo::after{left:20px;right:20px}.ai{left:20px}.at{padding:32px 20px}}
+@media(prefers-reduced-motion:no-preference){@keyframes mo{from{transform:translateY(46px);opacity:0}}.f{animation:mo .9s var(--e) .1s backwards}}`
 
 const P = (d: string) => `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`
 const PICTOS = [
@@ -58,18 +57,18 @@ const tete = (titre: string, css: string, retour: [string, string]) => `<!DOCTYP
 <header><div><a href="${retour[0]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>${retour[1]}</a><b>Béranger Vivès</b></div></header>`
 
 const JS = `(function(){var D=document,q=function(s){return D.querySelector(s)};D.documentElement.classList.add('js');
-var f=q('form'),z=q('.zo'),s=q('.pad'),p=s.querySelector('path'),t=f.trace,y=f.signature,m=D.querySelectorAll('.md button'),pas=D.querySelectorAll('.pas li'),draw=true,on=false,L=[],len=0,ai=q('.ai');
+var f=q('form'),z=q('.zo'),s=q('.pad'),p=s.querySelector('path'),t=f.trace,y=f.signature,m=D.querySelectorAll('.md button'),pas=D.querySelectorAll('.pas li'),draw=true,on=false,L=[],len=0,ai=q('.ai'),base=t.value;if(base){len=999;p.setAttribute('d',base)}
 function live(){if(q('#vn'))q('#vn').textContent=f.nom.value.trim()||'Votre nom';if(q('#ve'))q('#ve').textContent=f.entreprise.value.trim()||'Votre entreprise';
 var id=f.nom.value.trim().indexOf(' ')>0&&f.email.checkValidity()&&f.email.value&&f.entreprise.value.trim(),ok=draw?len>110:y.value.trim().length>3;z.classList.toggle('ok',!!ok);if(pas[0]){pas[1].classList.toggle('ok',!!id);pas[2].classList.toggle('ok',!!(ok&&f.accord.checked))}}
 function mode(d){draw=d;f.classList.toggle('dr',d);y.required=!d;m[0].setAttribute('aria-pressed',d);m[1].setAttribute('aria-pressed',!d);ai.textContent=d?(matchMedia('(pointer:coarse)').matches?'Signez ici, au doigt':'Signez ici, à la souris'):'Votre prénom et votre nom';live()}
 function pt(e){var r=s.getBoundingClientRect();return[Math.round((e.clientX-r.left)*600/r.width),Math.round((e.clientY-r.top)*(600*r.height/r.width)/r.height)]}
-function path(){return L.map(function(a){if(a.length<2)return'M'+a[0].join(' ')+'L'+(a[0][0]+1)+' '+a[0][1];var o='M'+a[0].join(' ');for(var i=1;i<a.length-1;i++)o+='Q'+a[i].join(' ')+' '+Math.round((a[i][0]+a[i+1][0])/2)+' '+Math.round((a[i][1]+a[i+1][1])/2);return o+'L'+a[a.length-1].join(' ')}).join('')}
+function path(){return base+L.map(function(a){if(a.length<2)return'M'+a[0].join(' ')+'L'+(a[0][0]+1)+' '+a[0][1];var o='M'+a[0].join(' ');for(var i=1;i<a.length-1;i++)o+='Q'+a[i].join(' ')+' '+Math.round((a[i][0]+a[i+1][0])/2)+' '+Math.round((a[i][1]+a[i+1][1])/2);return o+'L'+a[a.length-1].join(' ')}).join('')}
 function size(){var r=s.getBoundingClientRect();if(r.width)s.setAttribute('viewBox','0 0 600 '+Math.round(600*r.height/r.width))}
 s.addEventListener('pointerdown',function(e){if(e.button)return;e.preventDefault();size();on=true;s.setPointerCapture(e.pointerId);L.push([pt(e)]);p.setAttribute('d',path())});
 s.addEventListener('pointermove',function(e){if(!on)return;(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(function(c){var a=L[L.length-1],b=pt(c),d=Math.hypot(b[0]-a[a.length-1][0],b[1]-a[a.length-1][1]);if(d>3){a.push(b);len+=d}});p.setAttribute('d',path())});
-function fin(){if(on){on=false;t.value=path();live()}}s.addEventListener('pointerup',fin);s.addEventListener('pointercancel',fin);
-q('.ef').addEventListener('click',function(){L=[];len=0;t.value='';p.setAttribute('d','');live()});
-m[0].addEventListener('click',function(){mode(true)});m[1].addEventListener('click',function(){mode(false);y.focus()});f.addEventListener('input',live);
+function fin(){if(on){on=false;f.main.value='oui';t.value=path();live()}}s.addEventListener('pointerup',fin);s.addEventListener('pointercancel',fin);
+q('.ef').addEventListener('click',function(){L=[];len=0;base='';t.value='';p.setAttribute('d','');live()});
+m[0].addEventListener('click',function(){mode(true)});m[1].addEventListener('click',function(){mode(false);y.focus()});f.addEventListener('input',function(){f.main.value='oui';live()});size();var er=q('.er');if(er)er.scrollIntoView({block:'center'});
 f.addEventListener('submit',function(e){if(draw&&len<=110){e.preventDefault();ai.textContent='Il manque votre signature ici.';z.scrollIntoView({block:'center'});return}if(!draw)t.value='';else y.value='';var b=q('.si .bt');b.firstChild.textContent='Enregistrement de votre signature ';});
 var bt=q('.si .bt').firstChild,lib=bt.textContent;if(pas[0])new IntersectionObserver(function(e){if(e[0].isIntersecting)pas[0].classList.add('ok')},{threshold:.6}).observe(q('.cl li:last-child'));addEventListener('pageshow',function(){bt.textContent=lib});mode(!y.value)})()`
 
@@ -139,7 +138,7 @@ ${c.erreur ? `<p class="er" role="alert">${esc(c.erreur)}</p>` : ''}
 <div class="id"><label>Prénom et nom<input type="text" name="nom" autocomplete="name" required maxlength="90" ${v('nom')}></label>
 <label>Email professionnel<input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="160" ${v('email')}></label>
 <label>Entreprise<input type="text" name="entreprise" autocomplete="organization" required maxlength="90" ${v('entreprise')}></label></div>
-<div class="hp" aria-hidden="true"><input type="text" name="site" tabindex="-1" autocomplete="off"></div><input type="hidden" name="trace">
+<input type="hidden" name="trace" value="${esc(c.trace)}"><input type="hidden" name="main">
 ${zoneSignature(c.signature)}
 <label class="ck"><input type="checkbox" name="accord" value="oui" required><span>J’ai lu cet engagement et je l’accepte.</span></label>
 <button class="bt" type="submit">Signer et ouvrir le dossier ${FL}</button>
@@ -206,7 +205,7 @@ ${c.erreur ? `<p class="er" role="alert">${esc(c.erreur)}</p>` : ''}
 <div class="id"><label>Prénom et nom<input type="text" name="nom" autocomplete="name" required maxlength="90" ${v('nom')}></label>
 <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="160" ${v('email')}></label>
 <label>Entreprise<input type="text" name="entreprise" autocomplete="organization" required maxlength="90" ${v('entreprise')}></label></div>
-<div class="hp" aria-hidden="true"><input type="text" name="site" tabindex="-1" autocomplete="off"></div><input type="hidden" name="trace">
+<input type="hidden" name="trace" value="${esc(c.trace)}"><input type="hidden" name="main">
 ${zoneSignature(c.signature)}
 <p class="eg">${esc(ENGAGEMENT_ENTREE[0])}</p>
 <button class="bt" type="submit">Signer et entrer ${FL}</button>
@@ -230,7 +229,7 @@ export function pageMessage(v: Visiteur, o: { envoye?: boolean; erreur?: string;
     ? `<div class="ok" role="status"><h2>Message envoyé.</h2><p>Merci ${esc(v.nom.split(' ')[0])}. Je vous réponds à ${esc(v.email)}.</p><a class="bt" href="/portfolio">Revenir au portfolio ${FL}</a></div>`
     : `<form method="post" action="/portfolio/message">${o.erreur ? `<p class="er" role="alert">${esc(o.erreur)}</p>` : ''}
 <fieldset><legend>Votre message concerne</legend><div class="ch">${SUJETS.map((t, i) => `<label><input type="radio" name="sujet" value="${i}" ${i === (o.sujet ?? 0) ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>
-<label class="m">Votre message<textarea name="texte" maxlength="3000" required>${esc(o.texte)}</textarea></label><div class="hp" aria-hidden="true"><input type="text" name="site" tabindex="-1" autocomplete="off"></div>
+<label class="m">Votre message<textarea name="texte" maxlength="3000" required>${esc(o.texte)}</textarea></label>
 <button class="bt" type="submit">Envoyer ${FL}</button><p class="de">De ${esc(v.nom)}, ${esc(v.entreprise)}. Je vous réponds à ${esc(v.email)}.</p></form>`
   return `${tete('Écrire à Béranger', CSS4, ['/portfolio', 'Le portfolio'])}
 <main><div class="l"><h1>On en parle ?</h1><p>Votre message arrive directement dans ma boîte. Je vous réponds moi-même.</p></div>${bloc}</main></body></html>`

@@ -18,7 +18,6 @@ export async function POST(req: NextRequest) {
   const v = qui(req)
   if (!v) return vers(req, '/portfolio')
   const f = await req.formData().catch(() => null)
-  if (f?.get('site')) return html(pageMessage(v, { envoye: true }))
   const texte = String(f?.get('texte') ?? '').trim().slice(0, 3000)
   const sujet = Math.min(SUJETS.length - 1, Math.max(0, Number(f?.get('sujet')) || 0))
   if (texte.length < 5) return html(pageMessage(v, { texte, sujet, erreur: 'Écrivez quelques mots avant d’envoyer.' }), 400)
