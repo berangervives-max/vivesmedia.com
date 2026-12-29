@@ -92,7 +92,10 @@ const nextConfig: NextConfig = {
     // désormais NATIFS dans cette appli. Plus aucun proxy vers vivesmedia-hub.
     // L'ancien back-office externe /hub/admin (doublon du /cms) n'est plus servi.
     // /portfolio : page statique autonome (public/portfolio/index.html).
-    return [{ source: "/portfolio", destination: "/portfolio/index.html" }];
+    return [
+      { source: "/portfolio", destination: "/portfolio/index.html" },
+      { source: "/portfolio/connecteur-ia", destination: "/portfolio/connecteur-ia.html" },
+    ];
   },
 };
 
