@@ -1,4 +1,4 @@
-// Règles d'envoi de la prospection, sans dépendance : testées dans scripts/test-prospection.mts.
+// Règles d'envoi de la prospection, sans dépendance : testées dans scripts/test-prospection.mjs.
 export const JOUR = 86_400_000
 const VALIDITE_CONTROLE = 2 * JOUR
 

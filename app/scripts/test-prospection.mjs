@@ -1,15 +1,15 @@
-// node --experimental-strip-types scripts/test-prospection.mts
+// node --experimental-strip-types scripts/test-prospection.mjs
 import assert from 'node:assert/strict'
-import { raisonBlocage, type Envoi, type Fiche } from '../src/lib/prospection-regles.ts'
+import { raisonBlocage } from '../src/lib/prospection-regles.ts'
 
 const now = new Date('2027-01-12T09:00:00Z') // mardi
 const r = { envois_actifs: true, max_par_jour: 3, delai_relance_jours: 7 }
-const e: Envoi = { id: 'e', client_id: 'c', etape: 'premier', destinataire: 'a@exemple.test', objet: 'o', texte: 't', date_prevue: '2027-01-12', statut: 'valide', feu_vert_le: '2027-01-10T00:00:00Z', reponses_verifiees_le: null, envoye_le: null }
-const f: Fiche = { id: 'c', nom: 'n', entreprise: null, email: 'A@exemple.test', statut: 'prospect', repondu_le: null, ne_pas_contacter: false, contacte_pour: null }
-const parti: Envoi = { ...e, statut: 'envoye', envoye_le: '2027-01-05T09:00:00Z' }
-const rel: Envoi = { ...e, etape: 'relance', reponses_verifiees_le: '2027-01-11T09:00:00Z' }
+const e = { id: 'e', client_id: 'c', etape: 'premier', destinataire: 'a@exemple.test', objet: 'o', texte: 't', date_prevue: '2027-01-12', statut: 'valide', feu_vert_le: '2027-01-10T00:00:00Z', reponses_verifiees_le: null, envoye_le: null }
+const f = { id: 'c', nom: 'n', entreprise: null, email: 'A@exemple.test', statut: 'prospect', repondu_le: null, ne_pas_contacter: false, contacte_pour: null }
+const parti = { ...e, statut: 'envoye', envoye_le: '2027-01-05T09:00:00Z' }
+const rel = { ...e, etape: 'relance', reponses_verifiees_le: '2027-01-11T09:00:00Z' }
 
-const cas: [string, string | null, string | null][] = [
+const cas = [
   ['tout en règle', raisonBlocage(e, f, undefined, r, now), null],
   ['interrupteur éteint', raisonBlocage(e, f, undefined, { ...r, envois_actifs: false }, now), 'envois désactivés'],
   ['sans feu vert', raisonBlocage({ ...e, feu_vert_le: null }, f, undefined, r, now), 'pas de feu vert'],
