@@ -7,9 +7,16 @@ export type BuyableOffer = {
   name: string
   amountCents: number
   mode: 'payment' | 'subscription' // paiement unique vs abonnement mensuel
+  retiree?: boolean // plus vendue, mais reconnue pour les commandes déjà passées
 }
 
 export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
+  diagnostic: {
+    slug: 'diagnostic',
+    name: 'Diagnostic — vivesmedia.com',
+    amountCents: 49000,
+    mode: 'payment',
+  },
   maintenance: {
     slug: 'maintenance',
     name: 'Maintenance mensuelle — vivesmedia.com',
@@ -18,8 +25,8 @@ export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
   },
   seo: {
     slug: 'seo',
-    name: 'Référencement SEO — vivesmedia.com',
-    amountCents: 27400,
+    name: 'Suivi Google et IA — vivesmedia.com',
+    amountCents: 49000,
     mode: 'subscription',
   },
   'visibilite-ia': {
@@ -27,12 +34,14 @@ export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
     name: 'Visibilité IA (AEO/GEO) — vivesmedia.com',
     amountCents: 49000,
     mode: 'subscription',
+    retiree: true,
   },
   'video-contenu-ia': {
     slug: 'video-contenu-ia',
     name: 'Vidéo & Contenu IA — vivesmedia.com',
     amountCents: 49000,
     mode: 'subscription',
+    retiree: true,
   },
   'formation-ia': {
     slug: 'formation-ia',
@@ -42,10 +51,17 @@ export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
   },
 }
 
+/** Offre en vente aujourd’hui. */
 export function getBuyableOffer(slug: string): BuyableOffer | null {
+  const o = CHECKOUT_CATALOG[slug]
+  return o && !o.retiree ? o : null
+}
+
+/** Offre déjà vendue un jour, retirée ou non : pour reconnaître un paiement reçu. */
+export function getKnownOffer(slug: string): BuyableOffer | null {
   return CHECKOUT_CATALOG[slug] ?? null
 }
 
 export function isBuyable(slug: string): boolean {
-  return slug in CHECKOUT_CATALOG
+  return getBuyableOffer(slug) !== null
 }

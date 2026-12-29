@@ -1,11 +1,17 @@
 # vivesmedia.com
 
-> Studio web freelance basé à Avignon (Vaucluse, France). Création de sites internet sur-mesure — vitrines, e-commerce et catalogues — pensés pour convertir. SEO, CRM et automatisation IA inclus. Full remote, partout en France. Devis gratuit sous 24h.
+> Studio web freelance basé à Avignon (Vaucluse, France). Création de sites internet sur-mesure — vitrines, e-commerce et catalogues — pensés pour convertir. Diagnostic, reprise de pages, parcours email, tableaux de bord et suivi Google et IA. Full remote, partout en France. Devis gratuit sous 24h.
 
 Fondateur : Béranger Vives (SIREN 935306522). Contact : contact@vivesmedia.com.
 
 ## Services & offres
-- [Services](https://vivesmedia.com/services) : sites vitrines, e-commerce, catalogues, SEO, CRM IA, automatisation no-code
+- [Services](https://vivesmedia.com/services) : sites vitrines, e-commerce, catalogues, missions marketing et automatisation
+- [Diagnostic](https://vivesmedia.com/services/diagnostic) : 490 €, cinq actions classées, déduit de la mission suivante sous 60 jours
+- [Reprise de 10 pages](https://vivesmedia.com/services/reprise-de-pages) : 1 490 €
+- [Parcours email](https://vivesmedia.com/services/parcours-email) : 2 400 € pour trois parcours
+- [Tableau de bord](https://vivesmedia.com/services/tableau-de-bord) : 1 900 €
+- [Connecteur IA](https://vivesmedia.com/services/connecteur-ia) : dès 2 900 €, projet pilote
+- [Suivi Google et IA](https://vivesmedia.com/services/seo) : 490 €/mois
 - [Tarifs](https://vivesmedia.com/tarifs) : offres packagées et abonnements, paiement en ligne
 - [Freelance web en Vaucluse](https://vivesmedia.com/freelance-web-vaucluse) : intervention locale Avignon et alentours
 - [Réalisations](https://vivesmedia.com/realisations) : portfolio de projets clients

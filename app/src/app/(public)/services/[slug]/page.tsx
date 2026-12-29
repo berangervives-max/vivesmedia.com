@@ -65,17 +65,32 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       {s.problem && <section className="vm-s vm-pb"><div className="vm-w"><h2>{net(s.problem)}</h2><p>{net(s.description)}</p></div></section>}
 
+      {s.resultat && (
+        <section className="vm-s so">
+          <div className="vm-w">
+            <p className="so-n">{net(s.resultat.valeur)}</p>
+            <div>
+              <h2>{net(s.resultat.titre)}</h2>
+              <p>{net(s.resultat.texte)}</p>
+              <small>{net(s.resultat.source)}</small>
+              <Link href={`/resultats#${s.resultat.ancre}`} className="vm-lien">Voir comment j’ai procédé <ArrowRight aria-hidden /></Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="vm-s vm-gris">
         <div className="vm-w">
           <div className="vm-tete"><h2>Ce qui est compris</h2></div>
           <ul className="vm-inc">{s.features.map(f => <li key={f.title}><h3>{net(f.title)}</h3><p>{net(f.desc)}</p></li>)}</ul>
+          {s.exclus && <p className="so-x"><b>Non compris</b>{net(s.exclus.join(' · '))}</p>}
         </div>
       </section>
 
       {s.pricing && (
         <section className="vm-s vm-noir">
           <div className="vm-w">
-            <div className="vm-tete"><h2>{s.pricing.length === 2 ? 'Deux façons de payer' : 'Choisissez votre formule'}</h2></div>
+            <div className="vm-tete"><h2>{s.slug.startsWith('site-') ? 'Deux façons de payer' : 'Choisissez votre formule'}</h2></div>
             <div className="vm-prix-g" data-n={s.pricing.length}>
               {s.pricing.map(plan => (
                 <article key={plan.name}>
@@ -120,7 +135,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       )}
 
       <Questions titre="Vos questions" items={s.faq} />
-      <CtaSection />
+      <CtaSection titre={s.slug.startsWith('site-') || s.slug === 'maintenance' ? undefined : 'Parlons de votre projet'} />
     </>
   )
 }

@@ -14,10 +14,13 @@ const NAV = [
   { label: 'Contact', href: '/contact' },
 ]
 const SERVICES = [
+  { label: 'Diagnostic', href: '/services/diagnostic' },
   { label: 'Site vitrine', href: '/services/site-vitrine' },
   { label: 'Site catalogue', href: '/services/site-catalogue' },
   { label: 'Site e-commerce', href: '/services/site-ecommerce' },
-  { label: 'Référencement Google', href: '/services/seo' },
+  { label: 'Suivi Google et IA', href: '/services/seo' },
+  { label: 'Parcours email', href: '/services/parcours-email' },
+  { label: 'Tableau de bord', href: '/services/tableau-de-bord' },
   { label: 'Automatisation', href: '/services/crm-automatisation' },
   { label: 'Tous les services', href: '/services' },
 ]

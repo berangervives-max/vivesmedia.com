@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
       // prix-site-ecommerce-shopify-2026, shopify-woocommerce-prestashop-comparatif-2026.
       // 301 vers /contact pour récupérer ces clics au lieu de les perdre sur un 404.
       { source: "/devis", destination: "/contact", permanent: true },
+      // Offres réunies dans le suivi Google et IA, et offre vidéo retirée.
+      { source: "/services/visibilite-ia", destination: "/services/seo", permanent: true },
+      { source: "/services/video-contenu-ia", destination: "/services", permanent: true },
       // Anciennes pages statiques du portfolio, remplacées par l'accès signé.
       { source: "/portfolio/index.html", destination: "/portfolio", permanent: false },
       { source: "/portfolio/connecteur-ia.html", destination: "/portfolio", permanent: false },

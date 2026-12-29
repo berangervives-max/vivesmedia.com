@@ -52,20 +52,23 @@ function OtpInput({ value, onChange }: { value: string; onChange: (v: string) =>
 }
 
 const PROJECT_TYPES = [
+  { id: 'diagnostic', label: 'Diagnostic', desc: 'Savoir par où commencer' },
   { id: 'site-vitrine', label: 'Site vitrine', desc: 'Présenter votre activité' },
   { id: 'site-catalogue', label: 'Site catalogue', desc: 'Montrer une gamme, sans vente' },
   { id: 'site-ecommerce', label: 'Site e-commerce', desc: 'Vendre en ligne' },
+  { id: 'reprise-de-pages', label: 'Reprise de 10 pages', desc: 'Plus de clics Google' },
+  { id: 'seo', label: 'Suivi Google et IA', desc: 'Progresser chaque mois' },
+  { id: 'parcours-email', label: 'Parcours email', desc: 'Donner suite aux demandes' },
+  { id: 'tableau-de-bord', label: 'Tableau de bord', desc: 'Réunir vos chiffres' },
+  { id: 'connecteur-ia', label: 'Connecteur IA', desc: 'Projet pilote' },
   { id: 'crm-automatisation', label: 'Automatisation', desc: 'Relier vos outils' },
-  { id: 'seo', label: 'Référencement Google', desc: 'Être trouvé sur Google' },
-  { id: 'visibilite-ia', label: 'Visibilité dans les IA', desc: 'Être cité par ChatGPT' },
-  { id: 'video-contenu-ia', label: 'Vidéos et contenus', desc: 'Pour vos réseaux' },
   { id: 'formation-ia', label: 'Formation à l’IA', desc: 'Séances de 2 h' },
   { id: 'maintenance', label: 'Maintenance', desc: 'Pour un site existant' },
 ]
 
 const BUDGETS = [
   { id: 'moins-1500', label: 'Moins de 1 500 €', desc: 'Petit projet' },
-  { id: '1500-3000', label: '1 500 à 3 000 €', desc: 'Site vitrine' },
+  { id: '1500-3000', label: '1 500 à 3 000 €', desc: 'Site vitrine ou mission' },
   { id: '3000-6000', label: '3 000 à 6 000 €', desc: 'Catalogue ou boutique' },
   { id: '6000-plus', label: 'Plus de 6 000 €', desc: 'Projet sur mesure' },
   { id: 'non-defini', label: 'Pas encore défini', desc: 'Le devis m’aidera' },

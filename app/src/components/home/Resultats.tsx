@@ -8,6 +8,8 @@ import { Barres, Connecteur, Pages, Rapport } from '@/components/resultats/Schem
 const Suite = ({ a, children }: { a: string; children: React.ReactNode }) => <Link href={`/resultats#${a}`} className="rs-l">{children}<ArrowRight aria-hidden /></Link>
 
 /** Ce que ses actions ont changé en entreprise : un résultat, un schéma par case. */
+const OFFRES = [['reprise-de-pages', 'Reprise de 10 pages', '1 490 €'], ['parcours-email', 'Parcours email', '2 400 €'], ['tableau-de-bord', 'Tableau de bord', '1 900 €'], ['connecteur-ia', 'Connecteur IA', 'dès 2 900 €']]
+
 export default function Resultats() {
   return (
     <>
@@ -42,6 +44,10 @@ export default function Resultats() {
               <div><h3>Connecteur IA</h3><p>Les assistants IA répondent avec les données exactes de la marque, source à l’appui.</p><Suite a="connecteur">Comment il fonctionne</Suite></div>
               <Connecteur />
             </article>
+          </div>
+          <div className="rs-o">
+            <div><h3>Le même travail pour vous</h3><p>Quatre missions, chacune avec son prix. Vous hésitez ? Le <Link href="/services/diagnostic">diagnostic à 490&nbsp;€</Link> dit par où commencer.</p></div>
+            <ul>{OFFRES.map(([s, t, p]) => <li key={s}><Link href={`/services/${s}`}><b>{t}</b><span>{p.replace(/ (?=€|\d{3})/g, '\u00a0')}</span><ArrowRight aria-hidden /></Link></li>)}</ul>
           </div>
         </div>
       </section>

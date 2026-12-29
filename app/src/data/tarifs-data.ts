@@ -56,65 +56,6 @@ export const creationFormules: Formule[] = [
   },
 ]
 
-// ── Nouveaux services IA ──
-export const iaServices: Formule[] = [
-  {
-    slug: 'video-contenu-ia',
-    num: '04',
-    title: 'Vidéo & Contenu IA',
-    price: '490€/mois',
-    badge: 'Nouveau',
-    desc: 'Reels Instagram, vidéos produit et backgrounds cinématiques générés par IA. Livraison hebdomadaire, prêts à publier.',
-    features: ['8 à 16 vidéos/mois', 'Format Reels 9:16', 'Format desktop 16:9', 'Calendrier éditorial', 'Copywriting inclus'],
-  },
-  {
-    slug: 'visibilite-ia',
-    num: '05',
-    title: 'Visibilité IA (AEO/GEO)',
-    price: '490€/mois',
-    badge: 'Nouveau',
-    desc: "Être cité par ChatGPT, Perplexity et Gemini. Audit, plan d’action et tracking mensuel.",
-    features: ['Audit citations IA', 'Tracking mensuel', 'Optimisation contenu AEO', 'Rapport Brand Radar', 'Schema.org implémenté'],
-  },
-  {
-    slug: 'formation-ia',
-    num: '06',
-    title: 'Formation IA',
-    price: 'dès 290€/session',
-    badge: 'Nouveau',
-    desc: 'Apprenez à utiliser Claude et les agents IA. Sessions Zoom individuelles, workbooks et replays inclus.',
-    features: ['Sessions Zoom 2h', 'Workbook exercices', 'Cheat sheet prompts', 'Replay vidéo', 'Pack 5 sessions dispo'],
-  },
-]
-
-// ── Services récurrents (abonnements) ──
-export const recurrentServices: Formule[] = [
-  {
-    slug: 'seo',
-    num: '07',
-    title: 'Référencement SEO',
-    price: '274€/mois',
-    desc: 'Audit technique, optimisation on-page, articles ciblés. Du trafic qualifié, durablement.',
-    features: ['Audit SEO complet', 'Optimisation technique', 'Stratégie de contenu', 'Suivi rankings', 'Rapport mensuel'],
-  },
-  {
-    slug: 'crm-automatisation',
-    num: '08',
-    title: 'CRM & Automatisation IA',
-    price: 'Sur Devis',
-    desc: 'Agents IA autonomes 24/7, workflows automatisés, prospection sur pilote automatique.',
-    features: ['Agents IA 24/7', 'Workflows automatisés', 'CRM sur-mesure', 'Intégration Stripe', 'Tableau de bord'],
-  },
-  {
-    slug: 'maintenance',
-    num: '09',
-    title: 'Maintenance',
-    price: 'dès 55€/mois',
-    desc: 'Mises à jour, sauvegardes quotidiennes, monitoring uptime. Votre site entre de bonnes mains.',
-    features: ['Mises à jour sécurité', 'Sauvegardes régulières', 'Monitoring 24/7', 'Support prioritaire', 'Rapport mensuel'],
-  },
-]
-
 // ── Paliers de maintenance ──
 export const maintenancePlans: MaintenancePlan[] = [
   { name: 'Essentiel', price: '55€/mois', recommended: false, features: ['Mises à jour sécurité', 'Sauvegarde mensuelle', '1h modifications/mois', 'Réponse par email sous 48 h'] },
@@ -138,7 +79,7 @@ export const tarifsFaq: { q: string; a: string }[] = [
   },
   {
     q: 'Y a-t-il des frais cachés ou mensuels obligatoires ?',
-    a: "Non. Le prix de création est tout compris et annoncé d’avance. Les abonnements (SEO, maintenance, contenu IA) sont entièrement optionnels et choisis selon vos besoins.",
+    a: "Non. Le prix de création est tout compris et annoncé d’avance. Les abonnements (suivi Google et IA, maintenance) sont facultatifs.",
   },
   {
     q: 'Quelle est la différence de prix entre un site vitrine et un site e-commerce ?',
@@ -146,6 +87,14 @@ export const tarifsFaq: { q: string; a: string }[] = [
   },
   {
     q: 'Combien coûte le référencement (SEO) chaque mois ?',
-    a: "L’abonnement SEO est à 274€/mois : analyse du site, corrections, articles, suivi des positions et rapport mensuel. Il est indépendant du prix de création du site.",
+    a: "Le suivi Google et IA est à 490€/mois : une page reprise ou créée, vingt recherches et vingt questions aux IA suivies, un rapport. Pour agir une seule fois, la reprise de 10 pages est à 1 490€.",
+  },
+  {
+    q: 'Le diagnostic est-il remboursé ?',
+    a: "Il est déduit. Les 490€ sont retirés du prix de la mission suivante si vous la commandez dans les 60 jours.",
+  },
+  {
+    q: 'Comment se règle une mission à prix fixe ?',
+    a: "40 % à la commande et 60 % à la livraison. Le diagnostic se règle en ligne à la commande, le suivi chaque mois.",
   },
 ]

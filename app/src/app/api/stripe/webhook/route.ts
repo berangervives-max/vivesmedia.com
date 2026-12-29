@@ -3,7 +3,7 @@ import Stripe from 'stripe'
 import { commandesService } from '@/services/supabase.service'
 import { sendCommandePayee } from '@/services/email.service'
 import { createServiceClient } from '@/lib/supabase'
-import { getBuyableOffer } from '@/lib/checkout-catalog'
+import { getKnownOffer } from '@/lib/checkout-catalog'
 import { creerFactureAbby, isAbbyConfigured } from '@/lib/abby'
 
 export async function POST(req: NextRequest) {
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Le compte Stripe sert aussi à d'autres sites : sans offre connue, la vente n'est pas à nous.
-      const offre = getBuyableOffer(session.metadata?.service ?? '')
+      const offre = getKnownOffer(session.metadata?.service ?? '')
       if (!offre) break
       const clientNom = session.customer_details?.name || ''
       const clientEmail = session.customer_details?.email || ''

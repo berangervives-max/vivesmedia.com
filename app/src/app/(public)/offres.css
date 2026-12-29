@@ -1,0 +1,23 @@
+/* Offres tirées des missions : preuve, limites et liens avec prix. */
+.so .vm-w { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px 64px; align-items: center; }
+.so-n { font: 500 clamp(72px, 12vw, 190px)/.9 var(--font-archivo), sans-serif; letter-spacing: -.06em; white-space: nowrap; }
+.so h2 { font-size: clamp(28px, 3vw, 46px); line-height: 1.06; } .so h2 + p { margin-top: 16px; font-size: 18px; line-height: 1.5; color: var(--m); max-width: 52ch; }
+.so small { display: block; margin: 14px 0 20px; font-size: 14.5px; color: var(--m); }
+.so-x { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--l); color: var(--m); font-size: 17px; } .so-x b { color: var(--k); font-weight: 500; margin-right: 16px; }
+.so-v { width: min(100%, 600px); text-align: left; } .so-v > * { margin: 0; } .so-k { background: #141414; border-radius: var(--r); padding: clamp(18px, 2.4vw, 34px); }
+.v-pr li > i { font-style: normal; font-weight: 500; }
+.rs-o { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 28px 48px; margin-top: 16px; padding: clamp(22px, 2.4vw, 36px); border: 1px solid var(--l); border-radius: var(--r); }
+.rs-o h3 { font-size: clamp(26px, 2.4vw, 36px); line-height: 1.06; } .rs-o p { margin-top: 14px; color: var(--m); font-size: 17px; line-height: 1.45; max-width: 36ch; } .rs-o p a { color: var(--k); text-decoration: underline; text-underline-offset: 3px; }
+.rs-o li + li { border-top: 1px solid var(--l); } .rs-o li a { display: grid; grid-template-columns: 1fr auto 20px; gap: 16px; align-items: center; min-height: 58px; font-size: 18px; } .rs-o li b { font-weight: 500; } .rs-o li span { color: var(--m); white-space: nowrap; } .rs-o li svg { width: 20px; transition: transform .35s var(--e); } .rs-o li a:hover svg { transform: translateX(6px); }
+.be-c:nth-of-type(4) { background: var(--g); color: var(--k); }
+@media (max-width: 900px) {
+  .so .vm-w, .rs-o { grid-template-columns: 1fr; } .so-n { font-size: clamp(72px, 24vw, 150px); }
+  .so-x b { display: block; margin-bottom: 6px; } .be-c:nth-of-type(4) { border-top: 1px solid var(--l); }
+  .rs-o li a { min-height: 60px; font-size: 17px; }
+}
+/* Liste des priorités : la première action ressort, et reste lisible sur la carte sombre. */
+.vm .v-pr li { color: var(--k); } .vm .v-pr li span { color: var(--m); }
+.vm .v-pr li:first-child i { background: var(--k); color: #fff; } .vm .v-pr li:last-child i { background: var(--g); color: var(--k); }
+[data-vu] .v-pr li:nth-child(5) { animation-delay: 1.4s; }
+/* L’état (« En service ») décrit la mission en entreprise, pas l’offre. */
+.so-v .r-pc > p { display: none; }

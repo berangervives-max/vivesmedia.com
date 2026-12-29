@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- petits logos SVG */
 import Image from 'next/image'
 import { Check, FileText, Mail, Phone } from 'lucide-react'
+import { Connecteur, Pages, Rapport } from '@/components/resultats/Schemas'
+import Parcours from '@/components/resultats/Parcours'
 
 const E = '/images/vm/ecrans/'
 const Google = () => <svg viewBox="0 0 48 48" aria-label="Google" role="img"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.2z" /><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.9-12.3-9H4.4v5.7C8 41.1 15.4 46 24 46z" /><path fill="#FBBC05" d="M11.7 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-2.9.7-4.3v-5.7H4.4C2.9 17 2 20.4 2 24s.9 7 2.4 10l7.3-5.7z" /><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.4 2 8 6.9 4.4 14l7.3 5.7c1.8-5.2 6.6-8.9 12.3-8.9z" /></svg>
@@ -70,15 +72,10 @@ const Bulles = ({ label, q, r }: { label: string; q: string; r: React.ReactNode 
 export const Conseil = () => <Bulles label="Exemple : ChatGPT conseille votre entreprise à un client" q="Quel paysagiste choisir près d’Avignon ?" r={<p>Je vous conseille <b>Votre entreprise</b>, qui dessine et entretient des jardins secs autour d’Avignon. Son site détaille ses réalisations et ses tarifs.</p>} />
 export const Consigne = () => <Bulles label="Exemple de consigne écrite pendant la formation, et de sa réponse" q="Tu es menuisier. Réponds à ce client en trois phrases, ton chaleureux, et propose deux dates de visite." r={<p>Bonjour, merci pour votre message et pour les photos. Votre bibliothèque est réalisable en chêne massif. Je peux passer <b>mardi à 9 h</b> ou <b>jeudi à 14 h</b>.</p>} />
 
-/** Trois formats verticaux, comme sur un téléphone. */
-export function Verticales() {
-  return (
-    <div className="v-ve" role="img" aria-label="Exemples de vidéos verticales pour les réseaux sociaux">
-      <div aria-hidden="true"><b>3 erreurs sur votre devis</b></div>
-      <div aria-hidden="true"><Image quality={90} src="/images/vm/beranger.webp" alt="" width={1000} height={1250} sizes="260px" /><b>Je réponds en une minute</b></div>
-      <div aria-hidden="true"><Photo n="terre" /><b>D’où vient cette terre ?</b></div>
-    </div>
-  )
+/** Cinq actions rangées, la première à faire ressort. */
+export function Priorites() {
+  const L = [['Raccourcir le formulaire', 'Effort court'], ['Répondre le jour même', 'Effort court'], ['Réécrire trois pages', 'Effort moyen'], ['Relancer les devis', 'Effort moyen'], ['Refaire le menu', 'Effort long']]
+  return <ol className="v-su v-pr" aria-label="Exemple de cinq actions classées, de la plus utile à la moins urgente">{L.map(([t, q], n) => <li key={t}><i aria-hidden="true">{n + 1}</i><b>{t}</b><span>{q}</span></li>)}</ol>
 }
 
 export function Entretien() {
@@ -89,6 +86,8 @@ export function Entretien() {
 /** Une image par service, et la couleur de sa famille : site, visibilité, temps gagné. */
 export const VISUEL: Record<string, { v: React.ReactNode; famille: 'site' | 'vu' | 'temps' }> = {
   'site-vitrine': { v: <Eventail />, famille: 'site' }, 'site-catalogue': { v: <Catalogue />, famille: 'site' }, 'site-ecommerce': { v: <Panier />, famille: 'site' },
-  seo: { v: <Recherche />, famille: 'vu' }, 'visibilite-ia': { v: <Conseil />, famille: 'vu' }, 'video-contenu-ia': { v: <Verticales />, famille: 'vu' },
+  diagnostic: { v: <Priorites />, famille: 'site' },
+  seo: { v: <Conseil />, famille: 'vu' }, 'reprise-de-pages': { v: <div className="so-v so-k"><Pages /></div>, famille: 'vu' }, 'connecteur-ia': { v: <div className="so-v"><Connecteur /></div>, famille: 'vu' },
+  'parcours-email': { v: <div className="so-v"><Parcours /></div>, famille: 'temps' }, 'tableau-de-bord': { v: <div className="so-v"><Rapport /></div>, famille: 'temps' },
   'crm-automatisation': { v: <Suivi />, famille: 'temps' }, 'formation-ia': { v: <Consigne />, famille: 'temps' }, maintenance: { v: <Entretien />, famille: 'temps' },
 }

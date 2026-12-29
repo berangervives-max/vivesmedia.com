@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { openBooking } from '@/lib/booking'
 
-export default function CtaSection({ sansPhoto = false }: { sansPhoto?: boolean }) {
+export default function CtaSection({ sansPhoto = false, titre = 'Parlons de votre site' }: { sansPhoto?: boolean; titre?: string }) {
   return (
     <section className={`fi ${sansPhoto ? 'fi-s' : ''}`}>
       <div className="vm-w">
-        <h2>Parlons de votre site</h2>
+        <h2>{titre}</h2>
         <div className="fi-t">
           <p>Trente minutes au téléphone ou un formulaire de deux minutes. Vous recevez un devis gratuit sous 24&nbsp;h.</p>
           <div className="vm-cta">

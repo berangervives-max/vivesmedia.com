@@ -31,7 +31,7 @@ export default function PrixSection({ offres, sansTitre = false }: { offres: Off
             <Link href={`/contact?service=${o.slug}`} className="vm-btn">Demander un devis <ArrowRight aria-hidden /></Link>
           </div>
         </div>
-        {!sansTitre && <p className="vm-bas">Le référencement, les vidéos, l’automatisation et la maintenance s’ajoutent si vous en avez besoin. <Link href="/tarifs" className="vm-lien">Comparer toutes les offres <ArrowRight aria-hidden /></Link></p>}
+        {!sansTitre && <p className="vm-bas">Le suivi Google et IA, les parcours email et la maintenance s’ajoutent si vous en avez besoin. <Link href="/tarifs" className="vm-lien">Comparer toutes les offres <ArrowRight aria-hidden /></Link></p>}
       </div>
     </section>
   )

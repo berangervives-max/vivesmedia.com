@@ -22,10 +22,13 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://vivesmedia.com/tarifs' },
 }
 
-const APRES = [
-  { slug: 'seo', nom: 'Référencement Google', texte: 'Analyse du site, corrections, articles et rapport chaque mois.', prix: '274 €/mois' },
-  { slug: 'visibilite-ia', nom: 'Visibilité dans les IA', texte: 'Relevé de vos citations, contenus faciles à citer et suivi mensuel.', prix: '490 €/mois' },
-  { slug: 'video-contenu-ia', nom: 'Vidéos et contenus', texte: 'Au moins huit vidéos courtes par mois, avec les textes et le calendrier.', prix: 'dès 490 €/mois' },
+const MISSIONS = [
+  { slug: 'diagnostic', nom: 'Diagnostic', texte: 'Pages, formulaires et relances passés en revue. Cinq actions classées.', prix: '490 €' },
+  { slug: 'reprise-de-pages', nom: 'Reprise de 10 pages', texte: 'Choisies avec vos données, réécrites, puis mesurées après 8 semaines.', prix: '1 490 €' },
+  { slug: 'parcours-email', nom: 'Parcours email', texte: 'Trois situations dessinées, écrites et réglées dans votre outil.', prix: '2 400 €' },
+  { slug: 'tableau-de-bord', nom: 'Tableau de bord', texte: 'Trois pages, trois sources, une question par page.', prix: '1 900 €' },
+  { slug: 'connecteur-ia', nom: 'Connecteur IA', texte: 'Projet pilote : un assistant répond avec vos informations publiques.', prix: 'dès 2 900 €' },
+  { slug: 'seo', nom: 'Suivi Google et IA', texte: 'Une page par mois, vos positions et vos citations suivies, un rapport.', prix: '490 €/mois' },
   { slug: 'crm-automatisation', nom: 'Automatisation', texte: 'Tri des demandes, devis et relances, avec vos outils reliés entre eux.', prix: 'Sur devis' },
   { slug: 'formation-ia', nom: 'Formation à l’IA', texte: 'Deux heures en visio sur vos propres tâches, avec l’enregistrement.', prix: 'dès 290 €' },
 ]
@@ -45,7 +48,7 @@ export default async function TarifsPage() {
     <>
       <TrackView event="pricing_viewed" />
       <JsonLd data={faqSchema(tarifsFaq)} />
-      <Ouverture titre="Combien coûte votre site ?" texte="Un prix de départ par type de site, en une fois ou par mois. Le devis fixe le prix final avant de commencer." />
+      <Ouverture titre="Tous les prix, avant de m’appeler" texte="Votre site d’abord, puis les missions qui amènent et suivent les demandes. Le devis confirme le prix avant de commencer." />
       <PrixSection offres={offres} sansTitre />
       <section className="vm-s">
         <div className="vm-w">
@@ -64,9 +67,9 @@ export default async function TarifsPage() {
       </section>
       <section className="vm-s vm-gris">
         <div className="vm-w">
-          <div className="vm-tete"><h2>Après la mise en ligne, si vous le voulez</h2><p>Ces services sont facultatifs et se prennent séparément.</p></div>
+          <div className="vm-tete"><h2>Vos demandes et vos chiffres</h2><p>Des missions à la carte, avec ou sans site Vives Media. Le diagnostic est déduit de la mission suivante sous 60 jours.</p></div>
           <ul className="vm-liste">
-            {APRES.map(s => (
+            {MISSIONS.map(s => (
               <li key={s.slug}><Link href={`/services/${s.slug}`}><b>{s.nom}</b><span>{s.texte}</span><strong>{net(s.prix)}</strong><ArrowRight aria-hidden /></Link></li>
             ))}
           </ul>
