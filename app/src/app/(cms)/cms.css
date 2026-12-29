@@ -301,3 +301,24 @@ button.bo-l-titre { text-align: left; width: 100%; }
   .bo-prop { grid-template-columns: minmax(0, 1fr); }
   .bo-prop > img { width: 100%; max-height: 420px; object-fit: cover; }
 }
+/* ── Emails, rapports, automatisations ── */
+.bo-lien { font-weight: 600; } .bo-lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bo-deplace { grid-column: 2 / -1; align-items: flex-end; }
+.bo-barres.douze { height: 260px; }
+.bo-duo.egal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bo-jauges.large > div { grid-template-columns: 190px minmax(0, 1fr) 52px; }
+.bo-jauges .fond { background: var(--cms-surface-2); border-radius: 2px; }
+.bo-outils { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; border-top: 1px solid var(--cms-border); }
+.bo-outils li { border-bottom: 1px solid var(--cms-border); }
+.bo-outils a { display: block; padding: 16px 0; } .bo-outils a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.bo-outils strong { display: block; font-weight: 600; } .bo-outils span { color: var(--cms-muted); font-size: 15px; }
+.bo-ligne.bo-auto { grid-template-columns: minmax(0, 1fr) 200px 104px; padding: 20px 0; align-items: start; }
+.bo-auto h3 + p { margin-top: 4px; }
+@media (max-width: 899px) {
+  .bo-deplace { grid-column: 1; }
+  .bo-barres.douze { height: 200px; } .bo-barres.douze b { display: none; } .bo-barres.douze span { font-size: 11px; letter-spacing: -.02em; }
+  .bo-duo.egal { grid-template-columns: minmax(0, 1fr); }
+  .bo-jauges.large > div { grid-template-columns: 120px minmax(0, 1fr) 46px; }
+  .bo-outils { grid-template-columns: 1fr; }
+  .bo-ligne.bo-auto { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+}

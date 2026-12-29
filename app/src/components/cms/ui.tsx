@@ -114,6 +114,7 @@ export function Confirmation() {
 export const euro = (n: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 }).format(Number(n) || 0)
 export const jour = (iso?: string | null, an = true) => iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(an ? { year: 'numeric' } : {}) }) : ''
 export const quand = (iso: string) => new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+export const moment = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 export function ilYA(iso: string) {
   const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 864e5)
   return n <= 0 ? 'aujourd’hui' : n === 1 ? 'hier' : n < 31 ? `il y a ${n} jours` : `le ${jour(iso)}`

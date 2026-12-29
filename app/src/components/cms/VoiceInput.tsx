@@ -1,12 +1,11 @@
 'use client'
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Mic, Square } from 'lucide-react'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
  * Dictée vocale via l'API navigateur (Web Speech API) — 100 % gratuit, sans clé,
- * fonctionne dans Chrome/Edge. Bouton Enregistrer → Arrêter ; le texte transcrit
+ * fonctionne dans Chrome. Bouton Enregistrer → Arrêter ; le texte transcrit
  * (fr-FR) est renvoyé en continu via onResult. Réutilisable partout (cockpit de
  * validation, fiches, réponses…).
  */
@@ -61,24 +60,6 @@ export default function VoiceInput({
     }
   }, [listening])
 
-  if (!supported) {
-    return <span className="text-xs" style={{ color: '#D97706' }}>Dictée vocale indisponible ici — ouvre le CMS dans Chrome.</span>
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${className}`}
-      style={listening
-        ? { background: '#FEE2E2', color: '#DC2626', border: '1px solid #FCA5A5' }
-        : { background: '#fff', color: '#6B7280', border: '1px solid #E5E7EB' }}
-      title={listening ? 'Arrêter la dictée' : 'Dicter au micro'}
-    >
-      {listening
-        ? <><Square className="w-3 h-3" /> Arrêter</>
-        : <><Mic className="w-3 h-3" /> {label}</>}
-      {listening && <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#DC2626' }} /><span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ background: '#DC2626' }} /></span>}
-    </button>
-  )
+  if (!supported) return null
+  return <button type="button" onClick={toggle} aria-pressed={listening} className={`bo-btn bo-btn-contour ${className}`}>{listening ? 'Arrêter la dictée' : label}</button>
 }

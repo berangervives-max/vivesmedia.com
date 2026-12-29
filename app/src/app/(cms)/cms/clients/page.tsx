@@ -20,7 +20,7 @@ export default function ContactsPage() {
   const [choix, setChoix] = useState<Set<string> | null>(null)
 
   const charger = useCallback(() => clientsService.getAll().then(l => { setListe(l); setErreur(false) }).catch(() => setErreur(true)), [])
-  useEffect(() => { charger() }, [charger])
+  useEffect(() => { charger(); if (new URLSearchParams(location.search).get('vue') === 'sans') setVue('sans') }, [charger])
 
   const lus = useMemo(() => (liste || []).map(c => {
     const i = lire(c), joignable = !!(c.email || c.telephone)

@@ -1,75 +1,28 @@
 'use client'
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
+import { useCallback, useEffect, useState } from 'react'
 import { newsletterService } from '@/services/supabase.service'
 import type { Newsletter } from '@/types'
-import { Download, Mail, Send } from 'lucide-react'
+import { Btn, Chargement, Erreur, Etat, Ligne, Onglets, Tete, Vide, jour, pluriel } from '@/components/cms/ui'
 
-export default function CmsNewsletterPage() {
-  const [subs, setSubs] = useState<Newsletter[]>([])
-  useEffect(() => { newsletterService.getAll().then(setSubs).catch(() => {}) }, [])
-
-  const exportCSV = () => {
-    const csv = ['Email,Date inscription,Actif', ...subs.map(s => `${s.email},${new Date(s.date_inscription).toLocaleDateString('fr-FR')},${s.actif}`)].join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'newsletter.csv'; a.click()
+export default function NewsletterPage() {
+  const [liste, setListe] = useState<Newsletter[] | null>(null)
+  const [erreur, setErreur] = useState(false)
+  const [vue, setVue] = useState<'actifs' | 'partis'>('actifs')
+  const charger = useCallback(() => { newsletterService.getAll().then(l => { setListe(l); setErreur(false) }).catch(() => setErreur(true)) }, [])
+  useEffect(() => { charger() }, [charger])
+  const exporter = () => {
+    // Point-virgule et BOM : ouverture directe dans Excel en français.
+    const csv = '\uFEFF' + ['Email;Inscription;Inscrit', ...liste!.map(s => `${s.email};${new Date(s.date_inscription).toLocaleDateString('fr-FR')};${s.actif ? 'oui' : 'non'}`)].join('\n')
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'abonnes-newsletter.csv'; a.click(); URL.revokeObjectURL(a.href)
   }
-
-  const actifs = subs.filter(s => s.actif).length
-  const cardStyle = { background: 'var(--cms-card)', border: '1px solid var(--cms-border)', boxShadow: 'var(--cms-shadow)' }
-
+  const actifs = (liste || []).filter(s => s.actif), partis = (liste || []).filter(s => !s.actif), vues = vue === 'actifs' ? actifs : partis
   return (
-    <div>
-      <div className="mb-5 flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <p className="cms-eyebrow">Marketing</p>
-          <h1 className="text-2xl font-bold tracking-tight mt-1" style={{ color: 'var(--cms-ink)' }}>Newsletter</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--cms-muted)' }}>
-            <b style={{ color: 'var(--cms-ok-fg)' }}>{actifs} abonné(s) actif(s)</b>{subs.length > actifs && ` · ${subs.length - actifs} désabonné(s)`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={exportCSV} className="cms-btn cms-btn-secondary cms-btn-sm"><Download className="w-4 h-4" /> Exporter CSV</button>
-          <Link href="/cms/campagnes" className="cms-btn cms-btn-primary"><Send className="w-4 h-4" /> Envoyer une campagne</Link>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4 mb-5">
-        {[
-          { label: 'Total inscrits', value: subs.length, color: 'var(--cms-info-fg)' },
-          { label: 'Actifs', value: actifs, color: 'var(--cms-ok-fg)' },
-          { label: 'Désabonnés', value: subs.length - actifs, color: 'var(--cms-muted)' },
-        ].map(k => (
-          <div key={k.label} className="rounded-2xl p-4" style={cardStyle}>
-            <p className="text-2xl font-bold tracking-tight" style={{ color: k.color }}>{k.value}</p>
-            <p className="text-xs mt-1" style={{ color: 'var(--cms-muted)' }}>{k.label}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="rounded-2xl overflow-x-auto" style={cardStyle}>
-        <table className="w-full text-sm" style={{ minWidth: 520 }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid var(--cms-border)', background: 'var(--cms-surface-2)' }}>
-              {['Email', 'Date inscription', 'Statut'].map(h => (
-                <th key={h} className="text-left px-4 py-3 text-[0.7rem] font-semibold uppercase tracking-wider" style={{ color: 'var(--cms-muted)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {subs.length === 0 && <tr><td colSpan={3} className="text-center py-12 text-sm" style={{ color: 'var(--cms-muted)' }}>Aucun abonné</td></tr>}
-            {subs.map((s, i) => (
-              <tr key={s.id} style={{ borderBottom: i < subs.length - 1 ? '1px solid var(--cms-border)' : 'none' }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--cms-surface-2)'}
-                onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                <td className="px-4 py-3"><div className="flex items-center gap-3"><Mail className="w-4 h-4 shrink-0" style={{ color: 'var(--cms-muted)' }} /><span className="font-medium" style={{ color: 'var(--cms-ink)' }}>{s.email}</span></div></td>
-                <td className="px-4 py-3 text-xs" style={{ color: 'var(--cms-faint)' }}>{new Date(s.date_inscription).toLocaleDateString('fr-FR')}</td>
-                <td className="px-4 py-3"><span className="cms-badge" style={s.actif ? { background: 'var(--cms-ok-bg)', color: 'var(--cms-ok-fg)' } : { background: 'var(--cms-surface-2)', color: 'var(--cms-muted)' }}>{s.actif ? 'Actif' : 'Désabonné'}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <>
+      <Tete titre="Abonnés" actions={<><Btn href="/cms/campagnes">Écrire aux abonnés</Btn>{!!liste?.length && <Btn v="texte" onClick={exporter}>Exporter la liste</Btn>}</>}>{liste ? `${pluriel(actifs.length, 'personne')} ${actifs.length > 1 ? 'reçoivent' : 'reçoit'} votre newsletter.` : null}</Tete>
+      {erreur ? <Erreur quoi="Les abonnés" onRetry={charger} /> : !liste ? <Chargement /> : <>
+        <Onglets label="Filtrer" value={vue} onChange={setVue} items={[{ k: 'actifs', l: 'Abonnés', n: actifs.length }, { k: 'partis', l: 'Désabonnés', n: partis.length }]} />
+        {vues.length ? <div className="bo-liste">{vues.map(s => <Ligne key={s.id} titre={s.email} etat={<Etat>{jour(s.date_inscription)}</Etat>} />)}</div> : <Vide titre={vue === 'actifs' ? 'Aucun abonné pour l’instant.' : 'Personne ne s’est désabonné.'}>{vue === 'actifs' ? 'Les inscriptions faites sur le site arrivent ici.' : undefined}</Vide>}
+      </>}
+    </>
   )
 }
