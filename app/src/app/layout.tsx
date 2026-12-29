@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import ConsentBanner from '@/components/ConsentBanner'
-import { Archivo, Instrument_Sans, Inter_Tight, Instrument_Serif } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 import SmoothScroll from '@/components/layout/SmoothScroll'
@@ -10,11 +9,11 @@ import { PostHogProvider } from './providers'
 import JsonLd from '@/components/seo/JsonLd'
 import { SITE_SCHEMA } from '@/lib/schema'
 
-const interTight = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight', weight: ['400','500','600','700','800','900'], preload: false })
-const instrumentSerif = Instrument_Serif({ subsets: ['latin'], variable: '--font-instrument-serif', weight: '400', style: ['normal', 'italic'], preload: false })
-// Site public : Archivo resserré pour les titres (le logo Vives Media est en capitales étroites), Instrument Sans pour le texte.
-const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', axes: ['wdth'] })
-const instrumentSans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument-sans' })
+// Polices hébergées dans le dépôt : la mise en ligne ne dépend plus de Google Fonts.
+const interTight = localFont({ src: '../fonts/InterTight.woff2', variable: '--font-inter-tight', weight: '400 900', preload: false })
+const instrumentSerif = localFont({ src: [{ path: '../fonts/InstrumentSerif.woff2', weight: '400', style: 'normal' }, { path: '../fonts/InstrumentSerif-Italic.woff2', weight: '400', style: 'italic' }], variable: '--font-instrument-serif', preload: false })
+const archivo = localFont({ src: '../fonts/Archivo.woff2', variable: '--font-archivo', weight: '100 900', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] })
+const instrumentSans = localFont({ src: '../fonts/InstrumentSans.woff2', variable: '--font-instrument-sans', weight: '400 700' })
 const bristol = localFont({ src: '../fonts/Bristol.otf', variable: '--font-bristol', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
