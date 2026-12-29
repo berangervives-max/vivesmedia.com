@@ -3,8 +3,8 @@ import { emailAlerteSignature, emailMessage, emailSansMessage, emailSignataire }
 import { purger, visiteursSilencieux, type Preuve } from '@/lib/dossier'
 
 const EXPEDITEUR = 'Béranger Vivès <contact@vivesmedia.com>'
-// Email automatique au signataire : actif seulement après relecture du texte par Béranger.
-const EMAIL_SIGNATAIRE_ACTIF = false
+// Email automatique au signataire : texte relu et activé par Béranger le 29/12/2026.
+const EMAIL_SIGNATAIRE_ACTIF = true
 
 export async function envoyerSignature(p: Preuve) {
   const alerte = emailAlerteSignature(p)

@@ -44,10 +44,11 @@ export async function signer(req: NextRequest, niveau: Niveau, page: (c: Champs)
   // Champ piège : invisible pour une personne, rempli par les robots.
   if (lire('site', 50)) return html(page({}))
   const refus = (erreur: string) => html(page({ ...c, erreur }), 400)
-  if (c.nom.length < 4 || !c.nom.includes(' ')) return refus('Indiquez votre prénom et votre nom.')
+  // Ces champs repartent dans un email : ni adresse web, ni chiffres dans un nom.
+  if (c.nom.length < 4 || !c.nom.includes(' ') || /[\d:/@<>]|www\./i.test(c.nom)) return refus('Indiquez votre prénom et votre nom.')
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(c.email)) return refus('Vérifiez votre adresse email.')
   if (niveau === 'dossier' && estPerso(c.email)) return refus('Utilisez votre adresse professionnelle. Vous n’en avez pas ? Écrivez-moi, je vous ouvre l’accès.')
-  if (c.entreprise.length < 2) return refus('Indiquez votre entreprise.')
+  if (c.entreprise.length < 2 || /[:/@<>]|www\./i.test(c.entreprise)) return refus('Indiquez votre entreprise.')
   if (niveau === 'dossier' && f?.get('accord') !== 'oui') return refus('Cochez la case pour accepter l’engagement.')
   if (!trace && simple(c.signature) !== simple(c.nom)) return refus('Il manque votre signature. Dessinez-la, ou recopiez votre prénom et votre nom.')
 
