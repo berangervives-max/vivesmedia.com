@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: { qualities: [75, 90] },
   async redirects() {
     // Ancienne URL "agence" → nouvelle URL "freelance" (positionnement réel), 301 permanent.
     return [

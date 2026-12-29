@@ -32,7 +32,7 @@ export const creationFormules: Formule[] = [
     sub: 'ou 149€/mois en abonnement · acompte 790€ · engagement 24 mois min.',
     badge: 'Le plus populaire',
     desc: 'Boutique en ligne complète avec paiement Stripe, gestion des stocks temps réel et dashboard admin complet. Prête à vendre dès le premier jour.',
-    features: ['Stripe / PayPal / Klarna', 'Gestion des stocks temps réel', 'Dashboard admin complet', "Jusqu'à 50 produits", 'Blog intégré', 'Support 6 mois inclus'],
+    features: ['Stripe / PayPal / Klarna', 'Gestion des stocks temps réel', 'Dashboard admin complet', "Jusqu’à 50 produits", 'Blog intégré', 'Support 6 mois inclus'],
   },
   {
     slug: 'site-catalogue',
@@ -41,7 +41,7 @@ export const creationFormules: Formule[] = [
     price: '2 740€',
     priceNote: 'paiement unique',
     sub: 'ou 119€/mois en abonnement · acompte 640€ · 24 mois min.',
-    desc: "Présentez jusqu'à 250 produits avec filtres avancés et fiches techniques PDF. Idéal pour les artisans et fabricants.",
+    desc: "Présentez jusqu’à 250 produits avec filtres avancés et fiches techniques PDF. Idéal pour les artisans et fabricants.",
     features: ['250 produits maximum', 'Filtres de recherche avancés', 'Fiches techniques PDF', 'SEO optimisé', 'Design responsive premium', 'Support prioritaire'],
   },
   {
@@ -73,7 +73,7 @@ export const iaServices: Formule[] = [
     title: 'Visibilité IA (AEO/GEO)',
     price: '490€/mois',
     badge: 'Nouveau',
-    desc: "Être cité par ChatGPT, Perplexity et Gemini. Audit, plan d'action et tracking mensuel.",
+    desc: "Être cité par ChatGPT, Perplexity et Gemini. Audit, plan d’action et tracking mensuel.",
     features: ['Audit citations IA', 'Tracking mensuel', 'Optimisation contenu AEO', 'Rapport Brand Radar', 'Schema.org implémenté'],
   },
   {
@@ -117,35 +117,35 @@ export const recurrentServices: Formule[] = [
 
 // ── Paliers de maintenance ──
 export const maintenancePlans: MaintenancePlan[] = [
-  { name: 'Essentiel', price: '55€/mois', recommended: false, features: ['Mises à jour sécurité', 'Sauvegarde mensuelle', '1h modifications/mois', 'Support email 48h'] },
-  { name: 'Pro', price: '110€/mois', recommended: true, features: ['Sauvegarde hebdomadaire', '3h modifications/mois', 'Support prioritaire 24h', 'Monitoring Uptime 24/7'] },
-  { name: 'Premium', price: '165€/mois', recommended: false, features: ['Sauvegarde quotidienne', '5h modifications/mois', 'Support Visio dédié', 'Audit sécurité mensuel'] },
+  { name: 'Essentiel', price: '55€/mois', recommended: false, features: ['Mises à jour sécurité', 'Sauvegarde mensuelle', '1h modifications/mois', 'Réponse par email sous 48 h'] },
+  { name: 'Pro', price: '110€/mois', recommended: true, features: ['Sauvegarde hebdomadaire', '3h modifications/mois', 'Réponse prioritaire sous 24 h', 'Surveillance en continu'] },
+  { name: 'Premium', price: '165€/mois', recommended: false, features: ['Sauvegarde quotidienne', '5h modifications/mois', 'Assistance en visio', 'Contrôle de sécurité chaque mois'] },
 ]
 
 // ── FAQ tarifs (alimente aussi le Schema FAQPage de /tarifs) ──
 export const tarifsFaq: { q: string; a: string }[] = [
   {
-    q: "Combien coûte la création d'un site internet à Avignon ?",
+    q: "Combien coûte la création d’un site internet à Avignon ?",
     a: "Un site vitrine démarre à 1 800€, un site catalogue à 2 740€ et un site e-commerce à 3 840€ en paiement unique. Une formule abonnement est aussi disponible dès 89€/mois pour étaler le coût.",
   },
   {
     q: 'Peut-on payer son site en plusieurs fois ?',
-    a: "Oui, sur tous les types de sites. En plus du paiement unique, la formule abonnement permet d'étaler le coût : un acompte à la commande puis des mensualités (89€/mois pour un site vitrine, 119€/mois pour un site catalogue, 149€/mois pour un e-commerce), avec un engagement de 24 mois minimum.",
+    a: "Oui, sur tous les types de sites. En plus du paiement unique, la formule abonnement permet d’étaler le coût : un acompte à la commande puis des mensualités (89€/mois pour un site vitrine, 119€/mois pour un site catalogue, 149€/mois pour un e-commerce), avec un engagement de 24 mois minimum.",
   },
   {
-    q: "L'hébergement est-il compris dans le prix ?",
-    a: "Pour un site vitrine, l'hébergement de la première année est offert. Au-delà, l'hébergement, les mises à jour et les sauvegardes sont couverts par un forfait maintenance à partir de 55€/mois.",
+    q: "L’hébergement est-il compris dans le prix ?",
+    a: "Pour un site vitrine ou catalogue, l’hébergement de la première année est offert. Au-delà, l’hébergement, les mises à jour et les sauvegardes sont couverts par un forfait maintenance à partir de 55€/mois.",
   },
   {
     q: 'Y a-t-il des frais cachés ou mensuels obligatoires ?',
-    a: "Non. Le prix de création est tout compris et annoncé d'avance. Les abonnements (SEO, maintenance, contenu IA) sont entièrement optionnels et choisis selon vos besoins.",
+    a: "Non. Le prix de création est tout compris et annoncé d’avance. Les abonnements (SEO, maintenance, contenu IA) sont entièrement optionnels et choisis selon vos besoins.",
   },
   {
     q: 'Quelle est la différence de prix entre un site vitrine et un site e-commerce ?',
-    a: "Un site vitrine (1 800€) sert à présenter une activité sur 5 pages sur-mesure. Un site e-commerce (3 840€) ajoute une boutique en ligne complète : paiement Stripe, gestion des stocks en temps réel et dashboard d'administration pour vendre directement.",
+    a: "Un site vitrine (1 800€) sert à présenter une activité sur cinq pages. Un site e-commerce (3 840€) ajoute une boutique en ligne complète : paiement, stocks et suivi des commandes.",
   },
   {
     q: 'Combien coûte le référencement (SEO) chaque mois ?',
-    a: "L'abonnement SEO est à 274€/mois : audit technique, optimisation on-page, articles ciblés, suivi des positions et rapport mensuel. Il est indépendant du prix de création du site.",
+    a: "L’abonnement SEO est à 274€/mois : analyse du site, corrections, articles, suivi des positions et rapport mensuel. Il est indépendant du prix de création du site.",
   },
 ]
