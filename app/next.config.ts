@@ -80,6 +80,9 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", headers: noindex },
       { source: "/hub", headers: noindex },
       { source: "/hub/:path*", headers: noindex },
+      // Portfolio de candidature : accessible par lien ou QR code, jamais dans Google.
+      { source: "/portfolio", headers: noindex },
+      { source: "/portfolio/:path*", headers: noindex },
       { source: "/merci", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },
@@ -88,7 +91,8 @@ const nextConfig: NextConfig = {
     // l'administration (Projets, invitation, inscription cours, génération IA) sont
     // désormais NATIFS dans cette appli. Plus aucun proxy vers vivesmedia-hub.
     // L'ancien back-office externe /hub/admin (doublon du /cms) n'est plus servi.
-    return [];
+    // /portfolio : page statique autonome (public/portfolio/index.html).
+    return [{ source: "/portfolio", destination: "/portfolio/index.html" }];
   },
 };
 
