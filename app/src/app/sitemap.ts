@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
-import { articlesService } from '@/services/supabase.service'
-import { getProjets } from '@/lib/projets-live'
+import { articlesService, getPublishedRealisationsData } from '@/services/supabase.service'
+import { REALISATIONS_DATA } from '@/data/realisations-data'
 import { CITY_SLUGS } from '@/lib/cities-data'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -13,7 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/freelance-web-vaucluse`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/tarifs`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/realisations`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${base}/resultats`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${base}/a-propos`, lastModified: now, changeFrequency: 'yearly', priority: 0.6 },
@@ -42,7 +41,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {}
 
   // Pages détail des réalisations (statiques + back-office)
-  const realisationPages: MetadataRoute.Sitemap = (await getProjets()).map(({ slug }) => ({
+  const realisationSlugs = new Set<string>(REALISATIONS_DATA.map(r => r.slug))
+  try {
+    const dbR = await getPublishedRealisationsData()
+    dbR.forEach(r => realisationSlugs.add(r.slug))
+  } catch {}
+  const realisationPages: MetadataRoute.Sitemap = Array.from(realisationSlugs).map(slug => ({
     url: `${base}/realisations/${slug}`,
     lastModified: now,
     changeFrequency: 'monthly' as const,

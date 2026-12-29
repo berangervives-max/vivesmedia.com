@@ -1,24 +1,39 @@
-import JsonLd from '@/components/seo/JsonLd'
-import { faqSchema } from '@/lib/schema'
+﻿'use client'
+import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 const FAQS = [
-  { q: 'Combien de temps faut-il pour créer mon site ?', a: 'Environ trois semaines pour un site vitrine. Une boutique en ligne ou un projet plus complexe demande davantage de temps. Le calendrier est fixé avec vous avant de commencer.' },
-  { q: 'Comment se passe le paiement ?', a: 'En une fois, vous versez un acompte à la commande et le solde à la livraison. En abonnement, vous versez un acompte réduit puis une mensualité, avec un engagement de 24 mois minimum. Tout est écrit dans le devis.' },
-  { q: 'Pourrai-je modifier le site moi-même ?', a: 'Oui. Je vous montre comment changer un texte ou une photo au moment de la livraison. Si vous préférez ne pas y toucher, la maintenance commence à 55 € par mois.' },
-  { q: 'Mon site sera-t-il visible sur Google ?', a: 'Chaque site est livré avec les bases du référencement : structure, vitesse, titres et données lues par Google. Gagner des places sur des recherches disputées demande un travail régulier, proposé à part.' },
-  { q: 'Travaillez-vous seulement à Avignon ?', a: 'Non. Je travaille à distance avec des entreprises partout en France, et je peux me déplacer autour d’Avignon si le projet le demande.' },
-  { q: 'Que dois-je préparer avant de vous contacter ?', a: 'Rien d’obligatoire. Une idée de votre budget, deux ou trois sites que vous aimez et votre logo suffisent pour un premier échange.' },
+  { q: 'Quels types de sites créez-vous ?', a: 'Nous concevons des sites vitrines, des sites catalogues, des boutiques e-commerce, ainsi que des outils sur-mesure (CRM, automatisations, agents IA). Chaque projet est unique et adapté à vos besoins réels.' },
+  { q: "Combien de temps dure un projet ?", a: 'Un site vitrine est généralement livré en 3 à 5 semaines. Un e-commerce ou un projet complexe peut prendre 6 à 10 semaines. Nous définissons ensemble un calendrier précis dès le départ.' },
+  { q: 'Comment est structuré le paiement ?', a: 'Un acompte de 25% du montant TTC est demandé avant le démarrage. Le solde est exigible à la livraison. Le paiement en 4x sans frais est disponible via Alma sur certains projets.' },
+  { q: 'Proposez-vous de la maintenance après livraison ?', a: 'Oui, nous proposons des forfaits de maintenance dès 50€/mois. Ils incluent les mises à jour de sécurité, les sauvegardes et du temps de développement mensuel selon la formule choisie.' },
+  { q: 'Travaillez-vous uniquement à Avignon ?', a: 'Non, nous intervenons sur toute la région PACA et au-delà. Nous travaillons à distance quand c\'est plus efficace, et en présentiel pour les projets qui nécessitent une compréhension fine de votre métier.' },
+  { q: 'Comment démarrer un projet avec vous ?', a: "Remplissez notre formulaire de devis en ligne. Répondez à quelques questions simples sur votre projet et nous vous envoyons un devis personnalisé sous 24h — sans engagement." },
 ]
+
+function AccordionItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="border-b border-border">
+      <button onClick={() => setOpen(!open)} className="w-full text-left flex items-center justify-between py-5 text-base font-medium text-foreground hover:text-foreground/80 transition-colors">
+        {q}
+        <ChevronDown className={`w-4 h-4 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div className="pb-5 text-sm text-muted-foreground leading-relaxed">{a}</div>}
+    </div>
+  )
+}
 
 export default function FaqSection() {
   return (
-    <section className="vm-s vm-gris">
-      <JsonLd data={faqSchema(FAQS)} />
-      <div className="vm-w vm-faq">
-        <h2>Les questions qu’on me pose avant de signer</h2>
-        <div>
-          {FAQS.map(f => <details key={f.q} name="faq"><summary>{f.q}<i aria-hidden="true" /></summary><p>{f.a}</p></details>)}
-        </div>
+    <section className="py-24 bg-background">
+      <div className="max-w-3xl mx-auto px-6">
+        <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight">
+          Des questions ?<br />Voici les <span className="font-accent font-normal">réponses</span>
+        </motion.h2>
+        <div className="mt-12">{FAQS.map((faq, i) => <AccordionItem key={i} q={faq.q} a={faq.a} />)}</div>
       </div>
     </section>
   )

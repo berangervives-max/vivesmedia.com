@@ -12,7 +12,7 @@ import ShareLinks from '@/components/blog/ShareLinks'
 
 // Articles de secours, servis si Supabase est injoignable. Typés explicitement
 // (la règle projet est 0 `any`) et alignés sur la table `articles`.
-// L’optionalité suit celle de `Article` (src/types/index.ts) pour qu’une ligne
+// L'optionalité suit celle de `Article` (src/types/index.ts) pour qu'une ligne
 // Supabase reste assignable à cette variable sans cast.
 type StaticArticle = {
   slug: string
@@ -29,15 +29,15 @@ type StaticArticle = {
 const STATIC: Record<string, StaticArticle> = {
   'geo-shopify-zero-clic-strategie-2026': {
     slug: 'geo-shopify-zero-clic-strategie-2026', titre: 'Survivre au Zéro-Clic : Pourquoi le GEO est votre priorité Shopify devant le SEO en 2026',
-    extrait: "En 2026, 58 % des recherches Google n’aboutissent à aucun clic.", categorie: 'Actualité IA & E-commerce', date_pub: '2026-01-25',
+    extrait: "En 2026, 58 % des recherches Google n'aboutissent à aucun clic.", categorie: 'Actualité IA & E-commerce', date_pub: '2026-01-25',
     image_url: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&q=80',
-    contenu: `<h2>Qu’est-ce que le GEO ?</h2><p>Le SEO classique optimisait des pages pour des algorithmes de classement. Le GEO, lui, optimise votre contenu pour qu’il soit cité par les modèles de langage (LLM).</p><h2>Les 3 piliers techniques pour dominer la recherche IA sur Shopify</h2><h3>1. La suprématie des données structurées (Schema.org)</h3><p>L’IA a besoin de certitudes. Pour apparaître dans la "vitrine" des assistants d’achat, votre boutique doit parler le langage du Google Shopping Graph.</p><h3>2. Le Model Context Protocol (MCP)</h3><p>Avec la mise à jour Shopify Renaissance Edition, l’intégration du protocole MCP devient vitale.</p><h3>3. L’autorité sémantique</h3><p>Les requêtes des utilisateurs sont devenues de véritables conversations. Votre contenu doit répondre à des intentions complexes.</p><h2>Conclusion</h2><p>Le passage au GEO n’est plus une option, c’est une nécessité de survie pour tout marchand Shopify en 2026.</p>`,
+    contenu: `<h2>Qu'est-ce que le GEO ?</h2><p>Le SEO classique optimisait des pages pour des algorithmes de classement. Le GEO, lui, optimise votre contenu pour qu'il soit cité par les modèles de langage (LLM).</p><h2>Les 3 piliers techniques pour dominer la recherche IA sur Shopify</h2><h3>1. La suprématie des données structurées (Schema.org)</h3><p>L'IA a besoin de certitudes. Pour apparaître dans la "vitrine" des assistants d'achat, votre boutique doit parler le langage du Google Shopping Graph.</p><h3>2. Le Model Context Protocol (MCP)</h3><p>Avec la mise à jour Shopify Renaissance Edition, l'intégration du protocole MCP devient vitale.</p><h3>3. L'autorité sémantique</h3><p>Les requêtes des utilisateurs sont devenues de véritables conversations. Votre contenu doit répondre à des intentions complexes.</p><h2>Conclusion</h2><p>Le passage au GEO n'est plus une option, c'est une nécessité de survie pour tout marchand Shopify en 2026.</p>`,
   },
   'automatisation-workflows-site-vitrine-2026': {
-    slug: 'automatisation-workflows-site-vitrine-2026', titre: "Pourquoi l’automatisation et les workflows sont vitaux pour votre site vitrine en 2026",
-    extrait: "Un site vitrine sans automatisation, c’est un vendeur qui dort.", categorie: 'Stratégie Digitale', date_pub: '2026-01-15',
+    slug: 'automatisation-workflows-site-vitrine-2026', titre: "Pourquoi l'automatisation et les workflows sont vitaux pour votre site vitrine en 2026",
+    extrait: "Un site vitrine sans automatisation, c'est un vendeur qui dort.", categorie: 'Stratégie Digitale', date_pub: '2026-01-15',
     image_url: 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=1200&q=80',
-    contenu: `<h2>L’évolution du site vitrine</h2><p>L’intégration de workflows intelligents transforme un support statique en un outil dynamique capable de qualifier vos prospects.</p><h2>Les automations indispensables</h2><ul><li><strong>La gestion des leads</strong> : Envoi automatique d’un guide PDF après inscription.</li><li><strong>La prise de rendez-vous</strong> : Synchronisation directe avec votre calendrier.</li><li><strong>Le nurturing</strong> : Séquence d’e-mails après première prise de contact.</li></ul><h2>Pourquoi c’est nécessaire</h2><p>Une entreprise qui recontacte un prospect dans les 5 minutes a 9 fois plus de chances de conclure la vente.</p>`,
+    contenu: `<h2>L'évolution du site vitrine</h2><p>L'intégration de workflows intelligents transforme un support statique en un outil dynamique capable de qualifier vos prospects.</p><h2>Les automations indispensables</h2><ul><li><strong>La gestion des leads</strong> : Envoi automatique d'un guide PDF après inscription.</li><li><strong>La prise de rendez-vous</strong> : Synchronisation directe avec votre calendrier.</li><li><strong>Le nurturing</strong> : Séquence d'e-mails après première prise de contact.</li></ul><h2>Pourquoi c'est nécessaire</h2><p>Une entreprise qui recontacte un prospect dans les 5 minutes a 9 fois plus de chances de conclure la vente.</p>`,
   },
 }
 
@@ -57,12 +57,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Maillage interne : on relie chaque article aux pages services pertinentes
-// (diffuse l’autorité SEO de l’article vers les pages de conversion).
+// (diffuse l'autorité SEO de l'article vers les pages de conversion).
 const SERVICES_LINKS: { slug: string; label: string; kw: string[] }[] = [
   { slug: 'site-vitrine', label: 'Création de site vitrine', kw: ['vitrine', 'site web', 'développeur', 'next', 'landing'] },
   { slug: 'site-ecommerce', label: 'Site e-commerce', kw: ['commerce', 'ecommerce', 'e-commerce', 'boutique', 'vente', 'shopify', 'panier'] },
-  { slug: 'seo', label: 'Référencement Google', kw: ['seo', 'référencement', 'referencement', 'google', 'recherche', 'trafic', 'mots-clés', 'mots cles', 'serp'] },
-  { slug: 'visibilite-ia', label: 'Visibilité dans les IA', kw: ['aeo', 'geo', 'chatgpt', 'perplexity', 'visibilité', 'générative', 'generative', 'llm'] },
+  { slug: 'seo', label: 'Référencement SEO', kw: ['seo', 'référencement', 'referencement', 'google', 'recherche', 'trafic', 'mots-clés', 'mots cles', 'serp'] },
+  { slug: 'visibilite-ia', label: 'Visibilité IA (AEO/GEO)', kw: ['aeo', 'geo', 'chatgpt', 'perplexity', 'visibilité', 'générative', 'generative', 'llm'] },
   { slug: 'crm-automatisation', label: 'CRM & Automatisation IA', kw: ['automat', 'crm', 'workflow', 'n8n', 'pipeline', 'process', 'productivité', 'zapier'] },
   { slug: 'video-contenu-ia', label: 'Vidéo & Contenu IA', kw: ['vidéo', 'video', 'contenu', 'reel', 'social', 'ugc', 'instagram'] },
   { slug: 'formation-ia', label: 'Formation IA', kw: ['formation', 'apprendre', 'tutoriel', 'tuto'] },
@@ -85,9 +85,9 @@ export default async function BlogArticlePage({ params }: Props) {
   try { const data = await articlesService.getBySlug(slug); if (data) article = data } catch {}
   if (!article) notFound()
 
-  // FAQPage généré depuis la section « FAQ » réellement présente dans l’article.
-  // Vide si l’article n’en a pas → aucun balisage émis (on ne balise jamais une FAQ
-  // invisible pour l’utilisateur). S’applique automatiquement à tous les articles,
+  // FAQPage généré depuis la section « FAQ » réellement présente dans l'article.
+  // Vide si l'article n'en a pas → aucun balisage émis (on ne balise jamais une FAQ
+  // invisible pour l'utilisateur). S'applique automatiquement à tous les articles,
   // existants comme futurs, puisque ce fichier est le gabarit partagé.
   const articleFaq = faqFromArticleHtml(article.contenu)
   // headings alimente le sommaire (desktop sticky + accordéon mobile) ; les `id`
@@ -119,7 +119,7 @@ export default async function BlogArticlePage({ params }: Props) {
             <ArrowLeft className="w-4 h-4" /> Retour au blog
           </Link>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {article.categorie && <span className="font-semibold  text-foreground/70">{article.categorie}</span>}
+            {article.categorie && <span className="font-semibold uppercase tracking-wider text-foreground/70">{article.categorie}</span>}
             {article.categorie && dateLabel && <span aria-hidden="true">·</span>}
             {dateLabel && <span>{dateLabel}</span>}
             <span aria-hidden="true">·</span>
@@ -133,7 +133,7 @@ export default async function BlogArticlePage({ params }: Props) {
         </h1>
 
         {/* Hero en 2 blocs : image contenue + chapô/byline/partage à côté,
-            plutôt qu’image pleine largeur puis texte dessous — remplit la
+            plutôt qu'image pleine largeur puis texte dessous — remplit la
             largeur du haut de page sans bleed ni carte (cf. recherche
             concurrentielle blog-article-deep/SYNTHESE.md, pattern B/C). */}
         <div className="grid gap-8 pb-14 md:grid-cols-2 md:gap-12 md:items-center lg:pb-16">
@@ -149,10 +149,10 @@ export default async function BlogArticlePage({ params }: Props) {
               <p className="text-lg leading-relaxed text-muted-foreground">{article.extrait}</p>
             )}
             <div className="mt-6 flex items-center gap-3">
-              <img src="/images/vm/beranger.webp" alt="" className="h-12 w-12 shrink-0 rounded-md bg-[#e9e9e6] object-cover object-top" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-white">BV</span>
               <div className="text-sm">
-                <p className="font-semibold text-foreground">Béranger Vivès</p>
-                <p className="text-muted-foreground">Fondateur de Vives Media</p>
+                <p className="font-semibold text-foreground">Béranger Vives</p>
+                <p className="text-muted-foreground">Fondateur, vivesmedia.com</p>
               </div>
             </div>
             <div className="mt-6">
@@ -178,7 +178,7 @@ export default async function BlogArticlePage({ params }: Props) {
           </details>
         )}
 
-        {/* Corps de l’article + sommaire sticky (desktop uniquement).
+        {/* Corps de l'article + sommaire sticky (desktop uniquement).
             La mesure de lecture (--measure, 550px) reste gérée par
             .article-content dans globals.css : ici on ne fixe que la largeur
             de la CELLULE de grille, pas celle du texte. */}
@@ -186,14 +186,14 @@ export default async function BlogArticlePage({ params }: Props) {
           {/* La mise en forme vit dans .article-content (globals.css) : le HTML
               vient de Supabase sans aucune classe, il faut donc styler les balises
               elles-mêmes. Les classes `prose`/`prose-lg` qui étaient ici étaient
-              mortes (@tailwindcss/typography n’est pas installé). */}
+              mortes (@tailwindcss/typography n'est pas installé). */}
           <div className="article-content" dangerouslySetInnerHTML={{ __html: articleHtml }} />
 
           <aside className="hidden lg:block">
             <div className="sticky top-28">
               {headings.length >= 2 && (
                 <>
-                  <p className="mb-4 text-xs font-semibold  text-muted-foreground">Sommaire</p>
+                  <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Sommaire</p>
                   <TableOfContents headings={headings} />
                 </>
               )}
@@ -209,9 +209,10 @@ export default async function BlogArticlePage({ params }: Props) {
           </aside>
         </div>
 
-        {/* Maillage interne — diffuse l’autorité de l’article vers les pages services.
+        {/* Maillage interne — diffuse l'autorité de l'article vers les pages services.
             Liste divisée par filets, pas de cards (doctrine éditoriale du site). */}
         <div className="mt-16 border-t border-border pt-10">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-widest" style={{ color: '#FF6B00' }}>Aller plus loin</p>
           <h2 className="mb-2 text-xl font-bold text-foreground">Les services liés à cet article</h2>
           <div className="mt-4 border-t border-border">
             {relatedServices(article).map((s) => (
@@ -227,7 +228,7 @@ export default async function BlogArticlePage({ params }: Props) {
         <div className="mt-10 pt-10">
           <div className="rounded-2xl bg-foreground p-8 text-center md:p-12">
             <h3 className="mb-2 text-xl font-bold text-white">Prêt à transformer votre présence en ligne ?</h3>
-            <p className="mb-6 text-sm text-white/70">Devis gratuit sous 24 h, sans engagement.</p>
+            <p className="mb-6 text-sm text-white/70">Devis gratuit sous 24h — sans engagement.</p>
             <Link href="/contact" className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-white/90">
               Demander un devis <ArrowUpRight className="w-4 h-4" />
             </Link>

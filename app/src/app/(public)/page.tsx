@@ -1,37 +1,32 @@
 import type { Metadata } from 'next'
-import Ouverture from '@/components/home/Ouverture'
-import Projets from '@/components/home/Projets'
-import Resultats from '@/components/home/Resultats'
-import Pile from '@/components/home/Pile'
-import Manifeste from '@/components/home/Manifeste'
-import Besoins from '@/components/home/Besoins'
-import Delais from '@/components/home/Delais'
-import PrixSection from '@/components/home/PrixSection'
+import HeroSection from '@/components/home/HeroSection'
+import LogoMarquee from '@/components/home/LogoMarquee'
+import AboutSection from '@/components/home/AboutSection'
+import ServicesSection from '@/components/home/ServicesSection'
+// import LeadCaptureSection from '@/components/home/LeadCaptureSection' // réactiver avec le composant ci-dessous une fois supabase/leads.sql exécuté
+import ProcessSection from '@/components/home/ProcessSection'
+import WorkSection from '@/components/home/WorkSection'
+import TestimonialsSection from '@/components/home/TestimonialsSection'
 import FaqSection from '@/components/home/FaqSection'
 import CtaSection from '@/components/home/CtaSection'
-import { getOffres } from '@/components/vm/offres'
-
-export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: { absolute: 'Création de site internet à Avignon, sur mesure | Vives Media' },
-  description: 'Site vitrine dès 1 800 €, catalogue ou boutique en ligne : je conçois et développe votre site sur mesure à Avignon et partout en France. Devis gratuit sous 24 h.',
+  title: 'vivesmedia.com — Création de sites web sur-mesure · Devis gratuit',
+  description: 'Freelance web, design & marketing basé à Avignon. Sites vitrines, e-commerce, SEO et CRM IA sur-mesure. Full remote partout en France. Devis gratuit sous 24h.',
   alternates: { canonical: 'https://vivesmedia.com/' },
 }
 
-export default async function HomePage() {
-  const offres = await getOffres()
+export default function HomePage() {
   return (
     <>
-      <Pile>
-        <Ouverture />
-        <Resultats />
-        <Projets />
-      </Pile>
-      <Manifeste />
-      <Besoins />
-      <Delais />
-      <PrixSection offres={offres} />
+      <HeroSection />
+      <LogoMarquee />
+      <ServicesSection />
+      {/* LeadCaptureSection : réactiver dès que supabase/leads.sql est exécuté en prod (sinon /api/leads répond 500) */}
+      <ProcessSection />
+      <WorkSection />
+      <TestimonialsSection />
+      <AboutSection />
       <FaqSection />
       <CtaSection />
     </>

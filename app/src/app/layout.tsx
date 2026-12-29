@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import ConsentBanner from '@/components/ConsentBanner'
+import { Inter_Tight, Instrument_Serif } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 import SmoothScroll from '@/components/layout/SmoothScroll'
@@ -9,16 +10,13 @@ import { PostHogProvider } from './providers'
 import JsonLd from '@/components/seo/JsonLd'
 import { SITE_SCHEMA } from '@/lib/schema'
 
-// Polices hébergées dans le dépôt : la mise en ligne ne dépend plus de Google Fonts.
-const interTight = localFont({ src: '../fonts/InterTight.woff2', variable: '--font-inter-tight', weight: '400 900', preload: false })
-const instrumentSerif = localFont({ src: [{ path: '../fonts/InstrumentSerif.woff2', weight: '400', style: 'normal' }, { path: '../fonts/InstrumentSerif-Italic.woff2', weight: '400', style: 'italic' }], variable: '--font-instrument-serif', preload: false })
-const archivo = localFont({ src: '../fonts/Archivo.woff2', variable: '--font-archivo', weight: '100 900', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] })
-const instrumentSans = localFont({ src: '../fonts/InstrumentSans.woff2', variable: '--font-instrument-sans', weight: '400 700' })
-const bristol = localFont({ src: '../fonts/Bristol.otf', variable: '--font-bristol', display: 'swap', preload: false })
+const interTight = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight', weight: ['400','500','600','700','800','900'] })
+const instrumentSerif = Instrument_Serif({ subsets: ['latin'], variable: '--font-instrument-serif', weight: '400', style: ['normal', 'italic'] })
+const bristol = localFont({ src: '../fonts/Bristol.otf', variable: '--font-bristol', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: { default: 'Vives Media, création de sites internet à Avignon', template: '%s | Vives Media' },
-  description: 'Un site qui vous amène des clients : vitrine, catalogue ou e-commerce, à Avignon et partout en France. Prix affichés, à partir de 1 800 €.',
+  title: { default: 'vivesmedia.com — Freelance web, design & marketing', template: '%s | vivesmedia.com' },
+  description: 'Freelance web, design et marketing : création de sites sur-mesure, identité visuelle et stratégie digitale, pensés pour convertir. Originaire d’Avignon · Full remote · Partout en France.',
   keywords: ['freelance web', 'création site internet', 'design', 'marketing digital', 'Avignon', 'site sur-mesure', 'SEO', 'e-commerce', 'site vitrine'],
   authors: [{ name: 'Béranger Vives', url: 'https://vivesmedia.com' }],
   creator: 'vivesmedia.com',
@@ -29,18 +27,18 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'fr_FR',
     url: 'https://vivesmedia.com',
-    siteName: 'Vives Media',
-    title: 'Vives Media, création de sites internet à Avignon',
-    description: 'Un site qui vous amène des clients : vitrine, catalogue ou e-commerce, à Avignon et partout en France. Prix affichés, à partir de 1 800 €.',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vives Media, création de sites internet à Avignon' }],
+    siteName: 'vivesmedia.com',
+    title: 'vivesmedia.com — Freelance web, design & marketing',
+    description: 'Sites sur-mesure, pensés pour convertir. Originaire d’Avignon · Full remote · Partout en France.',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'vivesmedia.com — Freelance web, design & marketing' }],
   },
-  twitter: { card: 'summary_large_image', title: 'Vives Media, création de sites internet à Avignon', description: 'Un site qui vous amène des clients : vitrine, catalogue ou e-commerce, à Avignon et partout en France. Prix affichés, à partir de 1 800 €.', images: ['/og-image.jpg'] },
+  twitter: { card: 'summary_large_image', title: 'vivesmedia.com — Freelance web, design & marketing', description: 'Sites sur-mesure, pensés pour convertir. Full remote · France.', images: ['/og-image.jpg'] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${interTight.variable} ${instrumentSerif.variable} ${bristol.variable} ${archivo.variable} ${instrumentSans.variable} antialiased`}>
+    <html lang="fr" className={`${interTight.variable} ${instrumentSerif.variable} ${bristol.variable} antialiased`}>
       <head>
         {/* Google Consent Mode v2 (mode avancé) — DOIT s'exécuter AVANT gtag :
             consentement par défaut « denied » tant que l'utilisateur n'a pas choisi

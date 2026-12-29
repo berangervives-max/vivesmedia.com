@@ -1,6 +1,6 @@
 ﻿'use client'
 import { useState } from 'react'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowUpRight, Loader2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 
 type Props = {
@@ -40,9 +40,10 @@ export default function BuyButton({ offer, label, price, mode }: Props) {
     <button
       onClick={handleClick}
       disabled={loading}
-      className="vm-btn"
+      className="flex items-center justify-center gap-2 text-white font-semibold px-6 py-3.5 rounded-xl text-sm btn-orange-glow disabled:opacity-60"
+      style={{ backgroundColor: 'var(--brand-cta)' }}
     >
-      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{label} <ArrowRight className="w-4 h-4" /></>}
+      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{label} <ArrowUpRight className="w-4 h-4" /></>}
     </button>
   )
 }
