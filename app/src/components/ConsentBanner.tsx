@@ -62,16 +62,16 @@ export default function ConsentBanner() {
       role="dialog"
       aria-live="polite"
       aria-label="Gestion du consentement aux cookies"
-      className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-[560px] rounded-md bg-[#101114] p-4 text-white sm:inset-x-auto sm:left-5 sm:bottom-5 sm:p-5"
+      className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-[560px] rounded-md border border-[#e2e2df] bg-white p-4 text-[#141414] shadow-[0_18px_40px_-18px_rgb(20_20_20/.45)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[420px]"
       style={{ fontFamily: 'var(--font-instrument-sans), sans-serif' }}
     >
-      <p className="text-[15px] leading-snug">
+      <p className="text-[14.5px] leading-snug">
         Acceptez-vous la mesure d&apos;audience (Google Analytics, PostHog) ? Rien n&apos;est déposé sans votre accord.{' '}
         <Link href="/politique-confidentialite" className="underline underline-offset-2">En savoir plus</Link>
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => decide(false)} className="min-h-[46px] rounded-md border-2 border-white font-semibold">Refuser</button>
-        <button type="button" onClick={() => decide(true)} className="min-h-[46px] rounded-md border-2 border-white font-semibold">Accepter</button>
+        <button type="button" onClick={() => decide(false)} className="min-h-[44px] rounded-md border border-[#141414] text-[15px] font-medium hover:bg-[#f5f5f4]">Refuser</button>
+        <button type="button" onClick={() => decide(true)} className="min-h-[44px] rounded-md border border-[#141414] text-[15px] font-medium hover:bg-[#f5f5f4]">Accepter</button>
       </div>
     </div>
   )
