@@ -203,7 +203,7 @@ function Email({ c, site, audite, onEnvoye, onNotes }: { c: Contact; site: strin
 
   return (
     <div className="bo-pile">
-      {fait ? <div className="bo-encart" role="status"><strong>{fait}</strong><p className="bo-note" style={{ margin: '4px 0 12px' }}>{prospect ? <Link href="/cms/prospection">Le relire et le valider</Link> : 'L’ouverture et les clics apparaîtront dans le suivi.'}</p><Btn v="texte" onClick={() => setFait('')}>Écrire un autre email</Btn></div> : <>
+      {fait ? <div className="bo-encart" role="status"><strong>{fait}</strong><p className="bo-note" style={{ margin: '4px 0 12px' }}>{prospect ? <Link href="/cms/prospection" style={{ color: 'var(--cms-ink)', textDecoration: 'underline', textUnderlineOffset: 4 }}>Le relire et le valider</Link> : 'L’ouverture et les clics apparaîtront dans le suivi.'}</p><Btn v="texte" onClick={() => setFait('')}>Écrire un autre email</Btn></div> : <>
         <div className="bo-form" style={{ maxWidth: 'none' }}>
           <Champ label="Modèle"><select className="bo-in" value={k} onChange={e => prendre(tous.find(m => m.k === e.target.value)!)}>{tous.map(m => <option key={m.k} value={m.k}>{m.label}</option>)}</select></Champ>
           <Champ label="Destinataire" erreur={err} aide={!c.email ? 'L’adresse sera ajoutée à la fiche après l’envoi.' : undefined}><input type="email" className="bo-in" value={dest} aria-invalid={!!err || undefined} onChange={e => { setDest(e.target.value); setErr('') }} /></Champ>
