@@ -1,6 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase'
 import { crmService, clientsService, type ClientDossier as Dossier } from '@/services/supabase.service'
 import type { Client } from '@/types'
 import ContactForm from './ContactForm'
@@ -156,6 +158,7 @@ function Email({ c, site, audite, onEnvoye, onNotes }: { c: Contact; site: strin
   const [audit, setAudit] = useState<Audit | null>(null)
   useEffect(() => { setDest(d => d || c.email || '') }, [c.email])
 
+  const [jourEnvoi, setJourEnvoi] = useState('')
   const prendre = (m: Modele) => { setK(m.k); setObjet(m.objet); setCorps(m.corps); setFait('') }
   const envoyer = async (programme: boolean) => {
     const to = dest.trim()
@@ -171,6 +174,23 @@ function Email({ c, site, audite, onEnvoye, onNotes }: { c: Contact; site: strin
       await onEnvoye(to, programme).catch(e => toast.error(`Email parti, mais la fiche n’a pas été mise à jour : ${message(e)}`))
     } catch (e) { toast.error(message(e)) } finally { setOccupe('') }
   }
+  // Un prospect ne reçoit rien directement : l'email passe par l'écran Prospection, où il se valide.
+  const prospect = c.statut === 'prospect'
+  const preparer = async () => {
+    if (!c.email || dest.trim().toLowerCase() !== c.email.trim().toLowerCase()) { setErr('Enregistrez d’abord cette adresse dans la fiche.'); return }
+    if (!objet.trim() || !corps.trim() || !jourEnvoi) { toast.error('L’objet, le message et la date sont nécessaires.'); return }
+    setOccupe('prog')
+    try {
+      const sb = createClient()
+      const { data: deja, error: e1 } = await sb.from('prospection_envois').select('etape').eq('client_id', c.id)
+      if (e1) throw e1
+      const etapes = (deja || []).map(x => x.etape)
+      if (etapes.includes('relance')) throw new Error('Un premier email et une relance existent déjà pour ce contact. Retrouvez-les dans Prospection.')
+      const { error } = await sb.from('prospection_envois').insert({ client_id: c.id, etape: etapes.includes('premier') ? 'relance' : 'premier', destinataire: c.email.trim(), objet: objet.trim(), texte: corps.trim(), date_prevue: jourEnvoi })
+      if (error) throw error
+      setFait('Email prêt à valider.'); toast.success('Email ajouté à Prospection.')
+    } catch (e) { toast.error(message(e)) } finally { setOccupe('') }
+  }
   const analyser = async () => {
     setOccupe('audit'); setAudit(null)
     try {
@@ -183,13 +203,14 @@ function Email({ c, site, audite, onEnvoye, onNotes }: { c: Contact; site: strin
 
   return (
     <div className="bo-pile">
-      {fait ? <div className="bo-encart" role="status"><strong>{fait}</strong><p className="bo-note" style={{ margin: '4px 0 12px' }}>L’ouverture et les clics apparaîtront dans le suivi.</p><Btn v="texte" onClick={() => setFait('')}>Écrire un autre email</Btn></div> : <>
+      {fait ? <div className="bo-encart" role="status"><strong>{fait}</strong><p className="bo-note" style={{ margin: '4px 0 12px' }}>{prospect ? <Link href="/cms/prospection">Le relire et le valider</Link> : 'L’ouverture et les clics apparaîtront dans le suivi.'}</p><Btn v="texte" onClick={() => setFait('')}>Écrire un autre email</Btn></div> : <>
         <div className="bo-form" style={{ maxWidth: 'none' }}>
           <Champ label="Modèle"><select className="bo-in" value={k} onChange={e => prendre(tous.find(m => m.k === e.target.value)!)}>{tous.map(m => <option key={m.k} value={m.k}>{m.label}</option>)}</select></Champ>
           <Champ label="Destinataire" erreur={err} aide={!c.email ? 'L’adresse sera ajoutée à la fiche après l’envoi.' : undefined}><input type="email" className="bo-in" value={dest} aria-invalid={!!err || undefined} onChange={e => { setDest(e.target.value); setErr('') }} /></Champ>
           <Champ label="Objet" large><input className="bo-in" value={objet} onChange={e => setObjet(e.target.value)} /></Champ>
           <Champ label="Message" large><textarea className="bo-in" rows={13} value={corps} onChange={e => setCorps(e.target.value)} /></Champ>
         </div>
+        {prospect ? <div className="bo-encart"><Champ label="Date d’envoi souhaitée" aide="Rien ne part avant votre validation dans Prospection."><input type="date" className="bo-in" value={jourEnvoi} onChange={e => setJourEnvoi(e.target.value)} /></Champ><div className="bo-rang" style={{ marginTop: 18 }}><Btn disabled={!!occupe} onClick={preparer}>{occupe === 'prog' ? 'Enregistrement…' : 'Préparer cet email'}</Btn></div></div> : <>
         <div className="bo-rang">
           <Btn disabled={!!occupe} onClick={() => envoyer(false)}>{occupe === 'envoi' ? 'Envoi…' : 'Envoyer'}</Btn>
           <Btn v="texte" onClick={() => { navigator.clipboard?.writeText(`${objet}\n\n${corps}`).then(() => toast.success('Email copié.')) }}>Copier</Btn>
@@ -198,6 +219,7 @@ function Email({ c, site, audite, onEnvoye, onNotes }: { c: Contact; site: strin
         <div className="bo-encart">
           <Champ label="Ou choisir le jour et l’heure de l’envoi"><span style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}><input type="datetime-local" className="bo-in" style={{ flex: '1 1 220px', width: 'auto' }} min={versChamp(new Date().toISOString())} value={quandEnvoyer} onChange={e => setQuand(e.target.value)} /><Btn v="contour" disabled={!quandEnvoyer || !!occupe} onClick={() => envoyer(true)}>{occupe === 'prog' ? 'Programmation…' : 'Programmer'}</Btn></span></Champ>
         </div>
+        </>}
       </>}
       {site && <div style={{ borderTop: '1px solid var(--cms-border)', paddingTop: 24 }}>
         <h3>Analyse de leur site</h3>

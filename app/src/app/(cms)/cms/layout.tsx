@@ -12,7 +12,7 @@ import { Confirmation } from '@/components/cms/ui'
 // deviennent des sous-parties, affichées en haut de chaque rubrique.
 const MENU: { label: string; court?: string; pages: [string, string][] }[] = [
   { label: 'Aujourd’hui', pages: [['/cms/dashboard', 'Aujourd’hui'], ['/cms/validation', 'À valider'], ['/cms/agenda', 'Agenda']] },
-  { label: 'Contacts', pages: [['/cms/clients', 'Contacts'], ['/cms/enrichissement', 'Coordonnées']] },
+  { label: 'Contacts', pages: [['/cms/clients', 'Contacts'], ['/cms/prospection', 'Prospection'], ['/cms/enrichissement', 'Coordonnées']] },
   { label: 'Demandes', pages: [['/cms/devis', 'Demandes de devis'], ['/cms/leads', 'Emails laissés']] },
   { label: 'Projets', pages: [['/cms/projets', 'Projets'], ['/cms/formations', 'Formations']] },
   { label: 'Factures', pages: [['/cms/factures', 'Factures'], ['/cms/commandes', 'Paiements']] },

@@ -350,3 +350,10 @@ button.bo-l-titre { text-align: left; width: 100%; }
 @media (max-width: 899px) { .bo-repete > div { padding: 18px 16px; } .bo-repete .bo-repete > div { padding: 16px 14px; } }
 .bo-duo.bo-section { margin-top: 56px; }
 @media (max-width: 899px) { .bo-duo.bo-section { margin-top: 44px; } }
+/* ── Emails de prospection à relire ── */
+.bo-courrier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 28px 64px; padding: 40px 0 44px; border-bottom: 1px solid var(--cms-border); }
+.bo-courrier h2 { font-size: 28px; line-height: 1.05; letter-spacing: -.04em; margin: 12px 0 14px; overflow-wrap: anywhere; }
+.bo-courrier > div:first-child p { color: var(--cms-muted); font-size: 15px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.bo-courrier dl { margin: 0 0 24px; border-top: 1px solid var(--cms-border); } .bo-courrier dl > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--cms-border); }
+.bo-courrier dt { color: var(--cms-muted); } .bo-courrier dd { margin: 0; overflow-wrap: anywhere; } .bo-courrier .bo-rang { margin-top: 28px; } .bo-courrier .bo-pile > * + * { margin-top: 18px; }
+@media (max-width: 899px) { .bo-courrier { grid-template-columns: minmax(0, 1fr); padding: 30px 0 34px; } }
