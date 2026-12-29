@@ -11,8 +11,8 @@ type Sb = ReturnType<typeof createServiceClient>
 
 const FROM = 'Béranger Vives <contact@vivesmedia.com>'
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://vivesmedia.com'
-// Le domaine ne reçoit pas d'email : sans vraie boîte de réponse configurée, rien ne part.
-const boiteReponses = () => process.env.PROSPECT_NOTIFY_EMAIL || ''
+// Boîte Hostinger, avec copie vers le Gmail de l'administrateur (réception testée le 29/12/2026).
+const boiteReponses = () => process.env.PROSPECT_NOTIFY_EMAIL || 'contact@vivesmedia.com'
 
 // ── Opposition ──────────────────────────────────────────────────────────────
 const signature = (id: string) =>
@@ -81,7 +81,6 @@ export async function envoyerDus(sb: Sb, now = new Date()) {
   if (error) throw error
   const dus = (data ?? []) as Envoi[]
   if (!dus.length) return { envoyes, bloques }
-  if (!boiteReponses()) return { envoyes, bloques: [{ qui: 'Tous', raison: 'PROSPECT_NOTIFY_EMAIL absent : les réponses seraient perdues' }] }
 
   // Le cron peut être relancé à la main : la limite porte sur la journée, pas sur l'exécution.
   const { count } = await sb.from('prospection_envois').select('id', { count: 'exact', head: true })
