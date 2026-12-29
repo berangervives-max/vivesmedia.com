@@ -39,9 +39,9 @@ export default function Projets() {
               {p.a.map(v => <V key={v[0]} v={v} sizes="(max-width: 900px) 62vw, 42vw" />)}
             </div>
             <div className="st-c st-c2">
-              {p.b.slice(0, 1).map(v => <V key={v[0]} v={v} sizes="(max-width: 900px) 36vw, 22vw" />)}
-              <span className="st-v st-tel"><Image src={p.mobile} alt={`Le site ${nom} sur téléphone`} width={900} height={1948} sizes="(max-width: 900px) 36vw, 22vw" quality={90} /></span>
-              {p.b.slice(1).map(v => <V key={v[0]} v={v} sizes="(max-width: 900px) 36vw, 22vw" />)}
+              {p.b.slice(0, 1).map(v => <V key={v[0]} v={v} sizes="(max-width: 900px) 40vw, 22vw" />)}
+              <span className="st-v st-tel"><Image src={p.mobile} alt={`Le site ${nom} sur téléphone`} width={900} height={1948} sizes="(max-width: 900px) 40vw, 22vw" quality={90} /></span>
+              {p.b.slice(1).map(v => <V key={v[0]} v={v} sizes="(max-width: 900px) 40vw, 22vw" />)}
             </div>
           </div>
           <div className="st-g">
