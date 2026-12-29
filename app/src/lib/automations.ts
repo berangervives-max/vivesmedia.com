@@ -1,7 +1,8 @@
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase'
 import { submitGoogle } from '@/lib/indexing'
-import { sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
+import { envoyerDus, lireReglages } from '@/lib/prospection'
+import { ADMIN, sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
 
 // ── Moteur d'automatisations ──────────────────────────────────────────────
 // Registre déclaratif d'automatisations classées par onglet. Toutes tournent
@@ -50,6 +51,26 @@ const recoCard = (titre: string, pourquoi: string, impact: string, source: strin
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const postBlock = (platform: string, text: string) =>
   `<p style="font-weight:700;margin:16px 0 4px;color:#111827">${platform}</p><pre style="white-space:pre-wrap;font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:13px;line-height:1.5;color:#1f2937;background:#F8F9FA;border:1px solid #EFF0F2;border-radius:10px;padding:12px;margin:0">${escHtml(text)}</pre>`
+
+// Supabase plafonne une lecture à 1000 lignes : on lit par pages, sinon les fiches au-delà
+// sont invisibles (c'est ce qui recréait chaque jour la même fiche client).
+async function toutesLesFiches<T>(sb: Sb, colonnes: string, statut?: string): Promise<T[]> {
+  const out: T[] = []
+  for (let de = 0; ; de += 1000) {
+    let q = sb.from('site_clients').select(colonnes).order('id').range(de, de + 999)
+    if (statut) q = q.eq('statut', statut)
+    const { data, error } = await q
+    if (error) throw error
+    out.push(...((data ?? []) as T[]))
+    if (!data || data.length < 1000) return out
+  }
+}
+// Les essais faits avec les adresses de l'agence ne créent pas de fiche client.
+async function emailsConnus(sb: Sb): Promise<Set<string>> {
+  const fiches = await toutesLesFiches<{ email: string | null }>(sb, 'email')
+  const internes = [ADMIN,process.env.PROSPECT_NOTIFY_EMAIL]
+  return new Set([...internes, ...fiches.map(c => c.email)].map(e => (e || '').trim().toLowerCase()))
+}
 
 // Dépose une proposition dans le cockpit « À valider » (/cms/validation). Best-effort :
 // si la table proposals n'existe pas encore, on ignore silencieusement. Dédoublonne
@@ -141,14 +162,14 @@ export const AUTOMATIONS: Automation[] = [
     run: async ({ sb, now, ranToday }) => {
       if (await ranToday('pil_snapshot_kpi')) return { count: 0 }
       const moisDebut = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-      const [{ data: cl }, { data: dv }, { data: fa }, { data: cm }] = await Promise.all([
-        sb.from('site_clients').select('id'),
+      const [{ count: cl }, { data: dv }, { data: fa }, { data: cm }] = await Promise.all([
+        sb.from('site_clients').select('id', { count: 'exact', head: true }),
         sb.from('devis').select('id'),
         sb.from('factures').select('montant_ttc,statut,created_at').eq('statut', 'payee').gte('created_at', moisDebut),
         sb.from('commandes').select('montant,statut,created_at').eq('statut', 'paye').gte('created_at', moisDebut),
       ])
       const caMois = (fa ?? []).reduce((s, f) => s + Number(f.montant_ttc || 0), 0) + (cm ?? []).reduce((s, c) => s + Number(c.montant || 0), 0)
-      return { count: 1, payload: { clients: cl?.length ?? 0, devis: dv?.length ?? 0, caMois: Math.round(caMois) } }
+      return { count: 1, payload: { clients: cl ?? 0, devis: dv?.length ?? 0, caMois: Math.round(caMois) } }
     },
   },
   {
@@ -209,8 +230,8 @@ export const AUTOMATIONS: Automation[] = [
           ctaBtn('Gérer le blog', '/cms/articles')))
       }
       // 4) Prospection — prospects en base
-      const { data: pros } = await sb.from('site_clients').select('id').eq('statut', 'prospect')
-      const P = pros?.length ?? 0
+      const { count: pros } = await sb.from('site_clients').select('id', { count: 'exact', head: true }).eq('statut', 'prospect')
+      const P = pros ?? 0
       if (P > 0) {
         const rep = Math.max(1, Math.round(Math.min(P, 20) * 0.03))
         recos.push(recoCard('Contacter des prospects',
@@ -290,6 +311,35 @@ export const AUTOMATIONS: Automation[] = [
   },
 
   // ════════ VENTES — Prospection ════════
+  {
+    id: 'prospection_envois', onglet: 'Ventes', cible: 'Clients', cadence: 'quotidien',
+    label: 'Envois de prospection validés',
+    desc: 'Chaque jour ouvré : envoie les premiers emails et les relances que tu as validés un par un, dans la limite fixée. Éteint par défaut. Une réponse, une opposition ou un texte modifié bloque l\'envoi.',
+    run: async ({ sb, now, mailAdmin }) => {
+      const { envoyes, bloques } = await envoyerDus(sb, now)
+      const aSignaler = bloques.filter(b => b.raison !== 'week-end')
+      if (!envoyes.length && !aSignaler.length) return { count: 0 }
+      await mailAdmin(`Prospection : ${envoyes.length} envoyé(s), ${aSignaler.length} en attente`, wrap('Prospection du jour',
+        `${envoyes.length ? `<p><b>Envoyés</b></p><ul>${envoyes.map(q => li(escHtml(q))).join('')}</ul>` : ''}${aSignaler.length ? `<p><b>Pas envoyés</b></p><ul>${aSignaler.map(b => li(`${escHtml(b.qui)} : ${escHtml(b.raison)}`)).join('')}</ul>` : ''}`))
+      return { count: envoyes.length, payload: { envoyes: envoyes.length, bloques: aSignaler.length } }
+    },
+  },
+  {
+    id: 'prospection_suivi', onglet: 'Ventes', cible: 'Clients', cadence: 'quotidien',
+    label: 'Suivi de prospection à faire',
+    desc: 'Chaque jour ouvré : t\'envoie la liste des prospects déjà contactés dont la prochaine action est due. N\'écrit jamais au prospect. Éteint avec les envois.',
+    run: async ({ sb, now, today, mailAdmin, ranToday }) => {
+      if (now.getUTCDay() === 0 || now.getUTCDay() === 6) return { count: 0 }
+      if (!(await lireReglages(sb)).envois_actifs || await ranToday('prospection_suivi')) return { count: 0 }
+      const { data } = await sb.from('site_clients').select('nom,entreprise,telephone,prochaine_action')
+        .eq('statut', 'prospect').eq('ne_pas_contacter', false).not('dernier_contact_le', 'is', null)
+        .lte('prochaine_action_le', today).order('prochaine_action_le').limit(20)
+      if (!data?.length) return { count: 0 }
+      await mailAdmin(`${data.length} prospect(s) à suivre aujourd'hui`, wrap('À faire aujourd\'hui',
+        `<ul>${data.map(c => li(`<b>${escHtml(c.entreprise || c.nom)}</b> : ${escHtml(c.prochaine_action || 'à relancer')}${c.telephone ? ` (${escHtml(c.telephone)})` : ''}`)).join('')}</ul>${ctaBtn('Ouvrir les fiches', '/cms/clients')}`))
+      return { count: data.length }
+    },
+  },
   {
     id: 'prospect_du_jour', onglet: 'Ventes', cible: 'Clients', cadence: 'quotidien',
     label: 'Prospect du jour (audit gratuit)',
@@ -479,8 +529,7 @@ export const AUTOMATIONS: Automation[] = [
     run: async ({ sb }) => {
       const { data: devis } = await sb.from('devis').select('nom,email,telephone,service,budget').eq('statut', 'accepte')
       if (!devis?.length) return { count: 0 }
-      const { data: clients } = await sb.from('site_clients').select('email')
-      const emails = new Set((clients ?? []).map(c => (c.email || '').trim().toLowerCase()))
+      const emails = await emailsConnus(sb)
       let n = 0
       for (const d of devis) {
         const e = (d.email || '').trim().toLowerCase()
@@ -530,8 +579,8 @@ export const AUTOMATIONS: Automation[] = [
     id: 'clients_promote', onglet: 'Ventes', cible: 'Clients', cadence: 'quotidien',
     label: 'Prospect → client suggéré', desc: 'Suggère de passer un prospect en "actif" dès qu\'il a un devis accepté.',
     run: async ({ sb }) => {
-      const { data: prospects } = await sb.from('site_clients').select('email').eq('statut', 'prospect')
-      if (!prospects?.length) return { count: 0 }
+      const prospects = await toutesLesFiches<{ email: string | null }>(sb, 'email', 'prospect')
+      if (!prospects.length) return { count: 0 }
       const { data: accs } = await sb.from('devis').select('email').eq('statut', 'accepte')
       const accSet = new Set((accs ?? []).map(d => (d.email || '').trim().toLowerCase()))
       const promo = prospects.filter(p => accSet.has((p.email || '').trim().toLowerCase()))
@@ -552,9 +601,9 @@ export const AUTOMATIONS: Automation[] = [
     id: 'clients_doublons', onglet: 'Ventes', cible: 'Clients', cadence: 'hebdo',
     label: 'Doublons clients', desc: 'Détecte les fiches client en double (même e-mail) à fusionner.',
     run: async ({ sb }) => {
-      const { data } = await sb.from('site_clients').select('email')
+      const data = await toutesLesFiches<{ email: string | null }>(sb, 'email')
       const counts: Record<string, number> = {}
-      for (const c of data ?? []) { const e = (c.email || '').trim().toLowerCase(); if (e) counts[e] = (counts[e] || 0) + 1 }
+      for (const c of data) { const e = (c.email || '').trim().toLowerCase(); if (e) counts[e] = (counts[e] || 0) + 1 }
       const dbl = Object.entries(counts).filter(([, n]) => n > 1)
       return dbl.length ? { count: dbl.length, payload: { doublons: dbl.map(([e]) => e) } } : { count: 0 }
     },
@@ -563,8 +612,8 @@ export const AUTOMATIONS: Automation[] = [
     id: 'clients_incomplets', onglet: 'Ventes', cible: 'Clients', cadence: 'hebdo',
     label: 'Fiches client incomplètes', desc: 'Repère les clients sans téléphone ou sans entreprise (données à compléter).',
     run: async ({ sb }) => {
-      const { data } = await sb.from('site_clients').select('id,telephone,entreprise')
-      const incomplets = (data ?? []).filter(c => !c.telephone || !c.entreprise).length
+      const data = await toutesLesFiches<{ telephone: string | null; entreprise: string | null }>(sb, 'id,telephone,entreprise')
+      const incomplets = data.filter(c => !c.telephone || !c.entreprise).length
       return incomplets ? { count: incomplets, payload: { a_completer: incomplets } } : { count: 0 }
     },
   },
@@ -651,8 +700,7 @@ export const AUTOMATIONS: Automation[] = [
     run: async ({ sb }) => {
       const { data: cmd } = await sb.from('commandes').select('client_nom,client_email,service').eq('statut', 'paye')
       if (!cmd?.length) return { count: 0 }
-      const { data: clients } = await sb.from('site_clients').select('email')
-      const emails = new Set((clients ?? []).map(c => (c.email || '').trim().toLowerCase()))
+      const emails = await emailsConnus(sb)
       let n = 0
       for (const c of cmd) {
         const e = (c.client_email || '').trim().toLowerCase()
