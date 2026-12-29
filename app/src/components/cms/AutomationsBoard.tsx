@@ -1,6 +1,5 @@
 'use client'
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useState } from 'react'
 import { Zap, Clock, Play, Check, Loader2, AlertCircle } from 'lucide-react'
 
 const ORANGE = '#F4521E'
@@ -20,8 +19,16 @@ const PROCHAINE: Record<string, string> = {
   mensuel: 'le 1er du mois',
 }
 
-export default function AutomationsBoard({ meta, lastRun, journal }: { meta: Meta[]; lastRun: Record<string, string>; journal: Log[] }) {
-  const router = useRouter()
+export default function AutomationsBoard({ meta }: { meta: Meta[] }) {
+  const [logs, setLogs] = useState<Log[]>([])
+  const loadLogs = useCallback(() => fetch('/api/cms/automations/journal')
+    .then(r => (r.ok ? r.json() : { logs: [] }))
+    .then(d => setLogs(d.logs ?? []))
+    .catch(() => {}), [])
+  useEffect(() => { loadLogs() }, [loadLogs])
+  const journal = logs.slice(0, 30)
+  const lastRun: Record<string, string> = {}
+  for (const l of logs) if (!lastRun[l.type]) lastRun[l.type] = l.created_at
   const [busy, setBusy] = useState<string | null>(null)
   const [done, setDone] = useState<Record<string, 'ok' | 'err'>>({})
   const [testing, setTesting] = useState(false)
@@ -46,7 +53,7 @@ export default function AutomationsBoard({ meta, lastRun, journal }: { meta: Met
     try {
       const r = await fetch('/api/cms/automations/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })
       setDone(p => ({ ...p, [id]: r.ok ? 'ok' : 'err' }))
-      if (r.ok) setTimeout(() => router.refresh(), 600)
+      if (r.ok) setTimeout(loadLogs, 600)
     } catch { setDone(p => ({ ...p, [id]: 'err' })) }
     finally { setBusy(null); setTimeout(() => setDone(p => { const n = { ...p }; delete n[id]; return n }), 4000) }
   }
