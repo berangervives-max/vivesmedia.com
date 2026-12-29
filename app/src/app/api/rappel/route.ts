@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { devisService } from '@/services/supabase.service'
+import { ADMIN, send } from '@/services/email.service'
+import { bouton, esc, fiche, gabarit } from '@/lib/email-gabarit'
 
 // Chemin FAIBLE FRICTION : « rappel gratuit » avec juste nom + téléphone.
 // Pas d'email/OTP (le téléphone est le canal). Crée un lead + notifie l'admin.
-const FROM = 'vivesmedia.com <contact@vivesmedia.com>'
-const ADMIN = 'berangervives@gmail.com'
 const normPhone = (t: string) => t.replace(/[\s.\-]/g, '').replace(/^\+33/, '0')
 
 export async function POST(req: NextRequest) {
@@ -21,15 +21,9 @@ export async function POST(req: NextRequest) {
       message: 'Demande de RAPPEL (chemin rapide).', statut: 'nouveau', lu: false,
     })
 
-    // Notifie l'admin (best-effort)
-    const key = process.env.RESEND_API_KEY
-    if (key) {
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: FROM, to: ADMIN, subject: `📞 Demande de rappel : ${nom} — ${tel}`,
-          html: `<p style="font-family:Arial,sans-serif"><b>${nom}</b> demande un rappel.<br/>Téléphone : <b>${tel}</b></p><p style="color:#888;font-size:13px">Chemin rapide (sans email). À rappeler vite.</p>` }),
-      }).catch(() => {})
-    }
+    after(() => send(ADMIN, `À rappeler : ${nom}, ${tel}`, gabarit({
+      titre: `${esc(nom)} demande un rappel`, signature: false, corps: fiche([['Téléphone', tel]]) + bouton('Appeler', `tel:${tel}`),
+    }), { from: 'vivesmedia.com <contact@vivesmedia.com>' }))
     return NextResponse.json({ success: true, id: devis.id })
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 500 })

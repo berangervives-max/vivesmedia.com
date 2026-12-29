@@ -1,7 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { facturesService } from '@/services/supabase.service'
-import { sendFacture } from '@/services/email.service'
 import type { Facture, FactureLigne } from '@/types'
 import { Plus, Trash2, Send, Pencil, Download, ExternalLink, CheckCircle2, ArrowLeft } from 'lucide-react'
 // Moteur PDF premium chargé à la demande (allège le bundle de l'onglet)
@@ -81,8 +80,9 @@ export default function CmsFacturesPage() {
   }
   const sendEmail = async (f: Facture) => {
     if (!f.client_email) return alert('Pas d\'email client')
-    await sendFacture({ client_email: f.client_email, client_nom: f.client_nom, numero: f.numero, montant_ttc: f.montant_ttc, stripe_payment_link: f.stripe_payment_link })
-    await facturesService.update(f.id, { statut: 'envoyee' }); load()
+    const r = await fetch('/api/cms/facture-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: f.id }) })
+    if (!r.ok) return alert((await r.json().catch(() => ({}))).error || 'Envoi impossible')
+    load()
     alert('Facture envoyée !')
   }
 

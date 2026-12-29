@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { createClient as createSb } from '@supabase/supabase-js'
+import { ADMIN } from '@/services/email.service'
+import { entetesDesinscription, lienDesinscription } from '@/lib/desinscription'
 
 const FROM = 'vivesmedia.com <contact@vivesmedia.com>'
 const BATCH_SIZE = 90 // Resend batch : 100 max par appel
 
-function campaignHtml(body: string) {
+function campaignHtml(body: string, email: string) {
   const paragraphs = body
     .split(/\n{2,}/)
     .map(p => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#374151;">${p.replace(/\n/g, '<br/>')}</p>`)
@@ -22,7 +24,8 @@ function campaignHtml(body: string) {
     <div style="padding:16px 28px;border-top:1px solid #F1F3F5;">
       <p style="margin:0;font-size:11px;color:#9CA3AF;">
         Vous recevez cet email car vous êtes abonné à la newsletter Vivesinsights.
-        <a href="https://vivesmedia.com" style="color:#F4521E;">vivesmedia.com</a>
+        <a href="https://vivesmedia.com" style="color:#6B7280;">vivesmedia.com</a> ·
+        <a href="${lienDesinscription(email).page}" style="color:#6B7280;">Se désinscrire</a>
       </p>
     </div>
   </div>
@@ -55,14 +58,13 @@ export async function POST(req: NextRequest) {
       emails = abonnes.map(a => a.email)
     }
 
-    const html = campaignHtml(body)
     // Identifiant de campagne (pour attribuer les ouvertures via les tags Resend)
     const campaignId = `c${Date.now()}`
     const tags = test ? undefined : [{ name: 'campaign', value: campaignId }]
     let sent = 0
 
     for (let i = 0; i < emails.length; i += BATCH_SIZE) {
-      const batch = emails.slice(i, i + BATCH_SIZE).map(to => ({ from: FROM, to, subject, html, tags }))
+      const batch = emails.slice(i, i + BATCH_SIZE).map(to => ({ from: FROM, to, subject, html: campaignHtml(body, to), reply_to: ADMIN, headers: entetesDesinscription(to), tags }))
       const res = await fetch('https://api.resend.com/emails/batch', {
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },

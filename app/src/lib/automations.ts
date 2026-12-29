@@ -154,8 +154,10 @@ export const AUTOMATIONS: Automation[] = [
   {
     id: 'pil_alerte_silence', onglet: 'Pilotage', cible: 'Dashboard', cadence: 'quotidien',
     label: 'Alerte activité en berne', desc: 'Prévient si aucun devis ni commande n\'est arrivé depuis 7 jours (signal de visibilité à relancer).',
-    run: async ({ sb, ago, mailAdmin, ranToday }) => {
-      if (await ranToday('pil_alerte_silence')) return { count: 0 }
+    run: async ({ sb, ago, mailAdmin }) => {
+      // Une alerte par semaine au plus, sinon elle part chaque matin et n'est plus lue.
+      const { data: dejaDit } = await sb.from('automation_logs').select('id').eq('type', 'pil_alerte_silence').gte('created_at', ago(6.5)).limit(1)
+      if (dejaDit?.length) return { count: 0 }
       const [{ data: d }, { data: c }] = await Promise.all([
         sb.from('devis').select('id').gte('created_at', ago(7)),
         sb.from('commandes').select('id').gte('created_at', ago(7)),
@@ -292,7 +294,7 @@ export const AUTOMATIONS: Automation[] = [
     id: 'prospect_du_jour', onglet: 'Ventes', cible: 'Clients', cadence: 'quotidien',
     label: 'Prospect du jour (audit gratuit)',
     desc: 'Chaque jour : sélectionne 1 prospect ayant un site, l\'audite gratuitement (HTTPS, mobile, vitesse, technologie), calcule un score d\'opportunité /10 et envoie une fiche prête à valider. N\'envoie RIEN au prospect (tu gardes la main sur l\'envoi).',
-    run: async ({ sb, today, mailAdmin, ranToday }) => {
+    run: async ({ sb, today, ago, mailAdmin, ranToday }) => {
       if (await ranToday('prospect_du_jour')) return { count: 0 }
       const { data: rows } = await sb.from('site_clients')
         .select('id,nom,entreprise,secteur,notes,statut,created_at')
@@ -302,6 +304,9 @@ export const AUTOMATIONS: Automation[] = [
       // Candidat : a un site dans les notes, pas encore audité automatiquement
       const candidat = (rows ?? []).find(r => /https?:\/\//.test(r.notes || '') && !/\[audit-auto/.test(r.notes || ''))
       if (!candidat) {
+        const { data: dejaDit } = await sb.from('automation_logs').select('id').eq('type', 'prospect_file_vide').gte('created_at', ago(6.5)).limit(1)
+        if (dejaDit?.length) return { count: 0 }
+        await sb.from('automation_logs').insert({ type: 'prospect_file_vide', payload: {} })
         await mailAdmin('Prospection : plus de prospect à auditer', wrap('File d\'audit vide',
           '<p>Tous les prospects ayant un site ont été audités. Ajoute de nouveaux prospects (open data) dans <b>/cms/clients</b> pour relancer le flux quotidien.</p>'))
         return { count: 0 }
@@ -405,8 +410,8 @@ export const AUTOMATIONS: Automation[] = [
       const deja = await loggedIds('relance_devis')
       let n = 0
       for (const d of devis ?? []) {
-        if (deja.has(d.id)) continue
-        try { await sendFollowup({ email: d.email, nom: d.nom }); await sb.from('automation_logs').insert({ type: 'relance_devis', payload: { devis_id: d.id, email: d.email } }); n++ } catch { /* skip */ }
+        if (deja.has(d.id) || !d.email) continue // une demande de rappel n'a pas d'email
+        try { if (!(await sendFollowup({ email: d.email, nom: d.nom }))) continue; await sb.from('automation_logs').insert({ type: 'relance_devis', payload: { devis_id: d.id, email: d.email } }); n++ } catch { /* skip */ }
       }
       return { count: n, selfLogged: true }
     },
@@ -420,7 +425,7 @@ export const AUTOMATIONS: Automation[] = [
       let n = 0
       for (const d of devis ?? []) {
         if (deja.has(d.id) || !relance1.has(d.id)) continue // n'envoie la #2 que si la #1 a déjà eu lieu
-        try { await sendFollowup({ email: d.email, nom: d.nom }); await sb.from('automation_logs').insert({ type: 'devis_relance_2', payload: { devis_id: d.id } }); n++ } catch { /* skip */ }
+        try { if (!(await sendFollowup({ email: d.email, nom: d.nom }))) continue; await sb.from('automation_logs').insert({ type: 'devis_relance_2', payload: { devis_id: d.id } }); n++ } catch { /* skip */ }
       }
       return { count: n, selfLogged: true }
     },
@@ -836,7 +841,7 @@ export const AUTOMATIONS: Automation[] = [
       let n = 0
       for (const c of data ?? []) {
         if (deja.has(c.id) || !c.email) continue
-        try { await sendTestimonialRequest({ email: c.email, nom: c.nom }); await sb.from('automation_logs').insert({ type: 'temoignages_demande_auto', payload: { client_id: c.id } }); n++ } catch { /* skip */ }
+        try { if (!(await sendTestimonialRequest({ email: c.email, nom: c.nom }))) continue; await sb.from('automation_logs').insert({ type: 'temoignages_demande_auto', payload: { client_id: c.id } }); n++ } catch { /* skip */ }
       }
       return { count: n, selfLogged: true }
     },

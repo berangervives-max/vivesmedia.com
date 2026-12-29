@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { newsletterService } from '@/services/supabase.service'
+import { sendInscriptionLettre } from '@/services/email.service'
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,9 +12,12 @@ export async function POST(req: NextRequest) {
     if (!email || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Email invalide' }, { status: 400 })
     }
-    await newsletterService.subscribe(email)
+    const adresse = email.trim().toLowerCase()
+    const nouveau = await newsletterService.subscribe(adresse)
+    if (nouveau) after(() => sendInscriptionLettre(adresse))
     return NextResponse.json({ success: true })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    console.error('[POST /api/newsletter]', err)
+    return NextResponse.json({ error: 'Une erreur est survenue' }, { status: 500 })
   }
 }

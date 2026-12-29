@@ -1,7 +1,7 @@
 ﻿'use client'
 import { useState, useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowUpRight, CheckCircle2, AlertCircle, Check } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowUpRight, AlertCircle, Check } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { openBooking } from '@/lib/booking'
 import { Ouverture } from '@/components/vm/Blocs'
@@ -21,7 +21,10 @@ function OtpInput({ value, onChange }: { value: string; onChange: (v: string) =>
   const digits = Array.from({ length: 6 }, (_, i) => value[i] || '')
 
   const setDigit = (i: number, d: string) => {
-    const clean = d.replace(/\D/g, '').slice(-1)
+    const tous = d.replace(/\D/g, '')
+    // Code proposé par le clavier du téléphone : il arrive en entier dans la première case.
+    if (tous.length >= 6) { onChange(tous.slice(0, 6)); refs.current[5]?.focus(); return }
+    const clean = tous.slice(-1)
     const next = digits.slice()
     next[i] = clean
     onChange(next.join('').replace(/\s+$/, ''))
@@ -38,11 +41,11 @@ function OtpInput({ value, onChange }: { value: string; onChange: (v: string) =>
   return (
     <div className="flex gap-2" onPaste={onPaste} role="group" aria-label="Code de vérification à 6 chiffres">
       {digits.map((d, i) => (
-        <input key={i} ref={el => { refs.current[i] = el }} value={d} inputMode="numeric" maxLength={1}
+        <input key={i} ref={el => { refs.current[i] = el }} value={d} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'}
           name={`otp-${i}`} id={`otp-${i}`} aria-label={`Chiffre ${i + 1} sur 6`}
           onChange={e => setDigit(i, e.target.value)} onKeyDown={e => onKeyDown(i, e)}
-          className="w-11 h-13 sm:w-12 sm:h-14 rounded-xl border border-border text-center text-lg font-semibold tabular-nums focus:outline-none focus:border-foreground/40 focus:ring-2 transition-colors"
-          style={{ ['--tw-ring-color' as string]: d ? 'var(--brand-cta)' : 'transparent', borderColor: d ? 'var(--brand-cta)' : undefined, background: d ? '#FFF4ED' : undefined }} />
+          className="w-11 h-13 sm:w-12 sm:h-14 rounded-md border-2 border-border text-center text-lg font-semibold tabular-nums focus:outline-none focus:border-foreground/40 focus:ring-2 transition-colors"
+          style={{ ['--tw-ring-color' as string]: '#141414', borderColor: d ? '#141414' : '#bbbbb7', background: '#fff' }} />
       ))}
     </div>
   )
@@ -76,6 +79,7 @@ export default function ContactPage() {
   const [form, setForm] = useState(EMPTY)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   // Vérification email par code (anti-faux email)
+  const [erreur, setErreur] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [sending, setSending] = useState(false)
   const [token, setToken] = useState('')
@@ -139,7 +143,7 @@ export default function ContactPage() {
     setStatus('loading')
     try {
       const res = await fetch('/api/devis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, code, token }) })
-      if (!res.ok) throw new Error()
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error)
       track('devis_submitted', {
         service: form.service || null,
         budget: form.budget || null,
@@ -147,22 +151,26 @@ export default function ContactPage() {
         has_phone: !!form.telephone.trim(),
       })
       setStatus('success')
-    } catch {
+      // La page change de hauteur : sans remonter, le visiteur ne voit que le pied de page.
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    } catch (err) {
+      setErreur((err as Error).message || 'L’envoi n’a pas fonctionné. Réessayez dans un instant.')
       track('devis_failed', { reason: 'request_error', service: form.service || null })
       setStatus('error')
     }
   }
 
   if (status === 'success') return (
-    <div className="min-h-screen bg-background flex items-center justify-center pt-20">
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="max-w-md w-full mx-auto px-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 className="w-8 h-8 text-green-600" />
+    <>
+      <Ouverture titre="Votre demande est bien arrivée" texte={`Un email de confirmation vient de partir vers ${form.email}.`} />
+      <div className="vm-w vm-c-ok" role="status">
+        <ol className="vm-c-s"><li>Je lis votre demande</li><li>Vous recevez un devis sous 24 h, du lundi au vendredi</li><li>On en parle, sans engagement</li></ol>
+        <div className="vm-c-ok-b">
+          <button type="button" onClick={openBooking} className="vm-btn">Choisir un créneau de 30 min</button>
+          <Link href="/realisations" className="vm-btn vm-btn-l">Voir les réalisations</Link>
         </div>
-        <h2 className="text-2xl font-bold text-foreground mb-3">Demande reçue</h2>
-        <p className="text-muted-foreground">Je reviens vers vous sous 24h avec un devis personnalisé.</p>
-      </motion.div>
-    </div>
+      </div>
+    </>
   )
 
   return (
@@ -250,8 +258,8 @@ export default function ContactPage() {
           </div>
 
           {status === 'error' && (
-            <div className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" /> Une erreur est survenue. Réessayez ou écrivez à contact@vivesmedia.com
+            <div role="alert" className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" /> {erreur}
             </div>
           )}
 

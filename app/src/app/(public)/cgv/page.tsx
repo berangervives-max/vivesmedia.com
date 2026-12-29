@@ -74,7 +74,7 @@ export default function CgvPage() {
         </Section>
 
         <Section n="12" title="Droit applicable et litiges">
-          <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité. Conformément à l’article L.612-1 du Code de la consommation, le Client consommateur a le droit de recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable du litige l’opposant au Prestataire. Le Client peut également recourir à la plateforme européenne de Règlement en Ligne des Litiges (RLL) : <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer" style={{ color: '#FF6B00' }}>https://ec.europa.eu/consumers/odr</a>. À défaut d’accord amiable, les tribunaux français sont seuls compétents.</p>
+          <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité. Conformément à l’article L.612-1 du Code de la consommation, le Client consommateur a le droit de recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable du litige l’opposant au Prestataire. À défaut d’accord amiable, les tribunaux français sont seuls compétents.</p>
         </Section>
 
         <Section n="13" title="Contact">

@@ -113,3 +113,7 @@
 @media (prefers-reduced-motion: reduce) { .he-o { animation: none; } }
 /* Fond peint au-dessus de la pile : sans lui, une bande noire apparaît sous le dernier projet pendant le défilement. */
 .mf { background: #fff; position: relative; z-index: 2; }
+
+/* Demande envoyée */
+.vm-c-ok { padding-block: clamp(48px, 7vw, 96px); display: grid; gap: 40px; } .vm-c-ok .vm-c-s { max-width: 34em; } .vm-c-ok-b { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 600px) { .vm-c-ok-b > * { width: 100%; } }

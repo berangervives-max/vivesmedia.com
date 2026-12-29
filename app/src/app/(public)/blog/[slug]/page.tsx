@@ -5,7 +5,7 @@ import { ArrowUpRight, ArrowLeft, Clock } from 'lucide-react'
 import { articlesService } from '@/services/supabase.service'
 import JsonLd from '@/components/seo/JsonLd'
 import { breadcrumbSchema, articleSchema, faqSchema, faqFromArticleHtml, SITE_URL } from '@/lib/schema'
-import { processArticleHtml, estimateReadingTime } from '@/lib/article-html'
+import { processArticleHtml, estimateReadingTime, sansLiensMorts } from '@/lib/article-html'
 import ReadingProgress from '@/components/blog/ReadingProgress'
 import TableOfContents from '@/components/blog/TableOfContents'
 import ShareLinks from '@/components/blog/ShareLinks'
@@ -85,6 +85,10 @@ export default async function BlogArticlePage({ params }: Props) {
   try { const data = await articlesService.getBySlug(slug); if (data) article = data } catch {}
   if (!article) notFound()
 
+  // Si la liste est injoignable, on laisse le contenu tel quel.
+  const publies = await articlesService.getPublished(500).then(l => new Set([...l.map(x => x.slug), ...Object.keys(STATIC)])).catch(() => null)
+  const contenu = publies ? sansLiensMorts(article.contenu, publies) : article.contenu
+
   // FAQPage généré depuis la section « FAQ » réellement présente dans l’article.
   // Vide si l’article n’en a pas → aucun balisage émis (on ne balise jamais une FAQ
   // invisible pour l’utilisateur). S’applique automatiquement à tous les articles,
@@ -93,7 +97,7 @@ export default async function BlogArticlePage({ params }: Props) {
   // headings alimente le sommaire (desktop sticky + accordéon mobile) ; les `id`
   // injectés dans le HTML sont les MÊMES slugs (un seul walk, cf. article-html.ts)
   // donc les ancres #slug pointent toujours sur le bon titre.
-  const { html: articleHtml, headings } = processArticleHtml(article.contenu)
+  const { html: articleHtml, headings } = processArticleHtml(contenu)
   const readingTime = estimateReadingTime(article.contenu)
   const articleUrl = `${SITE_URL}/blog/${slug}`
   const dateLabel = article.date_pub

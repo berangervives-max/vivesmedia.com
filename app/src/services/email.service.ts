@@ -1,139 +1,110 @@
-// Échappe une valeur avant de l'interpoler dans du HTML d'email — toute donnée
-// saisie par un visiteur (lead, devis...) doit passer par ici avant d'atterrir
-// dans un template, sinon injection HTML possible dans la boîte de réception.
-function esc(s: unknown): string {
-  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
-}
+import { bouton, esc, fiche, gabarit, paragraphe, prenom, uneLigne, SITE } from '@/lib/email-gabarit'
+import { libelle } from '@/lib/libelles-devis'
+import { entetesDesinscription, lienDesinscription } from '@/lib/desinscription'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
-// Domaine vivesmedia.com vérifié dans Resend (DKIM + SPF + DMARC, 20/06/2026)
-// → envoi possible vers n'importe quel destinataire depuis contact@vivesmedia.com.
-const FROM = 'vivesmedia.com <contact@vivesmedia.com>'
-// ADMIN reste sur le Gmail : c'est la boîte de RÉCEPTION réelle (pas de mailbox sur le domaine).
+// Domaine vivesmedia.com vérifié dans Resend : envoi possible vers n'importe qui.
+const FROM = 'Béranger Vivès <contact@vivesmedia.com>'
+// Le domaine n'a pas de boîte de réception : toute réponse doit revenir sur cette adresse (reply_to).
 export const ADMIN = 'berangervives@gmail.com'
 
-export async function send(to: string, subject: string, html: string, options: { from?: string; replyTo?: string } = {}): Promise<boolean> {
+export async function send(to: string, subject: string, html: string, options: { from?: string; replyTo?: string; headers?: Record<string, string> } = {}): Promise<boolean> {
+  if (!to) return false
   if (!RESEND_API_KEY || RESEND_API_KEY === 're_PLACEHOLDER') {
-    console.log('[email] RESEND_API_KEY manquante — email non envoyé:', { subject })
+    console.log('[email] RESEND_API_KEY manquante, email non envoyé:', { subject })
     return false
   }
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: options.from ?? FROM, to, subject, html, ...(options.replyTo ? { reply_to: options.replyTo } : {}) }),
-  })
-  if (!res.ok) {
-    const err = await res.text()
-    console.error('[email] Erreur Resend:', err)
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: options.from ?? FROM, to, subject: uneLigne(subject), html, reply_to: options.replyTo ?? ADMIN, ...(options.headers ? { headers: options.headers } : {}) }),
+    })
+    if (!res.ok) console.error('[email] Erreur Resend:', await res.text())
+    return res.ok
+  } catch (err) {
+    console.error('[email] envoi impossible:', err)
+    return false
   }
-  return res.ok
 }
 
-export async function sendDevisReceived(devis: { nom: string; email: string; service?: string; message?: string }) {
+export async function sendDevisReceived(d: { nom: string; email: string; telephone?: string; service?: string; budget?: string; message?: string }) {
+  const recap: [string, unknown][] = [['Projet', libelle(d.service)], ['Budget', libelle(d.budget)], ['Téléphone', d.telephone], ['Message', d.message]]
   await Promise.all([
-    send(ADMIN, `Nouveau devis — ${devis.nom}`, `
-      <h2>Nouveau devis reçu</h2>
-      <p><strong>Nom :</strong> ${devis.nom}</p>
-      <p><strong>Email :</strong> ${devis.email}</p>
-      <p><strong>Service :</strong> ${devis.service || '—'}</p>
-      <p><strong>Message :</strong> ${devis.message || '—'}</p>
-    `),
-    send(devis.email, 'Votre demande a bien été reçue — vivesmedia.com', `
-      <h2>Bonjour ${devis.nom},</h2>
-      <p>Merci pour votre demande. Je reviendrai vers vous dans les 24h.</p>
-      <p>— Béranger Vives · <a href="https://vivesmedia.com">vivesmedia.com</a></p>
-    `),
+    send(ADMIN, `Demande de devis : ${d.nom}`, gabarit({
+      titre: `${esc(d.nom)} demande un devis`, apercu: libelle(d.service), signature: false,
+      corps: fiche([['Email', d.email], ...recap]) + paragraphe('Répondez à cet email : votre réponse part directement chez cette personne.') + bouton('Ouvrir la demande', `${SITE}/cms/devis`),
+    }), { from: 'vivesmedia.com <contact@vivesmedia.com>', replyTo: d.email }),
+    send(d.email, 'Votre demande de devis est bien arrivée', gabarit({
+      titre: `Merci ${esc(prenom(d.nom))}, j’ai bien reçu votre demande`, apercu: 'Je vous réponds sous 24 h.',
+      corps: paragraphe('Je la lis moi-même et je vous réponds sous 24 h, du lundi au vendredi. Voici ce que vous m’avez envoyé :') + fiche(recap)
+        + paragraphe('Un détail à ajouter, une adresse de site à me montrer ? Répondez simplement à cet email.'),
+    })),
   ])
 }
 
 export async function sendLeadConfirmation(lead: { email: string; source?: string }) {
   await Promise.all([
-    send(ADMIN, `Nouveau lead (capture rapide) — ${esc(lead.email)}`, `
-      <h2>Nouveau lead</h2>
-      <p><strong>Email :</strong> ${esc(lead.email)}</p>
-      <p><strong>Source :</strong> ${esc(lead.source || 'accueil')}</p>
-      <p>À recontacter sous 24h (promesse envoyée au visiteur).</p>
-    `),
-    send(lead.email, "C'est noté, je reviens vers vous sous 24h — vivesmedia.com", `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;text-align:center;color:#17150f">
-      <p style="font-weight:700;font-size:14px;margin:0 0 20px">vivesmedia<span style="color:#FF6B00">.com</span></p>
-      <h2 style="font-size:24px;margin:0 0 14px">C'est noté.</h2>
-      <p style="font-size:14px;line-height:1.6;color:rgba(23,21,15,.75);max-width:380px;margin:0 auto 18px">
-        Merci pour votre message. Je l'ai bien reçu et je vous recontacte personnellement sous 24h, du lundi au vendredi.
-        En attendant, vous pouvez réserver un créneau directement dans mon agenda.
-      </p>
-      <div style="display:flex;justify-content:center;gap:20px;margin:20px 0">
-        <div><div style="font-weight:700;font-size:16px">5+</div><div style="font-size:10px;color:rgba(23,21,15,.5)">ans d'expérience</div></div>
-        <div><div style="font-weight:700;font-size:16px">100%</div><div style="font-size:10px;color:rgba(23,21,15,.5)">full remote, France</div></div>
-        <div><div style="font-weight:700;font-size:16px">Vives Reports</div><div style="font-size:10px;color:rgba(23,21,15,.5)">client réel, en ligne</div></div>
-      </div>
-      <a href="https://vivesmedia.com/contact" style="display:inline-block;background:#FF6B00;color:#fff;font-weight:600;font-size:13px;padding:12px 24px;border-radius:999px;text-decoration:none;margin-top:6px">Réserver un appel de 30 min</a>
-      <p style="font-size:10px;color:rgba(23,21,15,.42);margin-top:28px;line-height:1.6">
-        vivesmedia.com · Béranger Vives, entrepreneur individuel · RCS Avignon<br>
-        Vous recevez cet email car vous avez laissé votre contact sur vivesmedia.com
-      </p>
-    </div>
-  `),
+    send(ADMIN, `Nouveau contact : ${lead.email}`, gabarit({
+      titre: 'Une personne a laissé son email', signature: false, corps: fiche([['Email', lead.email], ['Depuis', lead.source || 'accueil']]),
+    }), { from: 'vivesmedia.com <contact@vivesmedia.com>', replyTo: lead.email }),
+    send(lead.email, 'C’est noté, je vous réponds sous 24 h', gabarit({
+      titre: 'C’est noté', corps: paragraphe('J’ai bien reçu votre adresse. Je vous écris sous 24 h, du lundi au vendredi.') + bouton('Réserver un appel de 30 min', `${SITE}/contact`),
+    })),
   ])
 }
 
-export async function sendFacture(facture: { client_email: string; client_nom: string; numero: string; montant_ttc: number; stripe_payment_link?: string }) {
-  await send(facture.client_email, `Facture ${facture.numero} — vivesmedia.com`, `
-    <h2>Bonjour ${facture.client_nom},</h2>
-    <p>Veuillez trouver ci-joint votre facture <strong>${facture.numero}</strong> d'un montant de <strong>${facture.montant_ttc.toFixed(2)} € TTC</strong>.</p>
-    ${facture.stripe_payment_link ? `<p><a href="${facture.stripe_payment_link}" style="background:#000;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Payer en ligne</a></p>` : ''}
-    <p>— Béranger Vives · <a href="https://vivesmedia.com">vivesmedia.com</a></p>
-  `)
+/** Juste après un paiement : confirmation au client, alerte à Béranger. */
+export async function sendCommandePayee(c: { nom: string; email: string; offre: string; montant: number; mensuel: boolean; telephone?: string; entreprise?: string; site?: string; factureCreee: boolean }) {
+  const prix = `${c.montant.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €${c.mensuel ? ' par mois' : ''}`
+  await Promise.all([
+    send(ADMIN, `Paiement reçu : ${c.offre}, ${prix}`, gabarit({
+      titre: `${esc(c.nom || c.email)} vient de payer`, signature: false,
+      corps: fiche([['Offre', c.offre], ['Montant', prix], ['Email', c.email], ['Téléphone', c.telephone], ['Entreprise', c.entreprise], ['Site actuel', c.site]])
+        + paragraphe(c.factureCreee ? 'La facture est créée dans Abby.' : '<b>La facture n’a pas été créée dans Abby.</b> Elle est à faire à la main.') + bouton('Voir la commande', `${SITE}/cms/commandes`),
+    }), { from: 'vivesmedia.com <contact@vivesmedia.com>', replyTo: c.email }),
+    send(c.email, 'Votre paiement est confirmé', gabarit({
+      titre: `Merci${c.nom ? ` ${esc(prenom(c.nom))}` : ''}, c’est confirmé`, apercu: `${c.offre}, ${prix}`,
+      corps: fiche([['Offre', c.offre], ['Montant', prix]]) + paragraphe('Je vous écris sous 24 h, du lundi au vendredi, pour démarrer. Votre facture vous est envoyée à part.')
+        + paragraphe('Une question d’ici là ? Répondez à cet email.'),
+    })),
+  ])
+}
+
+export async function sendFacture(f: { client_email: string; client_nom: string; numero: string; montant_ttc: number; stripe_payment_link?: string | null }) {
+  return send(f.client_email, `Facture ${f.numero}`, gabarit({
+    titre: `Votre facture ${esc(f.numero)}`,
+    corps: paragraphe(`Bonjour ${esc(prenom(f.client_nom))},`) + fiche([['Facture', f.numero], ['Montant à régler', `${Number(f.montant_ttc).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €`]])
+      + (f.stripe_payment_link ? bouton('Payer en ligne', f.stripe_payment_link) : '') + paragraphe('Une question sur cette facture ? Répondez à cet email.'),
+  }))
 }
 
 export async function sendFollowup(client: { email: string; nom: string }) {
-  await send(client.email, 'Des nouvelles de votre projet ? — vivesmedia.com', `
-    <h2>Bonjour ${client.nom},</h2>
-    <p>Je voulais prendre de vos nouvelles concernant votre projet web.</p>
-    <p>N'hésitez pas à me répondre directement ou à <a href="https://vivesmedia.com/contact">planifier un appel</a>.</p>
-    <p>— Béranger Vives · <a href="https://vivesmedia.com">vivesmedia.com</a></p>
-  `)
+  return send(client.email, 'Votre projet de site', gabarit({
+    titre: 'Où en est votre projet ?',
+    corps: paragraphe(`Bonjour ${esc(prenom(client.nom))},`) + paragraphe('Vous m’avez écrit au sujet de votre site. Est-ce toujours d’actualité ? Répondez par oui, par non ou par une question, une ligne suffit.')
+      + bouton('Choisir un créneau de 30 min', `${SITE}/contact`),
+  }))
 }
 
 export async function sendTestimonialRequest(client: { email: string; nom: string }) {
-  await send(client.email, 'Votre avis compte pour nous — vivesmedia.com', `
-    <h2>Bonjour ${client.nom},</h2>
-    <p>Votre projet est terminé depuis un mois et j'espère que vous êtes satisfait du résultat.</p>
-    <p>Pourriez-vous laisser un avis Google ? Cela ne prend que 2 minutes et m'aide énormément.</p>
-    <p><a href="https://g.page/r/CVrzNHW-E9f0EAE/review" style="background:#000;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Laisser un avis</a></p>
-    <p>— Béranger Vives · <a href="https://vivesmedia.com">vivesmedia.com</a></p>
-  `)
+  return send(client.email, 'Votre avis sur notre travail', gabarit({
+    titre: 'Deux minutes pour un avis ?',
+    corps: paragraphe(`Bonjour ${esc(prenom(client.nom))},`) + paragraphe('Votre site est en ligne depuis quelque temps. Dites-moi ce qui vous a plu et ce qui pourrait être mieux : votre avis aide les prochains clients à choisir.')
+      + bouton('Laisser un avis sur Google', 'https://g.page/r/CVrzNHW-E9f0EAE/review'),
+  }))
 }
 
-export async function sendMaintenanceUpsell(client: { email: string; nom: string }) {
-  await send(client.email, 'Maintenez votre site au top — vivesmedia.com', `
-    <h2>Bonjour ${client.nom},</h2>
-    <p>Cela fait plus de 6 mois que votre site est en ligne. Il est peut-être temps de faire un point : mises à jour, optimisations SEO, nouvelles fonctionnalités.</p>
-    <p>Je propose un <strong>pack maintenance mensuel</strong> pour garder votre site performant.</p>
-    <p><a href="https://vivesmedia.com/tarifs" style="background:#000;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Voir les tarifs</a></p>
-    <p>— Béranger Vives · <a href="https://vivesmedia.com">vivesmedia.com</a></p>
-  `)
-}
-
-export async function sendBlogDigest(subscribers: string[], articles: { titre: string; slug: string; extrait?: string }[]) {
-  const articlesHtml = articles.map(a => `
-    <div style="margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid #eee">
-      <h3><a href="https://vivesmedia.com/blog/${a.slug}">${a.titre}</a></h3>
-      ${a.extrait ? `<p>${a.extrait}</p>` : ''}
-    </div>
-  `).join('')
-  for (const email of subscribers) {
-    await send(email, 'Les derniers articles vivesmedia.com', `
-      <h2>Les articles du mois</h2>
-      ${articlesHtml}
-      <p><small><a href="https://vivesmedia.com/unsubscribe?email=${email}">Se désabonner</a></small></p>
-    `)
-  }
+export async function sendInscriptionLettre(email: string) {
+  return send(email, 'Vous êtes inscrit à la lettre', gabarit({
+    titre: 'Votre inscription est notée', corps: paragraphe('Un email par mois au plus, avec quelque chose à essayer le jour même.') + paragraphe('Vous avez déjà un site ? Répondez avec son adresse, je vous dis ce que j’en pense.'),
+    pied: `Ce n’était pas vous ? <a href="${lienDesinscription(email).page}" style="color:#63635f">Se désinscrire</a>`,
+  }), { headers: entetesDesinscription(email) })
 }
 
 export async function sendOverdueAlert(factures: { numero: string; client_nom: string; montant_ttc: number; date_echeance: string }[]) {
   if (!factures.length) return
-  const rows = factures.map(f => `<tr><td>${f.numero}</td><td>${f.client_nom}</td><td>${f.montant_ttc.toFixed(2)} €</td><td>${f.date_echeance}</td></tr>`).join('')
+  const rows = factures.map(f => `<tr><td>${f.numero}</td><td>${esc(f.client_nom)}</td><td>${f.montant_ttc.toFixed(2)} €</td><td>${f.date_echeance}</td></tr>`).join('')
   await send(ADMIN, `${factures.length} facture(s) impayée(s) — vivesmedia.com`, `
     <h2>Factures en retard</h2>
     <table border="1" cellpadding="8" style="border-collapse:collapse">

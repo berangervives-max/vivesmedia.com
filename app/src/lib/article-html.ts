@@ -22,6 +22,12 @@ export function enhanceArticleHtml(html: string | null | undefined): string {
     .replace(/<\/table\s*>/gi, '</table></div>')
 }
 
+/** Un article peut citer un autre article pas encore publié : on garde le texte, sans le lien. */
+export function sansLiensMorts(html: string | null | undefined, publies: Set<string>): string {
+  return (html ?? '').replace(/<a\b[^>]*href=["'](?:https?:\/\/(?:www\.)?vivesmedia\.com)?\/blog\/([a-z0-9-]+)\/?(?:[#?][^"']*)?["'][^>]*>([\s\S]*?)<\/a>/gi,
+    (lien, slug: string, texte: string) => (publies.has(slug) ? lien : texte))
+}
+
 export type ArticleHeading = { id: string; text: string; level: 2 | 3 }
 
 // Combining diacritical marks (U+0300–U+036F) — construit via fromCharCode pour

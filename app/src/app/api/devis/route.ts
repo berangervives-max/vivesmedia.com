@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import crypto from 'crypto'
 import { devisService } from '@/services/supabase.service'
 import { sendDevisReceived } from '@/services/email.service'
@@ -35,16 +35,17 @@ export async function POST(req: NextRequest) {
     }
     // Vérification email obligatoire : le code reçu par email prouve qu'il est réel.
     if (!verifyCode(token, email, code)) {
-      return NextResponse.json({ error: 'Email non vérifié. Saisissez le code reçu par email.' }, { status: 400 })
+      return NextResponse.json({ error: 'Ce code est faux ou a expiré. Demandez-en un nouveau.' }, { status: 400 })
     }
 
     const devis = await devisService.create({ nom, email, telephone: telephone || '', service: service || '', budget: budget || '', message: message || '', statut: 'nouveau', lu: false })
 
-    await sendDevisReceived({ nom, email, service, message })
+    // La demande est enregistrée : un email en panne ne doit pas afficher une erreur au visiteur.
+    after(() => sendDevisReceived({ nom, email, telephone, service, budget, message }))
 
     return NextResponse.json({ success: true, id: devis.id })
   } catch (err: any) {
     console.error('[POST /api/devis]', err)
-    return NextResponse.json({ error: err.message }, { status: 500 })
+    return NextResponse.json({ error: 'L’envoi n’a pas fonctionné. Réessayez dans un instant.' }, { status: 500 })
   }
 }

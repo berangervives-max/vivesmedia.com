@@ -391,11 +391,14 @@ export const leadsService = {
 }
 
 export const newsletterService = {
-  async subscribe(email: string) {
+  /** true si l'adresse vient d'être ajoutée ou réactivée. */
+  async subscribe(email: string): Promise<boolean> {
     const sb = createServiceClient()
-    const { data, error } = await sb.from('newsletter').upsert({ email, actif: true }, { onConflict: 'email' }).select().single()
+    const { data: deja } = await sb.from('newsletter').select('actif').eq('email', email).maybeSingle()
+    if (deja?.actif) return false
+    const { error } = await sb.from('newsletter').upsert({ email, actif: true }, { onConflict: 'email' })
     if (error) throw error
-    return data as Newsletter
+    return true
   },
   async getAll() {
     const sb = createClient()

@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { articlesService } from '@/services/supabase.service'
 import { getProjets } from '@/lib/projets-live'
 import { CITY_SLUGS } from '@/lib/cities-data'
+import { SERVICES_DATA } from '@/data/services-data'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://vivesmedia.com'
@@ -13,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/freelance-web-vaucluse`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/tarifs`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/realisations`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/methode`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/resultats`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.7 },
@@ -25,6 +27,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const cityPages: MetadataRoute.Sitemap = CITY_SLUGS.map(slug => ({
     url: `${base}/${slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly' as const,
+    priority: 0.9,
+  }))
+
+  const servicePages: MetadataRoute.Sitemap = SERVICES_DATA.map(({ slug }) => ({
+    url: `${base}/services/${slug}`,
     lastModified: now,
     changeFrequency: 'monthly' as const,
     priority: 0.9,
@@ -49,5 +58,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  return [...staticPages, ...cityPages, ...articlePages, ...realisationPages]
+  return [...staticPages, ...servicePages, ...cityPages, ...articlePages, ...realisationPages]
 }
