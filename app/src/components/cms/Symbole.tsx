@@ -1,0 +1,1 @@
+export const Symbole = ({ c = 'currentColor' }: { c?: string }) => <svg viewBox="0 0 92 162" fill={c} aria-hidden><path d="M74 0h18v162h-18V109.1L33.1 150 20.4 137.3 67.7 90H0V72h67.7L20.4 24.7 33.1 12 74 52.9z" /></svg>
