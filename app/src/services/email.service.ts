@@ -150,3 +150,14 @@ export async function sendRevenueReport(data: { mois: string; total: number; pay
     <p><strong>En attente :</strong> ${data.en_attente}</p>
   `)
 }
+
+/** Portfolio : prévient Béranger qu'un engagement de confidentialité a été signé. */
+export async function sendDossierSignature(s: { nom: string; email: string; entreprise: string; date: string; id: string; empreinte: string; attente: boolean }) {
+  const quand = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(s.date))
+  await send(ADMIN, `${s.attente ? 'Demande d’accès à valider' : 'Engagement signé'} : ${s.nom.replace(/[\r\n]/g, ' ')}, ${s.entreprise.replace(/[\r\n]/g, ' ')}`, `
+    <h2>${s.attente ? 'Une demande d’accès attend votre accord' : 'Votre dossier vient d’être ouvert'}</h2>
+    <p><strong>Nom :</strong> ${esc(s.nom)}<br><strong>Email :</strong> ${esc(s.email)}<br><strong>Entreprise :</strong> ${esc(s.entreprise)}<br><strong>Date :</strong> ${esc(quand)}</p>
+    ${s.attente ? '<p>L’accès n’a pas été ouvert. Répondez à cette personne si vous le souhaitez.</p>' : ''}
+    <p>Référence : ${esc(s.id)}<br>Empreinte du texte signé : ${esc(s.empreinte)}</p>
+  `)
+}
