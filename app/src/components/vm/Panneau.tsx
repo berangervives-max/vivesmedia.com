@@ -6,6 +6,8 @@ export const VUES: Record<string, { fond: string; pc: string; mobile: string }> 
   'vives-reports': { fond: '#16211f', pc: 'vives-reports', mobile: 'vives-reports-mobile' },
   'yannis-amielh': { fond: '#211615', pc: 'yannis', mobile: 'yannis-mobile' },
   'marine-caro': { fond: '#171c26', pc: 'marine', mobile: 'marine-mobile' },
+  cadence: { fond: '#141414', pc: 'cadence', mobile: 'cadence-mobile' },
+  'sesame-informatique': { fond: '#0c2230', pc: 'sesame', mobile: 'sesame-mobile' },
   stoop: { fond: '#1f1a15', pc: 'stoop', mobile: 'stoop-mobile' },
 }
 export default function Panneau({ p, statut }: { p: { name: string; href: string; secteur: string }; statut?: string }) {
