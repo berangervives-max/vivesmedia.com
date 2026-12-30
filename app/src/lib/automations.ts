@@ -137,8 +137,8 @@ async function quickAudit(url: string): Promise<{ score10: number; lines: string
   return { score10: Math.min(10, s), lines: lines.slice(0, 4), builder, reachable: true }
 }
 
-// Suivi du guide « fiche ChatGPT ». Éteint tant que Béranger n'a pas validé les deux textes.
-const SUIVI_GUIDE_ACTIF = false
+// Suivi du guide « fiche ChatGPT ». Textes validés le 30/12/2026.
+const SUIVI_GUIDE_ACTIF = true
 async function suivreGuide({ sb, ago, loggedIds }: AutoCtx, id: string, de: number, a: number, envoyer: typeof sendGuideReprise): Promise<RunResult> {
   if (!SUIVI_GUIDE_ACTIF) return { count: 0 }
   const { data, error } = await sb.from('commandes').select('client_nom,client_email,stripe_session_id').eq('service', OFFRE_GUIDE).eq('statut', 'paye').gte('created_at', ago(a)).lte('created_at', ago(de))
