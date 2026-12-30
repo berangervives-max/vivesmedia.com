@@ -61,13 +61,13 @@ export default function Bandeau({ children }: { children: React.ReactNode }) {
                 <p className="hi-t">Informations de l’entreprise</p>
                 <ul><li>À propos</li><li>Contact</li><li>Photos</li><li>Horaires</li></ul>
                 <b>Nom</b><p className="hi-n"><span>vivesmedia.com</span></p>
-                <b>Description</b><p className="hi-d"><span>vivesmedia.com crée des sites vitrines, catalogues et boutiques en ligne sur mesure pour les entreprises, artisans et commerçants, partout en France.</span></p>
+                <b>Description</b><p className="hi-d"><span>vivesmedia.com automatise la gestion des entreprises partout en France&nbsp;: CRM, back-office sur mesure, emails et relances, tableaux de bord, connexion des outils et de l’IA.</span></p>
               </div>
               <div className="hi-p">
-                <img src="/images/vm/fiche/couverture.webp" alt="" width={1200} height={400} />
+                <img src="/images/vm/fiche/fiche-1.webp" alt="" width={1136} height={955} />
                 <p>vivesmedia.com</p>
                 <i>Afficher le site web</i>
-                <span>vivesmedia.com crée des sites vitrines, catalogues et boutiques en ligne sur mesure.</span>
+                <span>Agence de marketing. CRM, back-office, relances et tableaux de bord sur mesure.</span>
               </div>
             </div>
           </div></div>
