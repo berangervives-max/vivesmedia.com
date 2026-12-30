@@ -199,6 +199,8 @@ export interface SocialMesure {
   enregistrements: number | null
   abonnes: number | null
   visites_profil: number | null
+  /** Total donné par LinkedIn quand le fichier ne détaille pas réactions, commentaires et partages. */
+  interactions: number | null
   source: 'instagram' | 'export_linkedin' | 'saisie'
 }
 export interface SocialAbonnes { reseau: SocialPlateforme; releve_le: string; abonnes: number }

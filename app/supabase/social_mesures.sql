@@ -33,6 +33,9 @@ create table if not exists public.social_abonnes (
   primary key (reseau, releve_le)
 );
 
+-- Total donné par l'export d'un profil LinkedIn, qui ne détaille pas les interactions.
+alter table public.social_mesures add column if not exists interactions integer;
+
 -- Accès au compte Instagram. Le jeton est chiffré par le serveur ; aucune règle d'accès :
 -- la table n'est lisible que par le serveur, jamais par un navigateur, même connecté.
 create table if not exists public.social_connexions (

@@ -102,7 +102,7 @@ export async function relever(sb: Sb): Promise<{ posts: number; nouveaux: number
         total.set(p.id, t)
       }
     }
-    const VIDE = { vues: null, portee: null, clics: null, reactions: null, commentaires: null, partages: null, enregistrements: null, abonnes: null, visites_profil: null }
+    const VIDE = { vues: null, portee: null, clics: null, reactions: null, commentaires: null, partages: null, enregistrements: null, abonnes: null, visites_profil: null, interactions: null }
     const lignes = [...total].filter(([, c]) => Object.keys(c).length).map(([post_id, c]) => ({ post_id, releve_le: jour, ...VIDE, ...c, source: 'instagram' }))
     if (lignes.length) { const { error: e } = await sb.from('social_mesures').upsert(lignes, { onConflict: 'post_id,releve_le' }); if (e) throw new Error(e.message) }
     await noter({ releve_le: new Date().toISOString(), erreur: null, compte: m.username })

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { socialMesuresService, socialPostsService } from '@/services/supabase.service'
 import type { SocialAbonnes, SocialMesure, SocialPlateforme, SocialPost } from '@/types'
-import { cleVisites, dernieres, engagement, interactions, lienSuivi, lireExportLinkedIn, retrouver, type Chiffre, type Compte, type LigneExport } from '@/lib/social-mesures'
+import { cleVisites, dernieres, engagement, interactions, lienSuivi, lireExportLinkedIn, lireExportProfil, retrouver, type Chiffre, type Compte, type LigneExport } from '@/lib/social-mesures'
 import { Btn, Champ, Chargement, Chiffres, Erreur, Etat, Infos, Ligne, Onglets, Tete, Vide, confirmer, ilYA, jour, message, moment, pluriel, toast } from '@/components/cms/ui'
 import { Retour } from '@/components/cms/contenu'
 
@@ -13,9 +13,9 @@ type Reseau = 'tous' | SocialPlateforme
 type Tri = 'date' | 'vues' | 'interactions' | 'engagement'
 
 const RESEAU: Record<SocialPlateforme, string> = { linkedin: 'LinkedIn', instagram: 'Instagram' }
-const VIDE: Omit<SocialMesure, 'id' | 'post_id' | 'releve_le' | 'source'> = { vues: null, portee: null, clics: null, reactions: null, commentaires: null, partages: null, enregistrements: null, abonnes: null, visites_profil: null }
-const LIBELLE: Record<Compte, string> = { vues: 'Vues', portee: 'Personnes touchées', reactions: 'Réactions', commentaires: 'Commentaires', partages: 'Partages', enregistrements: 'Enregistrements', clics: 'Clics', abonnes: 'Nouveaux abonnés', visites_profil: 'Visites du profil' }
-const ORDRE = Object.keys(LIBELLE) as Compte[]
+const VIDE: Omit<SocialMesure, 'id' | 'post_id' | 'releve_le' | 'source'> = { vues: null, portee: null, clics: null, reactions: null, commentaires: null, partages: null, enregistrements: null, abonnes: null, visites_profil: null, interactions: null }
+const LIBELLE: Record<Exclude<Compte, 'interactions'>, string> = { vues: 'Vues', portee: 'Personnes touchées', reactions: 'Réactions', commentaires: 'Commentaires', partages: 'Partages', enregistrements: 'Enregistrements', clics: 'Clics', abonnes: 'Nouveaux abonnés', visites_profil: 'Visites du profil' }
+const ORDRE = Object.keys(LIBELLE) as (keyof typeof LIBELLE)[]
 const nb = (n: number, d = 0) => n.toLocaleString('fr-FR', { maximumFractionDigits: d })
 const pct = (n: number | null) => n === null ? 'Aucune' : `${nb(n, 1)} %`
 const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -144,7 +144,7 @@ function Detail({ p, d, der, visites, retour, ouvrir, fini }: { p: SocialPost; d
       {m ? <>
         <Chiffres items={[{ v: nb(m.vues || 0), l: 'Vues' }, ...(m.portee !== null ? [{ v: nb(m.portee), l: 'Personnes touchées' }] : []), { v: nb(interactions(m)), l: 'Interactions' }, { v: pct(engagement(m)), l: 'Interactions pour 100 vues' }]} />
         <div className="bo-duo egal">
-          <section className="bo-infos-deux"><h2>Le détail</h2><Infos items={ORDRE.filter(k => k !== 'vues' && k !== 'portee' && m[k] !== null).map(k => [LIBELLE[k], nb(m[k]!)])} /></section>
+          <section className="bo-infos-deux"><h2>Le détail</h2>{m.interactions !== null ? <p className="bo-note">Le fichier de votre profil donne le total des interactions, sans séparer réactions, commentaires et partages. Vous pouvez les saisir plus bas.</p> : <Infos items={ORDRE.filter(k => k !== 'vues' && k !== 'portee' && m[k] !== null).map(k => [LIBELLE[k], nb(m[k]!)])} />}</section>
           {apres ? <section><h2>{(apres.vues || 0) > (avant.vues || 0) ? `${pluriel((apres.vues || 0) - (avant.vues || 0), 'vue')} de plus au dernier relevé` : 'Il ne gagne plus de vues'}</h2>
             <div className="bo-barres trente" role="img" aria-label="Total des vues à chaque relevé">{vus.map(r => <div key={r.id} title={`${jour(midi(r.releve_le), false)} : ${pluriel(r.vues || 0, 'vue')}`}><i style={{ height: `${((r.vues || 0) / max) * 100}%` }} /></div>)}</div>
             <p className="bo-axe"><span>{jour(midi(vus[0].releve_le), false)}</span><span>Total des vues</span><span>{jour(midi(apres.releve_le), false)}</span></p></section>
@@ -176,15 +176,20 @@ function MiseAJour({ d, der, etats, retour, fini }: { d: Donnees; der: Map<strin
     setRefus(''); setLignes(null)
     try {
       const X = await import('xlsx'), c = X.read(await f.arrayBuffer(), { type: 'array' })
-      const l = lireExportLinkedIn(c.SheetNames.map(n => X.utils.sheet_to_json<unknown[]>(c.Sheets[n], { header: 1, raw: true, defval: '' })))
-      if (!l) setRefus('Ce fichier n’est pas l’export « Contenu » de la page LinkedIn. Vérifiez l’onglet choisi avant d’exporter.')
+      const feuilles = c.SheetNames.map(n => X.utils.sheet_to_json<unknown[]>(c.Sheets[n], { header: 1, raw: true, defval: '' }))
+      const l = lireExportLinkedIn(feuilles) || lireExportProfil(feuilles, ymd())
+      if (!l) setRefus('Aucun post trouvé dans ce fichier. Exportez les statistiques de votre profil, onglet Contenu.')
       else if (!l.length) setRefus('Ce fichier ne contient aucun post. Choisissez une période plus longue sur LinkedIn.')
       else setLignes(l)
     } catch { setRefus('Ce fichier n’a pas pu être lu. Déposez-le tel que LinkedIn le donne.') }
   }
   // Une période trop courte donne des totaux plus bas que ceux déjà relevés : ces lignes sont laissées de côté.
-  const lus = (lignes || []).map(l => ({ l, p: retrouver(d.posts, 'linkedin', { externe_id: l.externe_id, texte: l.titre }) }))
-  const courts = lus.filter(({ l, p }) => p && (der.get(p.id)?.vues || 0) > (l.chiffres.vues || 0)), bons = lus.filter(x => !courts.includes(x))
+  const lus = (lignes || []).map(l => ({ l, p: retrouver(d.posts, 'linkedin', { externe_id: l.externe_id, texte: l.titre, dates: l.dates }) }))
+  // Un profil contient aussi des posts personnels : seuls ceux du programme sont gardés.
+  const ailleurs = lus.filter(({ l, p }) => !p && !l.titre)
+  // Deux posts le même jour, sans texte pour les départager : mieux vaut ne rien enregistrer que se tromper.
+  const doubles = lus.filter(({ l, p }) => p && !l.titre && !p.externe_id && lus.filter(y => y.p === p).length > 1)
+  const courts = lus.filter(({ l, p }) => p && (l.titre || p.externe_id) && (der.get(p.id)?.vues || 0) > (l.chiffres.vues || 0)), bons = lus.filter(x => !courts.includes(x) && !ailleurs.includes(x) && !doubles.includes(x))
   const connus = bons.filter(x => x.p).length, neufs = bons.length - connus
   const importer = async () => {
     setOccupe('li')
@@ -216,9 +221,9 @@ function MiseAJour({ d, der, etats, retour, fini }: { d: Donnees; der: Map<strin
       <Tete titre="Mettre à jour les chiffres">Une fois relié, Instagram se relève seul chaque matin. LinkedIn demande un fichier, une fois par semaine.</Tete>
       <div className="bo-duo egal">
         <section><h2>LinkedIn</h2>
-          <ol className="bo-etapes"><li>Ouvrez les <a href="https://www.linkedin.com/company/110147739/admin/analytics/updates/" target="_blank" rel="noopener noreferrer">statistiques de la page</a>, onglet Contenu.</li><li>Choisissez une période qui commence avant votre premier post, puis cliquez sur Exporter.</li><li>Déposez ici le fichier téléchargé, sans l’ouvrir.</li></ol>
+          <ol className="bo-etapes"><li>Ouvrez les <a href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener noreferrer">statistiques de votre profil</a>, onglet Contenu.</li><li>Choisissez une période qui commence avant votre premier post, puis cliquez sur Exporter.</li><li>Déposez ici le fichier téléchargé, sans l’ouvrir.</li></ol>
           <Champ label="Fichier de LinkedIn" erreur={refus || undefined}><input className="bo-fichier" type="file" accept=".xls,.xlsx,.csv" onChange={e => { lire(e.target.files?.[0]); e.target.value = '' }} /></Champ>
-          {lignes && <div className="bo-lu"><p><strong>{pluriel(lignes.length, 'post lu', 'posts lus')} dans le fichier.</strong> {connus > 0 && `${pluriel(connus, 'reconnu')} dans votre programme. `}{neufs > 0 && `${pluriel(neufs, 'nouveau sera ajouté', 'nouveaux seront ajoutés')}. `}{courts.length > 0 && `${pluriel(courts.length, 'post laissé', 'posts laissés')} de côté : la période du fichier est trop courte, ses chiffres sont plus bas que les précédents.`}</p>
+          {lignes && <div className="bo-lu"><p><strong>{pluriel(lignes.length, 'post lu', 'posts lus')} dans le fichier.</strong> {connus > 0 && `${pluriel(connus, 'reconnu')} dans votre programme. `}{neufs > 0 && `${pluriel(neufs, 'nouveau sera ajouté', 'nouveaux seront ajoutés')}. `}{ailleurs.length > 0 && `${pluriel(ailleurs.length, 'post personnel laissé', 'posts personnels laissés')} de côté. `}{doubles.length > 0 && `${pluriel(doubles.length, 'post publié', 'posts publiés')} le même jour : saisissez leurs chiffres depuis leur fiche. `}{courts.length > 0 && `${pluriel(courts.length, 'post laissé', 'posts laissés')} de côté : la période du fichier est trop courte, ses chiffres sont plus bas que les précédents.`}</p>
             <div className="bo-rang"><Btn disabled={!!occupe || !bons.length} onClick={importer}>{occupe === 'li' ? 'Enregistrement…' : 'Enregistrer ces chiffres'}</Btn><Btn v="texte" onClick={() => setLignes(null)}>Annuler</Btn></div></div>}
           <form onSubmit={noter} className="bo-abonnes"><Champ label="Abonnés de la page" aide={abLi ? `${nb(abLi.abonnes)} le ${jour(midi(abLi.releve_le))}` : 'Affiché sous le nom de la page'}><input className="bo-in" type="number" min={0} required inputMode="numeric" value={abonnes} onChange={e => setAbonnes(e.target.value)} /></Champ><Btn v="contour" type="submit" disabled={!!occupe}>Noter</Btn></form>
         </section>
@@ -234,7 +239,7 @@ function MiseAJour({ d, der, etats, retour, fini }: { d: Donnees; der: Map<strin
           </form>}
         </section>
       </div>
-      <p className="bo-note bo-section">Une interaction est une réaction, un commentaire, un partage, un enregistrement ou un clic. Les stories ne donnent leurs chiffres que pendant 24 heures : elles sont relevées le lendemain matin.</p>
+      <p className="bo-note bo-section">Une interaction est une réaction, un commentaire, un partage, un enregistrement ou un clic. Quand un post part de votre profil, LinkedIn ne compte rien sur la page qui le cosigne. Les stories ne donnent leurs chiffres que pendant 24 heures : elles sont relevées le lendemain matin.</p>
     </>
   )
 }

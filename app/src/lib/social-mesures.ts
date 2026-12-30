@@ -2,7 +2,7 @@ import type { SocialMesure, SocialPlateforme, SocialPost } from '@/types'
 
 // Règles communes aux statistiques des posts : rapprochement, lecture de l'export LinkedIn, calculs.
 
-export type Compte = 'vues' | 'portee' | 'clics' | 'reactions' | 'commentaires' | 'partages' | 'enregistrements' | 'abonnes' | 'visites_profil'
+export type Compte = 'vues' | 'portee' | 'clics' | 'reactions' | 'commentaires' | 'partages' | 'enregistrements' | 'abonnes' | 'visites_profil' | 'interactions'
 export type Chiffre = Partial<Record<Compte, number | null>>
 
 const plat = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -14,12 +14,14 @@ export function memeTexte(p: Pick<SocialPost, 'legende' | 'titre'>, texte: strin
   const l = mots(p.legende), n = Math.min(45, l.length)
   return (n >= 15 && t.slice(0, n) === l.slice(0, n)) || (t.length >= 15 && l.startsWith(t.replace(/ \w*$/, ''))) || t === mots(p.titre)
 }
-export function retrouver(posts: SocialPost[], reseau: SocialPlateforme, x: { externe_id?: string; texte: string }) {
+export function retrouver(posts: SocialPost[], reseau: SocialPlateforme, x: { externe_id?: string; texte: string; dates?: string[] }) {
   const du = posts.filter(p => p.plateforme === reseau)
   return (x.externe_id && du.find(p => p.externe_id === x.externe_id)) || du.find(p => !p.externe_id && memeTexte(p, x.texte))
+    // L'export d'un profil ne donne pas le texte : le programme compte un seul post LinkedIn par jour.
+    || (x.dates && du.find(p => p.cle && !p.externe_id && p.date_prevue && x.dates!.includes(p.date_prevue)))
 }
 
-export const interactions = (m?: Chiffre | null) => m ? (m.clics || 0) + (m.reactions || 0) + (m.commentaires || 0) + (m.partages || 0) + (m.enregistrements || 0) : 0
+export const interactions = (m?: Chiffre | null) => m ? m.interactions ?? (m.clics || 0) + (m.reactions || 0) + (m.commentaires || 0) + (m.partages || 0) + (m.enregistrements || 0) : 0
 /** Interactions pour 100 vues. */
 export const engagement = (m?: Chiffre | null) => m?.vues ? (interactions(m) / m.vues) * 100 : null
 
@@ -42,8 +44,10 @@ const COLONNES: [Compte | 'titre' | 'lien' | 'date', RegExp][] = [
   ['partages', /^(reposts|shares|republications|partages)( \(total\))?$/],
   ['abonnes', /^(follows|abonnements|nouveaux abonnes|suivis|abonnes)( \(total\))?$/],
 ]
-export type LigneExport = { titre: string; lien: string; externe_id: string; date: string | null; chiffres: Chiffre }
+export type LigneExport = { titre: string; lien: string; externe_id: string; date: string | null; dates?: string[]; chiffres: Chiffre }
 const nombre = (v: unknown) => { if (typeof v === 'number') return Math.round(v); const n = Number(String(v ?? '').replace(/[\s\u00a0\u202f,]/g, '')); return Number.isFinite(n) && String(v ?? '').trim() ? Math.round(n) : null }
+
+const idPost = (lien: string) => { const m = lien.match(/(activity|share|ugcPost)[:-](\d{15,})/); return m ? `urn:li:${m[1]}:${m[2]}` : '' }
 
 function lireDate(v: unknown, francais: boolean): string | null {
   if (typeof v === 'number' && v > 40000) return new Date((Math.floor(v) - 25569) * 864e5).toISOString().slice(0, 10)
@@ -67,11 +71,29 @@ export function lireExportLinkedIn(feuilles: unknown[][][]): LigneExport[] | nul
         const lien = ou.lien === undefined ? '' : String(l[ou.lien] ?? '')
         const chiffres: Chiffre = {}
         for (const [k] of COLONNES) if (!['titre', 'lien', 'date'].includes(k) && ou[k] !== undefined) chiffres[k as Compte] = nombre(l[ou[k]!])
-        return { titre: String(l[ou.titre!] ?? ''), lien, externe_id: lien.match(/urn:li:\w+:\d+/)?.[0] || '', date: ou.date === undefined ? null : lireDate(l[ou.date], francais), chiffres }
+        return { titre: String(l[ou.titre!] ?? ''), lien, externe_id: idPost(lien), date: ou.date === undefined ? null : lireDate(l[ou.date], francais), chiffres }
       })
     }
   }
   return null
+}
+
+/**
+ * Export des statistiques d'un profil (feuille « Top posts ») : deux tableaux côte à côte, adresse, date puis
+ * interactions ou impressions, sans le texte du post. On se repère aux adresses, pas aux titres traduits.
+ */
+export function lireExportProfil(feuilles: unknown[][][], aujourdhui: string): LigneExport[] | null {
+  const posts = new Map<string, LigneExport>()
+  for (const f of feuilles) f.forEach((l, i) => (l || []).forEach((c, k) => {
+    const lien = String(c ?? ''), id = /linkedin\.com\//.test(lien) ? idPost(lien) : ''; if (!id) return
+    const entete = f.slice(0, i).map(x => plat(String(x?.[k + 2] ?? ''))).filter(t => /[a-z]/.test(t) && !t.includes('linkedin.com')).pop() || ''
+    const compte: Compte = /impression/.test(entete) ? 'vues' : 'interactions', v = nombre(l[k + 2]); if (v === null) return
+    const dates = [...new Set([lireDate(l[k + 1], true), lireDate(l[k + 1], false)])].filter((d): d is string => !!d && d <= aujourdhui)
+    const p = posts.get(id) || { titre: '', lien, externe_id: id, date: dates[0] || null, dates, chiffres: {} }
+    p.chiffres[compte] = v; posts.set(id, p)
+  }))
+  const lus = [...posts.values()].filter(p => p.chiffres.vues != null)
+  return lus.length ? lus : null
 }
 
 /** Adresse du site à mettre dans un post : les visites venues de ce lien sont comptées pour ce post. */
