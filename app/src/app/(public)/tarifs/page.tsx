@@ -28,6 +28,7 @@ const MISSIONS = [
   { slug: 'parcours-email', nom: 'Parcours email', texte: 'Trois situations dessinées, écrites et réglées dans votre outil.', prix: '2 400 €' },
   { slug: 'tableau-de-bord', nom: 'Tableau de bord', texte: 'Trois pages, trois sources, une question par page.', prix: '1 900 €' },
   { slug: 'connecteur-ia', nom: 'Connecteur IA', texte: 'Projet pilote : un assistant répond avec vos informations publiques.', prix: 'dès 2 900 €' },
+  { slug: 'fiche-chatgpt', nom: 'Fiche ChatGPT', texte: 'Un guide pour la régler vous-même à 49 €, ou je la mets en place pour 290 €.', prix: 'dès 49 €' },
   { slug: 'seo', nom: 'Suivi Google et IA', texte: 'Une page par mois, vos positions et vos citations suivies, un rapport.', prix: '490 €/mois' },
   { slug: 'crm-automatisation', nom: 'Automatisation', texte: 'Tri des demandes, devis et relances, avec vos outils reliés entre eux.', prix: 'Sur devis' },
   { slug: 'formation-ia', nom: 'Formation à l’IA', texte: 'Deux heures en visio sur vos propres tâches, avec l’enregistrement.', prix: 'dès 290 €' },

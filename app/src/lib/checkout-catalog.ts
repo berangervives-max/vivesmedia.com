@@ -7,6 +7,7 @@ export type BuyableOffer = {
   name: string
   amountCents: number
   mode: 'payment' | 'subscription' // paiement unique vs abonnement mensuel
+  page?: string // page de vente, si elle n’est pas /services/<slug>
   retiree?: boolean // plus vendue, mais reconnue pour les commandes déjà passées
 }
 
@@ -42,6 +43,19 @@ export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
     amountCents: 49000,
     mode: 'subscription',
     retiree: true,
+  },
+  'guide-fiche-chatgpt': {
+    slug: 'guide-fiche-chatgpt',
+    name: 'Guide « Votre fiche dans ChatGPT » — vivesmedia.com',
+    amountCents: 4900,
+    mode: 'payment',
+    page: '/services/fiche-chatgpt',
+  },
+  'fiche-chatgpt': {
+    slug: 'fiche-chatgpt',
+    name: 'Fiche ChatGPT mise en place — vivesmedia.com',
+    amountCents: 29000,
+    mode: 'payment',
   },
   'formation-ia': {
     slug: 'formation-ia',

@@ -24,7 +24,13 @@ export default function StickyMobileCta() {
   }, [])
 
   // Inutile sur la page de contact (le formulaire y est déjà)
-  if (pathname === '/contact') return null
+  if (pathname === '/contact' || pathname === '/merci') return null
+
+  if (pathname === '/services/fiche-chatgpt') return (
+    <div className="vm-barre" data-on={show} inert={!show} style={{ gridTemplateColumns: '1fr' }}>
+      <a href="#offres" className="vm-btn">Guide à 49&nbsp;€ ou fiche faite à 290&nbsp;€</a>
+    </div>
+  )
 
   return (
     <div className="vm-barre" data-on={show} inert={!show}>

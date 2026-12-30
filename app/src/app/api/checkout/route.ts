@@ -7,7 +7,7 @@ import { getBuyableOffer } from '@/lib/checkout-catalog'
 // /api/stripe/webhook gère ensuite checkout.session.completed.
 export async function POST(req: NextRequest) {
   try {
-    const { offer } = await req.json().catch(() => ({ offer: null }))
+    const { offer, site: saisi } = await req.json().catch(() => ({ offer: null, site: null }))
     const item = getBuyableOffer(String(offer ?? ''))
     if (!item) {
       return NextResponse.json({ error: 'Offre non disponible à l\'achat en ligne' }, { status: 400 })
@@ -15,6 +15,12 @@ export async function POST(req: NextRequest) {
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
     const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'https://vivesmedia.com'
+
+    // Le site saisi sur la page de vente suit la commande : le client ne le retape pas.
+    const site = String(saisi ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#].*$/, '')
+    const siteValide = site.length <= 120 && /^[a-z0-9àâçéèêëîïôûùüÿœæ-]+(\.[a-z0-9-]+)+$/.test(site) ? site : ''
+    // Le guide est remis tout de suite : aucun renseignement en plus de l'email.
+    const guide = item.slug === 'guide-fiche-chatgpt'
 
     const session = await stripe.checkout.sessions.create({
       mode: item.mode,
@@ -30,27 +36,27 @@ export async function POST(req: NextRequest) {
         },
       ],
       success_url: `${origin}/merci?offer=${item.slug}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/services/${item.slug}?achat=annule`,
-      metadata: { service: item.slug, offer_name: item.name },
+      cancel_url: `${origin}${item.page ?? `/services/${item.slug}`}?achat=annule`,
+      metadata: { service: item.slug, offer_name: item.name, ...(siteValide ? { site: siteValide } : {}) },
       allow_promotion_codes: true,
       billing_address_collection: 'auto',
       // Capté une fois pour toutes à l'achat : évite de devoir recontacter le client
       // juste pour récupérer son téléphone, le nom de son entreprise ou son site actuel.
-      phone_number_collection: { enabled: true },
-      custom_fields: [
+      ...(guide ? { custom_text: { submit: { message: 'Le guide s’ouvre juste après le paiement. Le lien arrive aussi par email.' } } } : { phone_number_collection: { enabled: true }, custom_fields: [
         {
           key: 'entreprise',
-          label: { type: 'custom', custom: 'Nom de votre entreprise' },
-          type: 'text',
+          label: { type: 'custom' as const, custom: 'Nom de votre entreprise' },
+          type: 'text' as const,
           optional: true,
         },
         {
           key: 'site_actuel',
-          label: { type: 'custom', custom: 'URL de votre site actuel (si vous en avez un)' },
-          type: 'text',
+          label: { type: 'custom' as const, custom: 'URL de votre site actuel (si vous en avez un)' },
+          type: 'text' as const,
           optional: true,
+          ...(siteValide ? { text: { default_value: siteValide } } : {}),
         },
-      ],
+      ] }),
     })
 
     return NextResponse.json({ url: session.url })

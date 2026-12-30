@@ -4,6 +4,7 @@ import { commandesService } from '@/services/supabase.service'
 import { sendCommandePayee } from '@/services/email.service'
 import { createServiceClient } from '@/lib/supabase'
 import { getKnownOffer } from '@/lib/checkout-catalog'
+import { lienGuide, OFFRE_GUIDE } from '@/lib/guide'
 import { creerFactureAbby, isAbbyConfigured } from '@/lib/abby'
 
 export async function POST(req: NextRequest) {
@@ -68,7 +69,8 @@ export async function POST(req: NextRequest) {
         const champ = (cle: string) => session.custom_fields?.find(f => f.key === cle)?.text?.value ?? undefined
         await sendCommandePayee({
           nom: clientNom, email: clientEmail, offre: nomOffre, montant, mensuel: offre.mode === 'subscription',
-          telephone: session.customer_details?.phone ?? undefined, entreprise: champ('entreprise'), site: champ('site_actuel'), factureCreee,
+          telephone: session.customer_details?.phone ?? undefined, entreprise: champ('entreprise'), site: champ('site_actuel') ?? session.metadata?.site, factureCreee,
+          guide: offre.slug === OFFRE_GUIDE ? lienGuide('https://vivesmedia.com', session.id) : undefined,
         })
       })
       break
