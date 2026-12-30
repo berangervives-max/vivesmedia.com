@@ -63,6 +63,6 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erreur lors de la création du paiement'
     console.error('[POST /api/checkout]', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json({ error: 'Le paiement ne s’est pas ouvert' }, { status: 500 })
   }
 }
