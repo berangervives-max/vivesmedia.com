@@ -8,12 +8,12 @@ import { dechiffrer } from '@/lib/dossier'
 export const OFFRE_GUIDE = 'guide-fiche-chatgpt'
 export const OFFRE_PACK = 'pack-guides'
 
-/** Un guide par adresse : /guide/<cle>. Les pages chiffrées ne sont chargées qu'à l'ouverture. */
+/** Un guide par adresse : /guide/<cle>. Pas de « ads » ni « publicite » dans l'adresse : les bloqueurs la refusent. Les pages chiffrées ne sont chargées qu'à l'ouverture. */
 export const GUIDES = {
   'fiche-chatgpt': { offre: OFFRE_GUIDE, nom: 'Fiche ChatGPT', logo: 'chatgpt', ou: 'Ouvrez-le avec le navigateur où vous utilisez ChatGPT.', page: () => import('@/data/guide-fiche-chatgpt-chiffre') },
   'fiche-google': { offre: 'guide-fiche-google', nom: 'Fiche Google avec Gemini', logo: 'google', ou: 'Ouvrez-le avec le navigateur où vous utilisez votre compte Google.', page: () => import('@/data/guide-fiche-google-chiffre') },
-  'google-ads': { offre: 'guide-google-ads', nom: 'Google Ads avec Gemini', logo: 'google', ou: 'Ouvrez-le avec le navigateur où vous utilisez votre compte Google.', page: () => import('@/data/guide-google-ads-chiffre') },
-  'publicite-chatgpt': { offre: 'guide-publicite-chatgpt', nom: 'Publicité dans ChatGPT', logo: 'chatgpt', ou: 'Ouvrez-le avec le navigateur où vous utilisez ChatGPT.', page: () => import('@/data/guide-publicite-chatgpt-chiffre') },
+  'campagne-google': { offre: 'guide-google-ads', nom: 'Google Ads avec Gemini', logo: 'google', ou: 'Ouvrez-le avec le navigateur où vous utilisez votre compte Google.', page: () => import('@/data/guide-google-ads-chiffre') },
+  'campagne-chatgpt': { offre: 'guide-publicite-chatgpt', nom: 'Publicité dans ChatGPT', logo: 'chatgpt', ou: 'Ouvrez-le avec le navigateur où vous utilisez ChatGPT.', page: () => import('@/data/guide-publicite-chatgpt-chiffre') },
 } as const
 export type CleGuide = keyof typeof GUIDES
 export const estGuide = (cle: string): cle is CleGuide => Object.hasOwn(GUIDES, cle)
