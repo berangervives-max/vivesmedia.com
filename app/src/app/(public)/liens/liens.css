@@ -1,0 +1,20 @@
+/* Liens de la bio Instagram : téléphone d’abord. Le dernier post en grand, les autres deux par deux. */
+.li { padding-block: clamp(104px, 12vw, 170px) clamp(56px, 7vw, 110px); }
+.li h1 span { white-space: nowrap; } .li header p { text-wrap: balance; }
+.li h1 { font-size: clamp(36px, 5vw, 76px); line-height: 1.02; } .li header p { margin-top: 12px; font-size: 18px; line-height: 1.45; color: var(--m); }
+.li-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 20px; margin-top: 44px; }
+.li-g a { display: grid; grid-template-columns: 1fr 20px; gap: 12px 8px; align-items: start; }
+.li-g img { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: var(--r); }
+.li-g b { display: block; font-weight: 500; font-size: 17px; line-height: 1.25; } .li-g small { display: block; margin-top: 4px; font-size: 15px; color: var(--m); }
+.li svg { width: 20px; height: 20px; transition: transform .25s; } .li a:hover svg { transform: translateX(4px); }
+.li nav { margin-top: 56px; max-width: 760px; } .li nav h2 { font-size: 28px; margin-bottom: 14px; }
+.li-a { border-top: 1px solid var(--k); } .li-a li { border-bottom: 1px solid var(--l); }
+.li-a a { display: grid; grid-template-columns: 1fr auto 20px; gap: 14px; align-items: center; min-height: 68px; font-size: 19px; } .li-a b { font-weight: 500; } .li-a span { color: var(--m); }
+@media (max-width: 1000px) { .li-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .li header p { font-size: 17px; }
+  .li-g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; margin-top: 24px; }
+  .li-g li:first-child { grid-column: 1 / -1; } .li-g li:first-child b { font-size: 19px; }
+  .li-g li:not(:first-child) a { grid-template-columns: 1fr; } .li-g li:not(:first-child) svg { display: none; } .li-g li:not(:first-child) b { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .li svg { transition: none; } }

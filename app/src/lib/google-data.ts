@@ -188,9 +188,11 @@ export async function getVisitesReseaux(jours: number): Promise<VisitesReseaux |
   if (!token) return null
   const filtre = { filter: { fieldName: 'sessionSource', stringFilter: { matchType: 'PARTIAL_REGEXP', value: 'linkedin|lnkd|instagram|^ig$', caseSensitive: false } } }
   const dateRanges = [{ startDate: `${jours}daysAgo`, endDate: 'today' }]
-  const [v, d] = await Promise.all([
+  const [v, d, q] = await Promise.all([
     ga4Report(token, { dateRanges, dimensions: [{ name: 'sessionSource' }, { name: 'sessionCampaignName' }], metrics: [{ name: 'sessions' }], dimensionFilter: filtre, limit: 500 }),
     ga4Report(token, { dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { andGroup: { expressions: [filtre, { filter: { fieldName: 'eventName', stringFilter: { value: 'devis_submitted' } } }] } } }),
+    // La bio Instagram ouvre /liens : le post choisi se lit dans l’adresse de la page suivante, pas dans l’origine de la visite.
+    ga4Report(token, { dateRanges, dimensions: [{ name: 'pagePathPlusQueryString' }], metrics: [{ name: 'sessions' }], dimensionFilter: { filter: { fieldName: 'pagePathPlusQueryString', stringFilter: { matchType: 'CONTAINS', value: 'utm_source=instagram' } } }, limit: 1000 }),
   ])
   if (v.error) return null
   const r: VisitesReseaux = { linkedin: 0, instagram: 0, demandes: Number(d.rows?.[0]?.metricValues[0].value ?? 0), parPost: {} }
@@ -200,6 +202,12 @@ export async function getVisitesReseaux(jours: number): Promise<VisitesReseaux |
     r[reseau] += n
     if (campagne && !campagne.startsWith('(')) r.parPost[k] = (r.parPost[k] || 0) + n
   }
+  const choisis: Record<string, number> = {}
+  for (const l of q.rows ?? []) {
+    const c = new URLSearchParams(l.dimensionValues?.[0]?.value.split('?')[1]).get('utm_campaign')
+    if (c) choisis[`instagram:${c}`] = (choisis[`instagram:${c}`] || 0) + Number(l.metricValues[0].value)
+  }
+  for (const [k, n] of Object.entries(choisis)) r.parPost[k] = Math.max(r.parPost[k] || 0, n)
   return r
 }
 
