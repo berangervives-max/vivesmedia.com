@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: URL_PAGE },
 }
 
-const GUIDE = ['Les sept étapes, avec les écrans à reconnaître', 'Vos textes et vos liens préparés à partir de votre site', 'Votre logo et votre photo mis au bon format', 'La formule Data Studio pour suivre les visites venues des IA', 'Un fichier à télécharger et à garder']
+const GUIDE = ['Les sept étapes, avec les écrans à reconnaître', 'Vos textes et vos liens préparés à partir de votre site', 'Les réponses du formulaire de vérification, prêtes à copier', 'Votre logo et votre photo mis au bon format', 'La formule Data Studio pour suivre les visites venues des IA', 'Un fichier à télécharger et à garder']
 const FAITE = ['La recherche et la demande de votre fiche', 'La ligne à ajouter chez votre fournisseur de domaine', 'Vos textes, écrits puis validés par vous', 'Votre logo et votre photo de couverture', 'Le contrôle avant publication et le réglage de l’assistant']
 
 const FAQ = [

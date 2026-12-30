@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { openBooking } from '@/lib/booking'
+import Bandeau from './Bandeau'
 
 const E = '/images/vm/ecrans/'
 
@@ -11,7 +12,7 @@ export default function Ouverture() {
   return (
     <>
       <i data-repere aria-hidden="true" />
-      <section className="he">
+      <Bandeau>
         <div className="he-g">
           <div className="he-t">
             <h1>
@@ -30,7 +31,7 @@ export default function Ouverture() {
             <div className="ap-m"><Image quality={90} src={`${E}vives-reports-mobile.webp`} alt="Le site Vives Reports sur téléphone" width={900} height={1948} sizes="(max-width: 900px) 75vw, 16vw" priority /></div>
           </div></div>
         </div>
-      </section>
+      </Bandeau>
     </>
   )
 }

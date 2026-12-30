@@ -21,11 +21,11 @@ const E: { t: string; v: string; g: string; d: React.ReactNode }[] = [
     d: <div className="fv-4"><p>Prépare les textes de ma fiche. N’invente rien.</p><dl><div><dt><Logo n="chatgpt" t={22} />Nom</dt><dd><Domaine /></dd></div><div><dt>Description</dt><dd>Ce que vous faites, pour qui et où, en 300 caractères.</dd></div><div><dt>Catégories</dt><dd>Trois, de la plus précise à la plus large.</dd></div></dl></div>,
   },
   {
-    t: 'Vérifier votre identité', v: 'Votre pièce d’identité, à présenter à OpenAI.', g: 'Il ouvre la page officielle de votre entreprise et signale les erreurs de saisie.',
-    d: <ul className="fv-5">{['Le nom écrit sur l’avis d’entreprise', 'La même adresse, le même numéro', 'Le compte qui a demandé la fiche'].map(x => <li key={x}><i><Check /></i>{x}</li>)}</ul>,
+    t: 'Vérifier votre identité', v: 'Un justificatif à déposer, et votre pièce d’identité si OpenAI la demande.', g: 'Il trouve votre entreprise par son nom et prépare chaque réponse du formulaire, en anglais, prête à copier.',
+    d: <ul className="fv-5">{['Le numéro SIREN', 'Le numéro de TVA', 'L’adresse officielle'].map(x => <li key={x}><i><Check /></i>{x}</li>)}</ul>,
   },
   {
-    t: 'Remplir et publier', v: 'Coller, contrôler, publier.', g: 'Votre photo et votre logo ressortent au bon format.',
+    t: 'Remplir et publier', v: 'Coller, contrôler, publier.', g: 'Votre photo et votre logo ressortent au bon format. Pas de photo ? Il crée la couverture.',
     d: <div className="fv-6"><figure><span><Image quality={90} src={`${P}mains.webp`} alt="" width={1600} height={960} sizes="(max-width: 900px) 90vw, 50vw" /></span><figcaption>Couverture, 1&nbsp;200 × 400</figcaption></figure><figure><span className="fv-l" /><figcaption>Logo, 300 × 300</figcaption></figure></div>,
   },
   {

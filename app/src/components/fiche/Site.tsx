@@ -13,6 +13,11 @@ const propre = (s: string) => s.trim().toLowerCase().replace(/^https?:\/\//, '')
 export function Page({ children }: { children: React.ReactNode }) {
   const [site, setSite] = useState('')
   const ref = useRef<HTMLDivElement>(null)
+  // Adresse déjà saisie sur la page d’accueil
+  useEffect(() => {
+    const id = requestAnimationFrame(() => { try { const s = sessionStorage.getItem('vm-site'); if (s) setSite(s) } catch {} })
+    return () => cancelAnimationFrame(id)
+  }, [])
   useEffect(() => {
     const blocs = [...(ref.current?.querySelectorAll<HTMLElement>('[data-p]') ?? [])]
     let f = 0
