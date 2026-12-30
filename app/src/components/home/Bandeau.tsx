@@ -5,31 +5,28 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import { track } from '@/lib/analytics'
 
-const ATTENTE = 6000
-const VUES = ['Site internet', 'Fiche ChatGPT']
+const ATTENTE = [4000, 5000]
 
 /** Ouverture en deux écrans : l’accueil, puis la fiche d’entreprise dans ChatGPT. Un volet passe de gauche à droite et l’écran du site se retourne : son verso est la fiche.
- *  Le passage se fait une seule fois. Il est annulé dès que le visiteur défile, clique ou écrit. */
+ *  Les deux écrans alternent seuls. L’alternance attend si l’ouverture n’est plus visible, et s’arrête dès que le visiteur clique ou écrit. */
 export default function Bandeau({ children }: { children: React.ReactNode }) {
   const [vue, setVue] = useState(0)
-  const [auto, setAuto] = useState(false)
+  const [fige, setFige] = useState(false)
   const [site, setSite] = useState('')
   const ref = useRef<HTMLElement>(null)
   const router = useRouter()
 
   useEffect(() => {
     const el = ref.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 40) return
-    const lance = requestAnimationFrame(() => setAuto(true))
-    const stop = () => { clearTimeout(t); setAuto(false); retire() }
-    const defile = () => { if (scrollY > 40) stop() }
-    const retire = () => { removeEventListener('scroll', defile); el.removeEventListener('pointerdown', stop); el.removeEventListener('focusin', stop) }
-    const t = setTimeout(() => { retire(); setAuto(false); if (!document.hidden) setVue(1) }, ATTENTE)
-    addEventListener('scroll', defile, { passive: true })
-    el.addEventListener('pointerdown', stop)
+    if (!el || fige || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let t: ReturnType<typeof setTimeout>
+    const passe = () => { if (document.hidden || scrollY > 40) t = setTimeout(passe, 1000); else setVue(v => 1 - v) }
+    t = setTimeout(passe, ATTENTE[vue])
+    const stop = () => setFige(true)
+    el.addEventListener('click', stop)
     el.addEventListener('focusin', stop)
-    return () => { cancelAnimationFrame(lance); clearTimeout(t); retire() }
-  }, [])
+    return () => { clearTimeout(t); el.removeEventListener('click', stop); el.removeEventListener('focusin', stop) }
+  }, [vue, fige])
 
   const envoyer = (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,11 +72,6 @@ export default function Bandeau({ children }: { children: React.ReactNode }) {
             </div>
           </div></div>
         </div>
-      </div>
-      <div className="he-n" role="group" aria-label="Changer d’écran">
-        {VUES.map((v, n) => (
-          <button key={v} type="button" aria-pressed={vue === n} data-auto={auto && n === 0 ? '1' : undefined} onClick={() => { setVue(n); track('cta_clicked', { location: 'hero_onglet', label: v, destination: '#' }) }}>{v}</button>
-        ))}
       </div>
     </section>
   )
