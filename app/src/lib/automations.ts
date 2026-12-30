@@ -1,8 +1,9 @@
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase'
 import { submitGoogle } from '@/lib/indexing'
+import { lienGuide, OFFRE_GUIDE, verifierCommande } from '@/lib/guide'
 import { envoyerDus, lireReglages } from '@/lib/prospection'
-import { ADMIN, sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
+import { ADMIN, sendGuideBilan, sendGuideReprise, sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
 
 // ── Moteur d'automatisations ──────────────────────────────────────────────
 // Registre déclaratif d'automatisations classées par onglet. Toutes tournent
@@ -133,6 +134,26 @@ async function quickAudit(url: string): Promise<{ score10: number; lines: string
   if (!metaDesc) { s += 1; lines.push('pas de description Google : moins de clics depuis la recherche') }
   if (['Wix', 'GoDaddy', 'Jimdo', 'site perso bas de gamme'].includes(builder)) { s += 3; lines.push(`site sur ${builder} : on peut faire plus rapide, mieux référencé et sur-mesure`) }
   return { score10: Math.min(10, s), lines: lines.slice(0, 4), builder, reachable: true }
+}
+
+// Suivi du guide « fiche ChatGPT ». Éteint tant que Béranger n'a pas validé les deux textes.
+const SUIVI_GUIDE_ACTIF = false
+async function suivreGuide({ sb, ago, loggedIds }: AutoCtx, id: string, de: number, a: number, envoyer: typeof sendGuideReprise): Promise<RunResult> {
+  if (!SUIVI_GUIDE_ACTIF) return { count: 0 }
+  const { data, error } = await sb.from('commandes').select('client_nom,client_email,stripe_session_id').eq('service', OFFRE_GUIDE).eq('statut', 'paye').gte('created_at', ago(a)).lte('created_at', ago(de))
+  if (error) throw error
+  const deja = await loggedIds(id)
+  let n = 0
+  for (const c of data ?? []) {
+    if (!c.client_email || !c.stripe_session_id || deja.has(c.stripe_session_id)) continue
+    try {
+      // Stripe fait foi : une commande remboursée ne reçoit plus rien.
+      if ((await verifierCommande(c.stripe_session_id)).etat !== 'ouvert') continue
+      if (!(await envoyer({ nom: c.client_nom || '', email: c.client_email, guide: lienGuide(SITE, c.stripe_session_id) }))) continue
+      await sb.from('automation_logs').insert({ type: id, payload: { slug: c.stripe_session_id } }); n++
+    } catch (e) { console.error('[suivi guide]', e) }
+  }
+  return { count: n, selfLogged: true }
 }
 
 // ── Catalogue ──────────────────────────────────────────────────────────────
@@ -452,6 +473,16 @@ export const AUTOMATIONS: Automation[] = [
   },
 
   // ════════ VENTES ════════
+  {
+    id: 'guide_reprise', onglet: 'Ventes', cible: 'Commandes', cadence: 'quotidien',
+    label: 'Guide ChatGPT : deux jours après l’achat', desc: 'Un email pour reprendre le guide, envoyé une seule fois, sauf si la commande est remboursée.',
+    run: ctx => suivreGuide(ctx, 'guide_reprise', 2, 9, sendGuideReprise),
+  },
+  {
+    id: 'guide_bilan', onglet: 'Ventes', cible: 'Commandes', cadence: 'quotidien',
+    label: 'Guide ChatGPT : un mois après l’achat', desc: 'Un email pour regarder les premiers résultats, envoyé une seule fois, sauf si la commande est remboursée.',
+    run: ctx => suivreGuide(ctx, 'guide_bilan', 30, 44, sendGuideBilan),
+  },
   {
     id: 'relance_devis', onglet: 'Ventes', cible: 'Devis', cadence: 'quotidien',
     label: 'Relance devis abandonnés', desc: 'Repère les devis "nouveau" sans réponse depuis 2 à 14 jours et envoie une relance (une seule fois).',

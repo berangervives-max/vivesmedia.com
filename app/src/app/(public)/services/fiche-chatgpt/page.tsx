@@ -7,6 +7,7 @@ import Arrivee from '@/components/vm/Arrivee'
 import { Questions } from '@/components/vm/Blocs'
 import CtaSection from '@/components/home/CtaSection'
 import { Logo } from '@/components/fiche/Logo'
+import Paiement from '@/components/ui/Paiement'
 import ParcoursClient from '@/components/fiche/ParcoursClient'
 import SeptEtapes from '@/components/fiche/SeptEtapes'
 import { Acheter, Page } from '@/components/fiche/Site'
@@ -87,6 +88,7 @@ export default function FicheChatgptPage() {
             <p className="fo-p">49&nbsp;€</p>
             <ul>{GUIDE.map(x => <li key={x}>{x}</li>)}</ul>
             <Acheter offre="guide-fiche-chatgpt" prix={49}>Acheter le guide</Acheter>
+            <Paiement />
             <small>Accès immédiat. Quatorze jours pour changer d’avis.</small>
           </article>
           <article>
@@ -94,9 +96,10 @@ export default function FicheChatgptPage() {
             <p className="fo-p">290&nbsp;€</p>
             <ul>{FAITE.map(x => <li key={x}>{x}</li>)}</ul>
             <Acheter offre="fiche-chatgpt" prix={290} clair>Me confier la fiche</Acheter>
+            <Paiement />
             <small>Je vous écris sous 24&nbsp;h, du lundi au vendredi. Si votre activité n’est pas acceptée par OpenAI, je vous rembourse.</small>
           </article>
-          <p className="fo-n"><Logo n="stripe" t={26} />Paiement sécurisé par Stripe, facture envoyée par email. TVA non applicable, article 293&nbsp;B du CGI. Vous recevez du public à une adresse&nbsp;? <a href="https://chatgpt.com/business-hub/" target="_blank" rel="noopener">Cherchez votre fiche dans ChatGPT</a> avant d’acheter. vivesmedia.com est indépendant d’OpenAI.</p>
+          <p className="fo-n">Facture envoyée par email. TVA non applicable, article 293&nbsp;B du CGI. Vous recevez du public à une adresse&nbsp;? <a href="https://chatgpt.com/business-hub/" target="_blank" rel="noopener">Cherchez votre fiche dans ChatGPT</a> avant d’acheter. vivesmedia.com est indépendant d’OpenAI.</p>
         </Arrivee>
       </section>
 

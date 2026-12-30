@@ -21,8 +21,11 @@ export async function POST(req: NextRequest) {
   }
 
   switch (event.type) {
+    // Certains moyens de paiement confirment plus tard : rien n’est remis avant l’argent.
+    case 'checkout.session.async_payment_succeeded':
     case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session
+      if (session.payment_status === 'unpaid') break
       const montant = (session.amount_total || 0) / 100
 
       // Règlement d'une facture par son lien de paiement : la facture passe en « payée ».

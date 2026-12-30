@@ -30,7 +30,7 @@ export function gabarit(o: { titre: string; corps: string; apercu?: string; sign
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f5f4"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;${P}">
 <tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e2e2df;border-radius:6px;padding:32px 28px 28px">
-<p style="margin:0 0 28px;font-size:15px;font-weight:700;color:#141414">Vives Media</p>
+<p style="margin:0 0 28px;font-size:15px;font-weight:700;color:#141414">vivesmedia.com</p>
 <h1 style="margin:0 0 20px;font-family:Archivo,'Segoe UI',Helvetica,Arial,sans-serif;font-size:28px;line-height:1.15;font-weight:500;letter-spacing:-.02em;color:#141414">${o.titre}</h1>
 ${o.corps}${o.signature === false ? '' : `<p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#141414"><b>Béranger Vivès</b><br><span style="color:#63635f">Sites, référencement, emails</span><br><a href="${SITE}" style="color:#141414">vivesmedia.com</a></p>`}
 </td></tr>${o.pied ? `<tr><td style="padding:18px 28px;font-size:13px;line-height:1.5;color:#63635f">${o.pied}</td></tr>` : ''}

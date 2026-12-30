@@ -38,6 +38,8 @@ export async function POST(req: NextRequest) {
       success_url: `${origin}/merci?offer=${item.slug}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${item.page ?? `/services/${item.slug}`}?achat=annule`,
       metadata: { service: item.slug, offer_name: item.name, ...(siteValide ? { site: siteValide } : {}) },
+      // Couleurs de l’agence pour ces ventes seulement : le compte Stripe sert aussi à d’autres sites.
+      branding_settings: { display_name: 'vivesmedia.com', button_color: '#141414', background_color: '#ffffff', border_style: 'rounded' },
       allow_promotion_codes: true,
       billing_address_collection: 'auto',
       // Capté une fois pour toutes à l'achat : évite de devoir recontacter le client

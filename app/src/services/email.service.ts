@@ -76,6 +76,26 @@ export async function sendCommandePayee(c: { nom: string; email: string; offre: 
   ])
 }
 
+/** Deux jours après l'achat du guide, si la personne n'a pas été remboursée. */
+export async function sendGuideReprise(c: { nom: string; email: string; guide: string }) {
+  return send(c.email, 'Votre fiche dans ChatGPT : où en êtes-vous ?', gabarit({
+    titre: `${c.nom ? `${esc(prenom(c.nom))}, où` : 'Où'} en est votre fiche ?`, apercu: 'Le guide reprend là où vous vous êtes arrêté.',
+    corps: paragraphe('Vous avez acheté le guide il y a deux jours. Si votre fiche est déjà demandée, vous n’avez rien à faire.')
+      + paragraphe('Sinon, commencez par l’étape 2 : cherchez votre entreprise dans ChatGPT. Le guide reprend là où vous vous êtes arrêté, si vous l’ouvrez avec le même navigateur.')
+      + bouton('Reprendre mon guide', c.guide) + paragraphe('Vous êtes bloqué ? Répondez à cet email avec le numéro de l’étape et une capture d’écran.'),
+  }))
+}
+
+/** Un mois après l'achat : le premier contrôle des résultats. */
+export async function sendGuideBilan(c: { nom: string; email: string; guide: string }) {
+  return send(c.email, 'Votre fiche dans ChatGPT : le premier contrôle', gabarit({
+    titre: 'Trois points à regarder ce mois-ci', apercu: 'L’étape 7 du guide vous montre où cliquer.',
+    corps: paragraphe(`Bonjour${c.nom ? ` ${esc(prenom(c.nom))}` : ''},`) + paragraphe('Vous avez acheté le guide il y a un mois. Si votre fiche est publiée, voici ce qu’il faut regarder :')
+      + fiche([['Dans ChatGPT', 'Les mentions de votre entreprise et les clics vers votre site'], ['Dans Google Analytics', 'Les visites du canal « AI Assistant »'], ['Dans un chat temporaire', 'Les réponses aux questions que posent vos clients']])
+      + bouton('Ouvrir mon guide', c.guide) + paragraphe('Votre fiche n’est pas encore publiée ? Répondez à cet email et dites-moi ce qui vous bloque.') + paragraphe('C’est mon dernier email au sujet de ce guide.'),
+  }))
+}
+
 export async function sendFacture(f: { client_email: string; client_nom: string; numero: string; montant_ttc: number; stripe_payment_link?: string | null }) {
   return send(f.client_email, `Facture ${f.numero}`, gabarit({
     titre: `Votre facture ${esc(f.numero)}`,

@@ -6,6 +6,7 @@ import { SERVICES_DATA, getServiceBySlug } from '@/data/services-data'
 import JsonLd from '@/components/seo/JsonLd'
 import TrackView from '@/components/analytics/TrackView'
 import BuyButton from '@/components/ui/BuyButton'
+import Paiement from '@/components/ui/Paiement'
 import { VISUEL } from '@/components/vm/Visuels'
 import Arrivee from '@/components/vm/Arrivee'
 import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
@@ -60,7 +61,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           {buyable && <BuyButton offer={buyable.slug} mode={buyable.mode} price={buyable.amountCents / 100} label={net(buyLabel)} />}
           <Link href={`/contact?service=${s.slug}`} className={`vm-btn ${buyable ? 'vm-btn-l' : ''}`}>Demander un devis <ArrowRight aria-hidden /></Link>
         </div>
-        {buyable && <p className="vm-ouv-n">Paiement sécurisé par Stripe, facture envoyée par email.</p>}
+        {buyable && <><Paiement /><p className="vm-ouv-n">Facture envoyée par email.</p></>}
       </Ouverture>
 
       {s.problem && <section className="vm-s vm-pb"><div className="vm-w"><h2>{net(s.problem)}</h2><p>{net(s.description)}</p></div></section>}
