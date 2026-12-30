@@ -1,55 +1,49 @@
-'use client'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { Check, Search } from 'lucide-react'
+import { Champ, Domaine } from './Site'
+import { Logo } from './Logo'
 
-const E = [
-  { t: 'Votre entreprise', v: 'Vous donnez l’adresse de votre site.', g: 'Le guide prépare vos textes, vos liens et vos recherches.' },
-  { t: 'Trouver la fiche', v: 'Vous collez une recherche dans ChatGPT.', g: 'Le guide dit quoi faire si la fiche existe, si elle manque ou si quelqu’un la gère déjà.' },
-  { t: 'Prouver votre lien', v: 'Vous ajoutez une ligne chez votre fournisseur de domaine.', g: 'Le guide trouve ce fournisseur, ouvre sa page et vérifie que la ligne est visible.' },
-  { t: 'Préparer les textes', v: 'Vous relisez.', g: 'La demande est déjà écrite dans ChatGPT. Le guide range la réponse, case par case.' },
-  { t: 'Vérifier votre identité', v: 'Vous présentez votre pièce d’identité à OpenAI.', g: 'Le guide ouvre la page officielle de votre entreprise et signale les erreurs de saisie.' },
-  { t: 'Remplir et publier', v: 'Vous collez, vous contrôlez, vous publiez.', g: 'Votre logo et votre photo ressortent au bon format.' },
-  { t: 'Suivre les résultats', v: 'Vous regardez vos chiffres une fois par mois.', g: 'La formule pour Data Studio et les questions à poser sont prêtes.' },
+const FOURNISSEURS = [['hostinger', 'Hostinger'], ['ovh', 'OVHcloud'], ['ionos', 'IONOS'], ['gandi', 'Gandi'], ['infomaniak', 'Infomaniak'], ['cloudflare', 'Cloudflare'], ['godaddy', 'GoDaddy'], ['wix', 'Wix']]
+const P = '/images/vm/fiche/'
+
+const E: { t: string; v: string; g: string; d: React.ReactNode }[] = [
+  { t: 'Donner votre site', v: 'Une adresse à écrire.', g: 'Il prépare vos textes, vos liens et vos recherches.', d: <Champ /> },
+  {
+    t: 'Trouver votre fiche', v: 'Une recherche à coller dans ChatGPT.', g: 'Il dit quoi faire si elle existe, si elle manque ou si quelqu’un la gère déjà.',
+    d: <div className="fv-2"><p><Search /><span><Domaine /></span><Logo n="chatgpt" t={28} /></p><ul><li><i><Check /></i>Elle est dans la liste</li><li>Elle n’apparaît pas</li><li>Quelqu’un la gère déjà</li></ul></div>,
+  },
+  {
+    t: 'Prouver que vous êtes le propriétaire', v: 'Une ligne à ajouter chez votre fournisseur de domaine.', g: 'Il trouve ce fournisseur, ouvre sa page et vérifie que la ligne est visible.',
+    d: <ul className="fv-3">{FOURNISSEURS.map(([n, t]) => <li key={n}><Logo n={n} t={46} />{t}</li>)}</ul>,
+  },
+  {
+    t: 'Préparer les textes', v: 'Une relecture.', g: 'La demande est déjà écrite dans ChatGPT. Il range la réponse, case par case.',
+    d: <div className="fv-4"><p>Prépare les textes de ma fiche. N’invente rien.</p><dl><div><dt><Logo n="chatgpt" t={22} />Nom</dt><dd><Domaine /></dd></div><div><dt>Description</dt><dd>Ce que vous faites, pour qui et où, en 300 caractères.</dd></div><div><dt>Catégories</dt><dd>Trois, de la plus précise à la plus large.</dd></div></dl></div>,
+  },
+  {
+    t: 'Vérifier votre identité', v: 'Votre pièce d’identité, à présenter à OpenAI.', g: 'Il ouvre la page officielle de votre entreprise et signale les erreurs de saisie.',
+    d: <ul className="fv-5">{['Le nom écrit sur l’avis d’entreprise', 'La même adresse, le même numéro', 'Le compte qui a demandé la fiche'].map(x => <li key={x}><i><Check /></i>{x}</li>)}</ul>,
+  },
+  {
+    t: 'Remplir et publier', v: 'Coller, contrôler, publier.', g: 'Votre photo et votre logo ressortent au bon format.',
+    d: <div className="fv-6"><figure><span><Image quality={90} src={`${P}mains.webp`} alt="" width={1600} height={960} sizes="(max-width: 900px) 90vw, 50vw" /></span><figcaption>Couverture, 1&nbsp;200 × 400</figcaption></figure><figure><span className="fv-l" /><figcaption>Logo, 300 × 300</figcaption></figure></div>,
+  },
+  {
+    t: 'Suivre les résultats', v: 'Un contrôle par mois.', g: 'Il donne les chiffres à regarder, la formule pour Data Studio et les questions à poser.',
+    d: <ul className="fv-7"><li><Logo n="chatgpt" t={40} /><b>Mentions et clics</b><span>ChatGPT</span></li><li><Logo n="analytics" t={40} /><b>Visites venues des IA</b><span>Google Analytics</span></li><li><Logo n="datastudio" t={40} /><b>Chaque IA séparée</b><span>Data Studio</span></li></ul>,
+  },
 ]
 
-/** Sur ordinateur, l’écran du guide reste en place et change avec l’étape. Sur téléphone, les étapes glissent. */
+/** Sept grandes cartes : la suivante glisse sur la précédente. */
 export default function SeptEtapes() {
-  const [n, setN] = useState(0)
-  const liste = useRef<HTMLOListElement>(null)
-  useEffect(() => {
-    const li = [...(liste.current?.children ?? [])] as HTMLElement[]
-    let f = 0
-    const maj = () => {
-      f = 0
-      const l = liste.current
-      if (!l) return
-      // Téléphone : la carte la plus proche du bord gauche. Ordinateur : l’étape au milieu de l’écran.
-      const glisse = l.scrollWidth > l.clientWidth + 10
-      const d = li.map(e => { const r = e.getBoundingClientRect(); return glisse ? Math.abs(r.left - 20) : Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) })
-      setN(d.indexOf(Math.min(...d)))
-    }
-    const on = () => { f ||= requestAnimationFrame(maj) }
-    const l = liste.current
-    maj(); addEventListener('scroll', on, { passive: true }); l?.addEventListener('scroll', on, { passive: true })
-    return () => { removeEventListener('scroll', on); l?.removeEventListener('scroll', on); cancelAnimationFrame(f) }
-  }, [])
   return (
-    <div className="fe">
-      <ol ref={liste}>
-        {E.map((e, i) => (
-          <li key={e.t} data-on={i === n}>
-            <span className="fe-m"><Image quality={90} src={`/images/vm/guide/mobile-${i + 1}.webp`} alt="" width={780} height={1440} sizes="(max-width: 900px) 78vw, 1px" /></span>
-            <h3><span>{i + 1}</span>{e.t}</h3>
-            <dl><div><dt>Vous</dt><dd>{e.v}</dd></div><div><dt>Le guide</dt><dd>{e.g}</dd></div></dl>
-          </li>
-        ))}
-      </ol>
-      <p className="fe-c" aria-hidden="true">{n + 1} sur 7<i><b style={{ transform: `scaleX(${(n + 1) / 7})` }} /></i></p>
-      <div className="fe-e">
-        <div>
-          {E.map((e, i) => <Image key={e.t} quality={90} data-on={i === n} data-av={i < n} src={`/images/vm/guide/pc-${i + 1}.webp`} alt={i === n ? `Le guide à l’étape « ${e.t} »` : ''} width={2040} height={1275} sizes="(max-width: 900px) 1px, 60vw" />)}
-        </div>
-      </div>
-    </div>
+    <ol className="fd">
+      {E.map((e, i) => (
+        <li key={e.t} style={{ '--i': i } as React.CSSProperties}>
+          <div className="fd-t"><span>{i + 1}</span><h3>{e.t}</h3><dl><div><dt>Vous</dt><dd>{e.v}</dd></div><div><dt>Le guide</dt><dd>{e.g}</dd></div></dl></div>
+          <div className="fd-v">{e.d}</div>
+        </li>
+      ))}
+    </ol>
   )
 }
