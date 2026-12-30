@@ -186,18 +186,19 @@ export type VisitesReseaux = { linkedin: number; instagram: number; demandes: nu
 export async function getVisitesReseaux(jours: number): Promise<VisitesReseaux | null> {
   const token = await getAccessToken('https://www.googleapis.com/auth/analytics.readonly')
   if (!token) return null
-  const reseau = { filter: { fieldName: 'sessionSource', stringFilter: { matchType: 'PARTIAL_REGEXP', value: 'linkedin|lnkd|instagram|^ig$', caseSensitive: false } } }
+  const filtre = { filter: { fieldName: 'sessionSource', stringFilter: { matchType: 'PARTIAL_REGEXP', value: 'linkedin|lnkd|instagram|^ig$', caseSensitive: false } } }
   const dateRanges = [{ startDate: `${jours}daysAgo`, endDate: 'today' }]
   const [v, d] = await Promise.all([
-    ga4Report(token, { dateRanges, dimensions: [{ name: 'sessionSource' }, { name: 'sessionCampaignName' }], metrics: [{ name: 'sessions' }], dimensionFilter: reseau, limit: 500 }),
-    ga4Report(token, { dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { andGroup: { expressions: [reseau, { filter: { fieldName: 'eventName', stringFilter: { value: 'devis_submitted' } } }] } } }),
+    ga4Report(token, { dateRanges, dimensions: [{ name: 'sessionSource' }, { name: 'sessionCampaignName' }], metrics: [{ name: 'sessions' }], dimensionFilter: filtre, limit: 500 }),
+    ga4Report(token, { dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { andGroup: { expressions: [filtre, { filter: { fieldName: 'eventName', stringFilter: { value: 'devis_submitted' } } }] } } }),
   ])
   if (v.error) return null
   const r: VisitesReseaux = { linkedin: 0, instagram: 0, demandes: Number(d.rows?.[0]?.metricValues[0].value ?? 0), parPost: {} }
   for (const l of v.rows ?? []) {
     const [source, campagne] = (l.dimensionValues ?? []).map(x => x.value), n = Number(l.metricValues[0].value)
-    r[/linkedin|lnkd/i.test(source) ? 'linkedin' : 'instagram'] += n
-    if (campagne && !campagne.startsWith('(')) r.parPost[campagne] = (r.parPost[campagne] || 0) + n
+    const reseau = /linkedin|lnkd/i.test(source) ? 'linkedin' : 'instagram', k = `${reseau}:${campagne}`
+    r[reseau] += n
+    if (campagne && !campagne.startsWith('(')) r.parPost[k] = (r.parPost[k] || 0) + n
   }
   return r
 }

@@ -75,7 +75,9 @@ export function lireExportLinkedIn(feuilles: unknown[][][]): LigneExport[] | nul
 }
 
 /** Adresse du site à mettre dans un post : les visites venues de ce lien sont comptées pour ce post. */
-export const campagne = (p: SocialPost) => p.cle || p.id.slice(0, 8)
+/** post-07 pour li-07 et ig-07 : le même numéro sur les deux réseaux, départagés par utm_source. */
+export const campagne = (p: SocialPost) => p.cle?.replace(/^(li|ig)-/, 'post-') || p.id.slice(0, 8)
+export const cleVisites = (p: SocialPost) => `${p.plateforme}:${campagne(p)}`
 export function lienSuivi(p: SocialPost) {
   const base = p.lien && /^https?:\/\/([\w-]+\.)*vivesmedia\.com([/?#]|$)/.test(p.lien) ? p.lien : 'https://vivesmedia.com'
   const u = new URL(base)

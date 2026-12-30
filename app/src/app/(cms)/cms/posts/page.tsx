@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { socialMesuresService, socialPostsService } from '@/services/supabase.service'
 import type { SocialAbonnes, SocialMesure, SocialPlateforme, SocialPost } from '@/types'
-import { campagne, dernieres, engagement, interactions, lienSuivi, lireExportLinkedIn, retrouver, type Chiffre, type Compte, type LigneExport } from '@/lib/social-mesures'
+import { cleVisites, dernieres, engagement, interactions, lienSuivi, lireExportLinkedIn, retrouver, type Chiffre, type Compte, type LigneExport } from '@/lib/social-mesures'
 import { Btn, Champ, Chargement, Chiffres, Erreur, Etat, Infos, Ligne, Onglets, Tete, Vide, confirmer, ilYA, jour, message, moment, pluriel, toast } from '@/components/cms/ui'
 import { Retour } from '@/components/cms/contenu'
 
@@ -99,7 +99,7 @@ export default function PostsPage() {
             <select className="bo-in" aria-label="Classement" value={tri} onChange={e => setTri(e.target.value as Tri)}><option value="date">Du plus récent au plus ancien</option><option value="vues">Les plus vus</option><option value="interactions">Le plus d’interactions</option><option value="engagement">Interactions pour 100 vues</option></select></div>
           <div className="bo-liste">{liste.map(p => { const m = der.get(p.id); return (
             <Ligne key={p.id} onClick={() => aller(p.id)} titre={p.titre || 'Sans titre'} sous={`${ou(p)}, ${leJour(p)}`}
-              milieu={m ? `${pluriel(m.vues || 0, 'vue')}, ${pluriel(interactions(m), 'interaction')}` : 'Chiffres à relever'}
+              milieu={m ? `${pluriel(m.vues || 0, 'vue')}, ${pluriel(interactions(m), 'interaction')}${v?.parPost[cleVisites(p)] ? `, ${pluriel(v.parPost[cleVisites(p)], 'visite')}` : ''}` : 'Chiffres à relever'}
               etat={m && m.vues ? `${pct(engagement(m))} d’interactions` : ''}
               fin={<button type="button" onClick={() => aller(p.id)}>Détail</button>} />) })}</div>
         </section>
@@ -128,7 +128,7 @@ function Detail({ p, d, der, visites, retour, ouvrir, fini }: { p: SocialPost; d
   const [occupe, setOccupe] = useState(false)
   const jumeau = p.cle?.startsWith('li-') ? p.cle.replace('li-', 'ig-') : p.cle?.startsWith('ig-') ? p.cle.replace('ig-', 'li-') : null
   const autre = jumeau ? d.posts.find(x => x.cle === jumeau) : undefined, ma = autre && der.get(autre.id)
-  const max = Math.max(...vus.map(r => r.vues || 0), 1), lien = lienSuivi(p), n = visites?.parPost[campagne(p)] || 0
+  const max = Math.max(...vus.map(r => r.vues || 0), 1), lien = lienSuivi(p), n = visites?.parPost[cleVisites(p)] || 0
   const [avant, apres] = vus.slice(-2)
   const copier = () => navigator.clipboard.writeText(lien).then(() => toast.success('Lien copié.')).catch(() => toast.error('Le lien n’a pas pu être copié.'))
   const enregistrer = async (e: FormEvent) => {
@@ -153,7 +153,7 @@ function Detail({ p, d, der, visites, retour, ouvrir, fini }: { p: SocialPost; d
       </> : <Vide titre={paru(p) ? 'Les chiffres de ce post ne sont pas encore relevés.' : 'Ce post n’est pas encore publié.'} />}
       {autre && <section className="bo-section"><h2>Le même sujet sur {RESEAU[autre.plateforme]}</h2><div className="bo-liste"><Ligne onClick={() => ouvrir(autre.id)} titre={autre.titre} sous={leJour(autre)} milieu={ma ? `${pluriel(ma.vues || 0, 'vue')}, ${pluriel(interactions(ma), 'interaction')}` : paru(autre) ? 'Chiffres à relever' : 'Pas encore publié'} etat={ma?.vues ? `${pct(engagement(ma))} d’interactions` : ''} fin={<button type="button" onClick={() => ouvrir(autre.id)}>Détail</button>} /></div></section>}
       <section className="bo-section"><h2>{n ? `${pluriel(n, 'visite')} du site depuis ce post` : 'Compter les visites de ce post'}</h2>
-        <p className="bo-note">Une visite est rattachée à ce post seulement si ce lien y figure.</p>
+        <p className="bo-note">{p.lien.includes('utm_') ? 'Ce lien est dans le post : chaque visite venue de lui est comptée ici.' : 'Une visite est rattachée à ce post seulement si ce lien y figure.'}</p>
         <p className="bo-lien-suivi">{lien}</p><div className="bo-rang"><Btn v="contour" onClick={copier}>Copier le lien</Btn></div></section>
       {paru(p) && <section className="bo-section"><h2>Corriger les chiffres</h2>
         {!saisie ? <><p className="bo-note">Utile si un post manque dans le fichier de LinkedIn ou si le relevé Instagram est arrêté.</p><div className="bo-rang" style={{ marginTop: 18 }}><Btn v="contour" onClick={() => setSaisie(Object.fromEntries(ORDRE.map(k => [k, m?.[k] == null ? '' : String(m[k])])))}>Saisir les chiffres</Btn></div></>
