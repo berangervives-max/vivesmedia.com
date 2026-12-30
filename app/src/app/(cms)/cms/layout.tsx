@@ -18,7 +18,7 @@ const MENU: { label: string; court?: string; pages: [string, string][] }[] = [
   { label: 'Factures', pages: [['/cms/factures', 'Factures'], ['/cms/commandes', 'Paiements']] },
   { label: 'Emails', pages: [['/cms/suivi', 'Suivi'], ['/cms/programmes', 'Programmés'], ['/cms/campagnes', 'Campagnes'], ['/cms/newsletter', 'Abonnés']] },
   { label: 'Site', pages: [['/cms/realisations', 'Réalisations'], ['/cms/articles', 'Articles'], ['/cms/services', 'Offres'], ['/cms/temoignages', 'Témoignages'], ['/cms/social', 'Réseaux']] },
-  { label: 'Rapports', pages: [['/cms/stats', 'Activité'], ['/cms/trafic', 'Visites']] },
+  { label: 'Rapports', pages: [['/cms/stats', 'Activité'], ['/cms/trafic', 'Visites'], ['/cms/posts', 'Posts']] },
   { label: 'Réglages', pages: [['/cms/settings', 'Général'], ['/cms/automations', 'Automatisations'], ['/cms/securite', 'Sécurité']] },
 ]
 const BARRE = ['Aujourd’hui', 'Contacts', 'Demandes', 'Factures']

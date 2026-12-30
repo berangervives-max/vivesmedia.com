@@ -178,9 +178,30 @@ export interface SocialPost {
   date_prevue: string | null
   heure: string
   statut: SocialStatut
+  cle?: string | null
+  externe_id?: string | null
+  url_publiee?: string | null
   created_at: string
   updated_at: string
 }
+
+/** Totaux d'un post depuis sa publication, relevés un jour donné. */
+export interface SocialMesure {
+  id: string
+  post_id: string
+  releve_le: string
+  vues: number | null
+  portee: number | null
+  clics: number | null
+  reactions: number | null
+  commentaires: number | null
+  partages: number | null
+  enregistrements: number | null
+  abonnes: number | null
+  visites_profil: number | null
+  source: 'instagram' | 'export_linkedin' | 'saisie'
+}
+export interface SocialAbonnes { reseau: SocialPlateforme; releve_le: string; abonnes: number }
 
 export interface Newsletter {
   id: string

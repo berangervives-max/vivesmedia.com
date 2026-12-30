@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase'
 import { submitGoogle } from '@/lib/indexing'
 import { lienGuide, OFFRE_GUIDE, verifierCommande } from '@/lib/guide'
 import { envoyerDus, lireReglages } from '@/lib/prospection'
+import { relever } from '@/lib/instagram'
 import { ADMIN, sendGuideBilan, sendGuideReprise, sendFollowup, sendTestimonialRequest, sendOverdueAlert, sendRevenueReport } from '@/services/email.service'
 
 // ── Moteur d'automatisations ──────────────────────────────────────────────
@@ -328,6 +329,22 @@ export const AUTOMATIONS: Automation[] = [
       await mailAdmin('Tes posts réseaux de la semaine', wrap('À publier cette semaine',
         `<p style="font-size:13px;color:#374151;margin:0 0 8px">3 posts prêts à copier-coller (aussi déposés dans l'onglet <b>À valider</b>). Adapte si tu veux, ajoute ton visuel, et publie. <b>Rien n'est posté automatiquement.</b></p>${blocks.join('')}<p style="font-size:11px;color:#9CA3AF;margin-top:10px">Astuce : LinkedIn le mardi/jeudi 8-9h, Instagram le soir 18-20h convertissent le mieux.</p>`))
       return { count: 1, payload: { posts: blocks.length } }
+    },
+  },
+
+  {
+    id: 'instagram_releve', onglet: 'Marketing', cible: 'Réseaux', cadence: 'quotidien',
+    label: 'Relevé des posts Instagram',
+    desc: 'Chaque matin : lit les vues, réactions, partages et enregistrements de vos posts et stories, et les range dans « Posts ». Ne publie rien. Sans effet tant que le compte n\'est pas relié.',
+    run: async ({ sb, mailAdmin }) => {
+      try {
+        const r = await relever(sb)
+        return r ? { count: r.posts, payload: r } : { count: 0 }
+      } catch (e) {
+        const texte = e instanceof Error ? e.message : 'Relevé impossible.'
+        if (!(e as { deja?: boolean }).deja) await mailAdmin('Instagram : le relevé des posts est arrêté', wrap('Relevé Instagram arrêté', `<p>${escHtml(texte)}</p>${ctaBtn('Relier le compte', '/cms/posts')}`))
+        return { count: 0, payload: { erreur: texte } }
+      }
     },
   },
 

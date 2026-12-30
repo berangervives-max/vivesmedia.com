@@ -1,5 +1,5 @@
 import { createClient, createServiceClient } from '@/lib/supabase'
-import type { Client, Devis, Facture, Commande, Article, Service, Temoignage, Newsletter, Lead, Realisation, SocialPost, Proposal } from '@/types'
+import type { Client, Devis, Facture, Commande, Article, Service, Temoignage, Newsletter, Lead, Realisation, SocialPost, SocialMesure, SocialAbonnes, Proposal } from '@/types'
 import type { RealisationData } from '@/data/realisations-data'
 
 // ── PROPOSITIONS À VALIDER (cockpit) ────────────────────────────
@@ -46,6 +46,33 @@ export const socialPostsService = {
   async delete(id: string) {
     const sb = createClient()
     const { error } = await sb.from('social_posts').delete().eq('id', id)
+    if (error) throw error
+  },
+}
+
+export const socialMesuresService = {
+  async getAll() {
+    const sb = createClient()
+    let tout: SocialMesure[] = []
+    for (let de = 0; ; de += 1000) {
+      const { data, error } = await sb.from('social_mesures').select('*').order('releve_le', { ascending: true }).order('id', { ascending: true }).range(de, de + 999)
+      if (error) throw error
+      tout = tout.concat((data || []) as SocialMesure[])
+      if (!data || data.length < 1000) break
+    }
+    return tout
+  },
+  async enregistrer(lignes: Omit<SocialMesure, 'id'>[]) {
+    const { error } = await createClient().from('social_mesures').upsert(lignes, { onConflict: 'post_id,releve_le' })
+    if (error) throw error
+  },
+  async abonnes() {
+    const { data, error } = await createClient().from('social_abonnes').select('*').order('releve_le', { ascending: true })
+    if (error) throw error
+    return data as SocialAbonnes[]
+  },
+  async noterAbonnes(l: SocialAbonnes) {
+    const { error } = await createClient().from('social_abonnes').upsert(l, { onConflict: 'reseau,releve_le' })
     if (error) throw error
   },
 }
