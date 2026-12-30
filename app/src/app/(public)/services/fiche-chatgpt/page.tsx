@@ -21,14 +21,14 @@ export const metadata: Metadata = {
   alternates: { canonical: URL_PAGE },
 }
 
-const GUIDE = ['Les sept étapes, avec les écrans à reconnaître', 'Vos textes et vos liens préparés à partir de votre site', 'Les réponses du formulaire de vérification, prêtes à copier', 'Votre logo et votre photo mis au bon format', 'La formule Data Studio pour suivre les visites venues des IA', 'Un fichier à télécharger et à garder']
-const FAITE = ['La recherche et la demande de votre fiche', 'La ligne à ajouter chez votre fournisseur de domaine', 'Vos textes, écrits puis validés par vous', 'Votre logo et votre photo de couverture', 'Le contrôle avant publication et le réglage de l’assistant']
+const GUIDE = ['Les sept étapes, avec les écrans à reconnaître', 'Vos textes et vos liens préparés à partir de votre site', 'Les réponses du formulaire de vérification, prêtes à copier', 'Vos photos mises au bon format, prêtes à envoyer', 'La formule Data Studio pour suivre les visites venues des IA', 'Un fichier à télécharger et à garder']
+const FAITE = ['La recherche et la demande de votre fiche', 'La ligne à ajouter chez votre fournisseur de domaine', 'Vos textes, écrits puis validés par vous', 'Vos trois photos, mises au bon format', 'Le contrôle avant publication et le réglage de l’assistant']
 
 const FAQ = [
   { q: 'Mon activité est-elle acceptée ?', a: 'Les boutiques en ligne et les services à distance le sont en France. Pour un commerce qui reçoit du public, seules certaines fiches peuvent être gérées. Vérifiez avant d’acheter : cherchez votre entreprise sur chatgpt.com/business-hub, c’est gratuit.' },
   { q: 'La fiche est-elle payante chez OpenAI ?', a: 'Non. Vous payez le guide ou mon travail, jamais la fiche.' },
   { q: 'ChatGPT va-t-il recommander mon entreprise ?', a: 'Personne ne peut le promettre, et OpenAI le dit clairement. La fiche sert à montrer des informations justes, et à voir combien de fois votre entreprise est mentionnée.' },
-  { q: 'Que dois-je faire moi-même dans tous les cas ?', a: 'La vérification d’identité. OpenAI demande la pièce d’identité d’une personne autorisée, parfois avec un selfie. Je ne peux pas la faire à votre place.' },
+  { q: 'Que dois-je faire moi-même dans tous les cas ?', a: 'La vérification de l’entreprise. OpenAI demande un justificatif, comme le Kbis, et parfois une pièce d’identité avec un selfie. Je ne peux pas la faire à votre place.' },
   { q: 'Faut-il savoir modifier un site ?', a: 'Non. Votre site ne change pas. Il y a une ligne à ajouter dans les réglages de votre nom de domaine. Si quelqu’un d’autre les gère, le guide écrit le message à lui envoyer.' },
   { q: 'Puis-je supprimer la fiche ensuite ?', a: 'Non, une fiche publiée ne peut plus être supprimée. C’est pourquoi le guide fait un contrôle complet avant la publication.' },
   { q: 'Comment vais-je recevoir le guide ?', a: 'Il s’ouvre juste après le paiement, et le lien arrive par email. Il fonctionne dans votre navigateur, sans compte à créer.' },
