@@ -55,7 +55,7 @@ export async function sendLeadConfirmation(lead: { email: string; source?: strin
 }
 
 /** Juste après un paiement : confirmation au client, alerte à Béranger. */
-export async function sendCommandePayee(c: { nom: string; email: string; offre: string; montant: number; mensuel: boolean; telephone?: string; entreprise?: string; site?: string; factureCreee: boolean; guide?: string }) {
+export async function sendCommandePayee(c: { nom: string; email: string; offre: string; montant: number; mensuel: boolean; telephone?: string; entreprise?: string; site?: string; factureCreee: boolean; guides?: { nom: string; ou: string; lien: string }[] }) {
   const prix = `${c.montant.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €${c.mensuel ? ' par mois' : ''}`
   await Promise.all([
     send(ADMIN, `Paiement reçu : ${c.offre}, ${prix}`, gabarit({
@@ -63,10 +63,15 @@ export async function sendCommandePayee(c: { nom: string; email: string; offre: 
       corps: fiche([['Offre', c.offre], ['Montant', prix], ['Email', c.email], ['Téléphone', c.telephone], ['Entreprise', c.entreprise], ['Site actuel', c.site]])
         + paragraphe(c.factureCreee ? 'La facture est créée dans Abby.' : '<b>La facture n’a pas été créée dans Abby.</b> Elle est à faire à la main.') + bouton('Voir la commande', `${SITE}/cms/commandes`),
     }), { from: 'vivesmedia.com <contact@vivesmedia.com>', replyTo: c.email }),
-    c.guide ? send(c.email, 'Votre guide : votre fiche dans ChatGPT', gabarit({
-      titre: `${c.nom ? `${esc(prenom(c.nom))}, votre` : 'Votre'} guide est prêt`, apercu: 'Le lien pour l’ouvrir et le télécharger.',
-      corps: paragraphe('Merci pour votre achat. Ouvrez le guide avec le même navigateur que votre compte ChatGPT : vos réponses y restent enregistrées.')
-        + bouton('Ouvrir mon guide', c.guide) + paragraphe(`<a href="${c.guide}&telecharger=1" style="color:#141414">Télécharger le guide</a> pour le garder sur votre ordinateur. Ce lien est personnel : gardez cet email.`)
+    c.guides?.length ? send(c.email, c.guides.length > 1 ? 'Vos quatre guides sont prêts' : `Votre guide : ${c.guides[0].nom}`, gabarit({
+      titre: c.guides.length > 1 ? `${c.nom ? `${esc(prenom(c.nom))}, vos` : 'Vos'} guides sont prêts` : `${c.nom ? `${esc(prenom(c.nom))}, votre` : 'Votre'} guide est prêt`,
+      apercu: c.guides.length > 1 ? 'Les liens pour les ouvrir et les télécharger.' : 'Le lien pour l’ouvrir et le télécharger.',
+      corps: (c.guides.length > 1
+        ? paragraphe('Merci pour votre achat. Commencez par vos deux fiches : elles sont gratuites. Les publicités viennent ensuite.')
+          + c.guides.map(g => paragraphe(`<b>${esc(g.nom)}</b><br/><a href="${g.lien}" style="color:#141414">Ouvrir le guide</a> &nbsp; <a href="${g.lien}&telecharger=1" style="color:#141414">Le télécharger</a>`)).join('')
+          + paragraphe('Vos réponses restent enregistrées dans le navigateur où vous ouvrez chaque guide. Ces liens sont personnels : gardez cet email.')
+        : paragraphe(`Merci pour votre achat. ${esc(c.guides[0].ou)} Vos réponses y restent enregistrées.`)
+          + bouton('Ouvrir mon guide', c.guides[0].lien) + paragraphe(`<a href="${c.guides[0].lien}&telecharger=1" style="color:#141414">Télécharger le guide</a> pour le garder sur votre ordinateur. Ce lien est personnel : gardez cet email.`))
         + fiche([['Offre', c.offre], ['Montant', prix]]) + paragraphe('Votre facture vous est envoyée à part. Vous êtes bloqué à une étape ? Répondez à cet email.'),
     })) : send(c.email, 'Votre paiement est confirmé', gabarit({
       titre: `Merci${c.nom ? ` ${esc(prenom(c.nom))}` : ''}, c’est confirmé`, apercu: `${c.offre}, ${prix}`,

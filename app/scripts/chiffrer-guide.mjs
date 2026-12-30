@@ -13,4 +13,4 @@ const k = Buffer.from(hkdfSync('sha256', diffieHellman({ privateKey: e.privateKe
 const iv = randomBytes(12)
 const c = createCipheriv('aes-256-gcm', k, iv)
 const d = Buffer.concat([c.update(gzipSync(readFileSync(fichier), { level: 9 })), c.final()])
-writeFileSync(sortie, `// Guide « fiche d’entreprise ChatGPT », chiffré. Fabriqué par scripts/chiffrer-guide.mjs.\nexport const GUIDE_CHIFFRE = '${Buffer.concat([eph, iv, c.getAuthTag(), d]).toString('base64')}'\n`)
+writeFileSync(sortie, `// Guide vendu, chiffré. Fabriqué par scripts/chiffrer-guide.mjs.\nexport const GUIDE_CHIFFRE = '${Buffer.concat([eph, iv, c.getAuthTag(), d]).toString('base64')}'\n`)

@@ -88,3 +88,7 @@
 @media (min-width: 600px) and (max-width: 900px) { .fd > li { height: 680px; } .fv-6 .fv-l { width: 160px; } .fv-6 figure + figure { grid-template-columns: auto 1fr; } }
 @media (max-width: 900px) and (max-height: 700px) { .fd > li { position: static; height: auto; } }
 @media (min-width: 901px) and (max-height: 640px) { .fd > li { position: static; } }
+
+/* Page de remerciement : les quatre guides du pack */
+.fm-g { border-bottom: 1px solid #3d3d3a; max-width: 600px; } .fm-g li { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 14px; align-items: center; border-top: 1px solid #3d3d3a; padding: 12px 0; font-size: 18px; line-height: 1.25; } .fm-g img[src*=chatgpt] { filter: invert(1); } .fm-g b { font-weight: 600; } .fm-g .vm-btn { min-height: 48px; padding: 8px 20px; } .fm-t .fm-g a:not(.vm-btn) { display: grid; place-items: center; width: 48px; height: 48px; } .fm-g svg { width: 20px; }
+@media (max-width: 420px) { .fm-g li { gap: 10px; font-size: 16.5px; } .fm-g .vm-btn { padding: 8px 14px; } }

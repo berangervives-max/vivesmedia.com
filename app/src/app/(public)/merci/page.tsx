@@ -4,7 +4,8 @@ import { ArrowRight, Download } from 'lucide-react'
 import '../services/fiche-chatgpt/fiche.css'
 import TrackView from '@/components/analytics/TrackView'
 import Fiche from '@/components/fiche/Fiche'
-import { lienGuide, OFFRE_GUIDE, verifierCommande, type Acces } from '@/lib/guide'
+import { Logo } from '@/components/fiche/Logo'
+import { GUIDES, guidesDe, lienGuide, verifierCommande, type Acces } from '@/lib/guide'
 
 export const metadata: Metadata = {
   title: 'Merci pour votre commande',
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 }
 
 const TEXTES = {
-  ouvert: ['Votre guide est prêt', 'Ouvrez-le avec le navigateur où vous utilisez ChatGPT. Vos réponses y restent enregistrées : vous pouvez vous arrêter et reprendre.'],
+  ouvert: ['Votre guide est prêt', 'Vos réponses restent enregistrées dans le navigateur : vous pouvez vous arrêter et reprendre.'],
   attente: ['Votre paiement est en cours', 'Votre banque n’a pas encore confirmé. Dès que c’est fait, le lien du guide arrive par email. Vous pouvez aussi recharger cette page.'],
   refuse: ['Ce lien n’ouvre pas le guide', 'La commande est introuvable, non payée ou remboursée. Ouvrez le lien reçu par email. S’il ne marche pas, écrivez-moi avec la date de votre achat.'],
   panne: ['Le guide ne s’ouvre pas pour l’instant', 'Votre commande n’est pas en cause. Réessayez dans quelques minutes avec le lien reçu par email.'],
@@ -24,21 +25,24 @@ async function MerciGuide({ session, etat }: { session?: string; etat?: string }
   if (session) try { acces = await verifierCommande(session) } catch (err) { console.error('[merci]', err); acces = { etat: 'panne' } }
   const [titre, texte] = TEXTES[acces.etat]
   const ouvert = acces.etat === 'ouvert' ? acces : null
+  const pack = ouvert && ouvert.guides.length > 1
+  const cle = ouvert?.guides[0] ?? 'fiche-chatgpt'
   const nom = ouvert?.site || 'Votre entreprise'
   return (
     <div className="fm">
-      {ouvert && <TrackView event="checkout_completed" props={{ offer: OFFRE_GUIDE }} />}
+      {ouvert && <TrackView event="checkout_completed" props={{ offer: ouvert.offre }} />}
       <div className="vm-w">
         <div className="fm-t">
-          <h1>{titre}</h1>
-          <p>{texte}</p>
-          <div className="vm-cta">
+          <h1>{pack ? 'Vos quatre guides sont prêts' : titre}</h1>
+          <p>{pack ? 'Commencez par vos deux fiches : elles sont gratuites. Les publicités viennent ensuite.' : ouvert ? `${GUIDES[cle].ou} ${texte}` : texte}</p>
+          {pack && session && <ul className="fm-g">{ouvert.guides.map(g => <li key={g}><Logo n={GUIDES[g].logo} t={26} /><b>{GUIDES[g].nom}</b><a href={lienGuide('', session, true, g)} download aria-label={`Télécharger le guide ${GUIDES[g].nom}`}><Download aria-hidden /></a><a href={lienGuide('', session, false, g)} className="vm-btn fo-o">Ouvrir</a></li>)}</ul>}
+          {!pack && <div className="vm-cta">
             {ouvert && session ? <>
-              <a href={lienGuide('', session)} className="vm-btn fo-o">Ouvrir mon guide <ArrowRight aria-hidden /></a>
-              <a href={lienGuide('', session, true)} className="vm-btn vm-btn-l" download>Télécharger le guide <Download aria-hidden /></a>
+              <a href={lienGuide('', session, false, cle)} className="vm-btn fo-o">Ouvrir mon guide <ArrowRight aria-hidden /></a>
+              <a href={lienGuide('', session, true, cle)} className="vm-btn vm-btn-l" download>Télécharger le guide <Download aria-hidden /></a>
             </> : <a href="mailto:contact@vivesmedia.com" className="vm-btn fo-o">Écrire à vivesmedia.com</a>}
-          </div>
-          {ouvert && <small>{ouvert.email && <>Le lien part aussi à {ouvert.email}. </>}Bloqué à une étape&nbsp;? <a href="mailto:contact@vivesmedia.com">contact@vivesmedia.com</a></small>}
+          </div>}
+          {ouvert && <small>{ouvert.email && <>{pack ? 'Les liens partent' : 'Le lien part'} aussi à {ouvert.email}. </>}Bloqué à une étape&nbsp;? <a href="mailto:contact@vivesmedia.com">contact@vivesmedia.com</a></small>}
         </div>
         <div className="fm-v" aria-hidden="true"><div><Fiche nom={nom} site={ouvert?.site || 'exemple.fr'} texte="Ce que vous faites, pour qui et où." themes={['Votre métier', 'Votre zone']} /></div></div>
       </div>
@@ -48,7 +52,7 @@ async function MerciGuide({ session, etat }: { session?: string; etat?: string }
 
 export default async function MerciPage({ searchParams }: { searchParams: Promise<{ offer?: string; session_id?: string; etat?: string }> }) {
   const { offer, session_id, etat } = await searchParams
-  if (offer === OFFRE_GUIDE) return <MerciGuide session={session_id} etat={etat} />
+  if (guidesDe(offer).length) return <MerciGuide session={session_id} etat={etat} />
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center pt-20 pb-20">
