@@ -8,7 +8,7 @@ import { track } from '@/lib/analytics'
 const ATTENTE = 6000
 const VUES = ['Site internet', 'Fiche ChatGPT']
 
-/** Ouverture en deux écrans : l’accueil, puis la fiche d’entreprise dans ChatGPT, qui arrive en glissant vers la droite.
+/** Ouverture en deux écrans : l’accueil, puis la fiche d’entreprise dans ChatGPT. Un volet passe de gauche à droite et l’écran du site se retourne : son verso est la fiche.
  *  Le passage se fait une seule fois. Il est annulé dès que le visiteur défile, clique ou écrit. */
 export default function Bandeau({ children }: { children: React.ReactNode }) {
   const [vue, setVue] = useState(0)
@@ -41,6 +41,7 @@ export default function Bandeau({ children }: { children: React.ReactNode }) {
   return (
     <section className="he" ref={ref} data-vue={vue}>
       <div className="he-v" inert={vue !== 0}>{children}</div>
+      <i className="he-w" aria-hidden="true" />
       <div className="he-v he-2" inert={vue !== 1}>
         <div className="he-g">
           <div className="he-t">
