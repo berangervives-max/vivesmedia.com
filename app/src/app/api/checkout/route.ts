@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { getBuyableOffer } from '@/lib/checkout-catalog'
+import { guidesDe } from '@/lib/guide'
 
 // Crée une session Stripe Checkout pour une offre packagée (achat direct).
 // Le prix vient du catalogue serveur (non falsifiable). Le webhook
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
     const site = String(saisi ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#].*$/, '')
     const siteValide = site.length <= 120 && /^[a-z0-9àâçéèêëîïôûùüÿœæ-]+(\.[a-z0-9-]+)+$/.test(site) ? site : ''
     // Le guide est remis tout de suite : aucun renseignement en plus de l'email.
-    const guide = item.slug === 'guide-fiche-chatgpt'
+    const guides = guidesDe(item.slug).length
 
     const session = await stripe.checkout.sessions.create({
       mode: item.mode,
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
       billing_address_collection: 'auto',
       // Capté une fois pour toutes à l'achat : évite de devoir recontacter le client
       // juste pour récupérer son téléphone, le nom de son entreprise ou son site actuel.
-      ...(guide ? { custom_text: { submit: { message: 'Le guide s’ouvre juste après le paiement. Le lien arrive aussi par email.' } } } : { phone_number_collection: { enabled: true }, custom_fields: [
+      ...(guides ? { custom_text: { submit: { message: guides > 1 ? 'Les quatre guides s’ouvrent juste après le paiement. Les liens arrivent aussi par email.' : 'Le guide s’ouvre juste après le paiement. Le lien arrive aussi par email.' } } } : { phone_number_collection: { enabled: true }, custom_fields: [
         {
           key: 'entreprise',
           label: { type: 'custom' as const, custom: 'Nom de votre entreprise' },

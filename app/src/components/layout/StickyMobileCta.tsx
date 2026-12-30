@@ -35,6 +35,12 @@ export default function StickyMobileCta() {
     </div>
   )
 
+  if (pathname === '/services/guides') return (
+    <div className="vm-barre" data-on={show} inert={!show} style={{ gridTemplateColumns: '1fr' }}>
+      <a href="#offres" className="vm-btn">Les quatre guides à 149&nbsp;€</a>
+    </div>
+  )
+
   return (
     <div className="vm-barre" data-on={show} inert={!show}>
       <Link href="/contact" className="vm-btn" onClick={() => track('cta_clicked', { location: 'sticky_mobile', label: 'Devis gratuit', destination: '/contact' })}>Devis gratuit</Link>

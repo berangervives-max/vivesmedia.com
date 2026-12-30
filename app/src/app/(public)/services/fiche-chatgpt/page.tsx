@@ -99,7 +99,7 @@ export default function FicheChatgptPage() {
             <Paiement />
             <small>Je vous écris sous 24&nbsp;h, du lundi au vendredi. Si votre activité n’est pas acceptée par OpenAI, je vous rembourse.</small>
           </article>
-          <p className="fo-n">Facture envoyée par email. TVA non applicable, article 293&nbsp;B du CGI. Vous recevez du public à une adresse&nbsp;? <a href="https://chatgpt.com/business-hub/" target="_blank" rel="noopener">Cherchez votre fiche dans ChatGPT</a> avant d’acheter. vivesmedia.com est indépendant d’OpenAI.</p>
+          <p className="fo-n">Facture envoyée par email. TVA non applicable, article 293&nbsp;B du CGI. Vous recevez du public à une adresse&nbsp;? <a href="https://chatgpt.com/business-hub/" target="_blank" rel="noopener">Cherchez votre fiche dans ChatGPT</a> avant d’acheter. Il existe aussi <a href="/services/guides">trois autres guides, pour Google et la publicité</a>. vivesmedia.com est indépendant d’OpenAI.</p>
         </Arrivee>
       </section>
 
