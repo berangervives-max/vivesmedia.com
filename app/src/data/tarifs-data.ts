@@ -82,14 +82,6 @@ export const tarifsFaq: { q: string; a: string }[] = [
     a: "Non. Le prix de création est tout compris et annoncé d’avance. Les abonnements (suivi Google et IA, maintenance) sont facultatifs.",
   },
   {
-    q: 'Quelle est la différence de prix entre un site vitrine et un site e-commerce ?',
-    a: "Un site vitrine (1 800€) sert à présenter une activité sur cinq pages. Un site e-commerce (3 840€) ajoute une boutique en ligne complète : paiement, stocks et suivi des commandes.",
-  },
-  {
-    q: 'Combien coûte le référencement (SEO) chaque mois ?',
-    a: "Le suivi Google et IA est à 490€/mois : une page reprise ou créée, vingt recherches et vingt questions aux IA suivies, un rapport. Pour agir une seule fois, la reprise de 10 pages est à 1 490€.",
-  },
-  {
     q: 'Le diagnostic est-il remboursé ?',
     a: "Il est déduit. Les 490€ sont retirés du prix de la mission suivante si vous la commandez dans les 60 jours.",
   },

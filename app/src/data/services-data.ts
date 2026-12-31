@@ -245,6 +245,7 @@ export const SERVICES_DATA: ServiceData[] = [
     faq: [
       { q: 'Pourquoi ne pas le faire moi-même avec Wix ?', a: 'C’est possible, si vous avez le temps d’apprendre l’outil, d’écrire les textes et de travailler le référencement. Je m’occupe des trois en environ trois semaines.' },
       { q: '1 800 €, est-ce cher pour un site vitrine ?', a: 'Le prix comprend le dessin, les textes relus, le référencement local, la première année d’hébergement et la formation. Vous pouvez aussi payer 89 €/mois.' },
+      { q: 'Mon site sera-t-il visible sur Google ?', a: 'Il est livré avec les bases du référencement : structure, vitesse, titres et données lues par Google. Gagner des places sur des recherches disputées demande un travail régulier, proposé à part.' },
       { q: 'Est-ce que 5 pages c’est suffisant ?', a: "Pour la grande majorité des artisans et TPE, oui. Si vous avez besoin de plus, on peut ajouter des pages à partir de 150€ supplémentaire." },
       { q: 'L’hébergement est vraiment offert ?', a: 'Oui, la première année. Ensuite, vous gardez mon hébergement pour environ 120 €/an, ou vous partez où vous voulez.' },
       { q: 'Je fournis quoi de mon côté ?', a: "Vos textes (je peux vous aider à les rédiger), vos photos ou votre logo. Pour les photos, je peux vous recommander des alternatives IA professionnelles." },

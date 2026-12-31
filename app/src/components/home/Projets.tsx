@@ -19,14 +19,6 @@ const PROJETS: { slug: string; nom: string[]; statut: string; texte: string; fon
     faits: [['6 disciplines', 'une page pour chacune, du running au yoga'], ['3 profils', 'pour savoir par où commencer'], ['Essai offert', 'visible dès l’arrivée sur le site']],
     couleurs: ['#000000', '#151515', '#7F7C81', '#F9F9F9'], pc: `${E}cadence.webp`, mobile: `${E}cadence-mobile.webp`,
     a: [[`${D}ca-1.webp`, 1400, 776], [`${D}ca-2.webp`, 1400, 1219], [`${D}ca-3.webp`, 1400, 516]], b: [[`${D}ca-4.webp`, 900, 1246]] },
-  { slug: 'marine-caro', nom: ['Marine', 'Caro'], statut: 'Concept', texte: 'Une architecte en Provence, présentée comme une revue d’architecture.', fond: '#10141b',
-    faits: [['3 entrées', 'construire, rénover, restaurer'], ['Les photos', 'donnent la couleur, le site reste neutre'], ['Une demande', 'déjà triée quand elle arrive']],
-    couleurs: ['#000000', '#707070', '#F6F6F1', '#FFFFFF'], pc: `${E}marine.webp`, mobile: `${E}marine-mobile.webp`,
-    a: [[`${D}ma-3.webp`, 1400, 852], [`${D}ma-2.webp`, 1400, 1045], [`${D}ma-4.webp`, 1400, 619]], b: [[`${D}ma-1.webp`, 890, 981], [`${D}ma-5.webp`, 790, 674]] },
-  { slug: 'sesame-informatique', nom: ['Sésame', 'Informatique'], statut: 'Concept', texte: 'Un logiciel de gestion pour les négociants, compris en quelques secondes.', fond: '#0c2230',
-    faits: [['8 modules', 'réunis dans une seule grille'], ['Par métier', 'une page pour l’électricité, le bois, le sanitaire, le carrelage'], ['Une démo', 'à réserver depuis chaque écran']],
-    couleurs: ['#0F2C3C', '#2563EB', '#F7F7F7', '#FFFFFF'], pc: `${E}sesame.webp`, mobile: `${E}sesame-mobile.webp`,
-    a: [[`${D}se-1.webp`, 1800, 1040], [`${D}se-4.webp`, 1184, 950]], b: [[`${D}se-2.webp`, 1000, 1205]] },
 ]
 const V = ({ v, sizes }: { v: Vue; sizes: string }) => <span className="st-v"><Image src={v[0]} alt="" width={v[1]} height={v[2]} sizes={sizes} quality={90} /></span>
 

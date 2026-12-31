@@ -132,7 +132,7 @@ export default async function RealisationPage({ params }: { params: Promise<{ sl
           {next.heroImage && <img src={next.heroImage} alt="" loading="lazy" />}
         </div></Link>
       )}
-      <CtaSection />
+      <CtaSection sansPhoto />
     </>
   )
 }

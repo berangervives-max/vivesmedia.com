@@ -33,7 +33,7 @@ export default async function RealisationsPage() {
     <>
       <Ouverture titre="Entrez dans les projets" texte="Des sites livrés à des clients, et des concepts imaginés pour montrer ce que je ferais dans votre métier." />
       <RealisationsBrowser projects={projets} />
-      <CtaSection />
+      <CtaSection sansPhoto />
     </>
   )
 }

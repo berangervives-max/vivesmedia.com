@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import Ouverture from '@/components/home/Ouverture'
 import Projets from '@/components/home/Projets'
 import Resultats from '@/components/home/Resultats'
 import Pile from '@/components/home/Pile'
-import Manifeste from '@/components/home/Manifeste'
 import Besoins from '@/components/home/Besoins'
-import Delais from '@/components/home/Delais'
-import PrixSection from '@/components/home/PrixSection'
 import FaqSection from '@/components/home/FaqSection'
 import CtaSection from '@/components/home/CtaSection'
 import { getOffres } from '@/components/vm/offres'
@@ -31,9 +30,7 @@ export default async function HomePage() {
         <Resultats />
         <Projets />
       </Pile>
-      <Manifeste />
-      <Delais />
-      <PrixSection offres={offres} />
+      <p className="pj-x vm-w"><Link href="/realisations" className="vm-btn vm-btn-l">Voir tous les projets <ArrowRight aria-hidden /></Link></p>
       <FaqSection />
       <CtaSection />
     </>

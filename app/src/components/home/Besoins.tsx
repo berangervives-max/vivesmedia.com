@@ -1,16 +1,16 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import Arrivee from '@/components/vm/Arrivee'
-import { Eventail, Priorites, Recherche, Suivi } from '@/components/vm/Visuels'
+import { Eventail } from '@/components/vm/Visuels'
 import { net } from '@/components/vm/texte'
 import { avecPrixDuJour, BESOINS } from '@/data/offres-data'
 
-/** Quatre situations, trois offres au plus. Le reste est sur /services. */
-const CARTES = [
+/** Quatre situations, trois offres au plus, une seule image. Le reste est sur /services. */
+const CARTES: { id: string; visuel?: React.ReactNode; offres: string[] }[] = [
   { id: 'site', visuel: <Eventail />, offres: ['site-vitrine', 'site-catalogue', 'site-ecommerce'] },
-  { id: 'commencer', visuel: <Priorites />, offres: ['diagnostic'] },
-  { id: 'trouve', visuel: <Recherche />, offres: ['reprise-de-pages', 'seo', 'fiches'] },
-  { id: 'automatiser', visuel: <Suivi />, offres: ['parcours-email', 'crm-automatisation', 'tableau-de-bord'] },
+  { id: 'commencer', offres: ['diagnostic'] },
+  { id: 'trouve', offres: ['reprise-de-pages', 'seo', 'fiches'] },
+  { id: 'automatiser', offres: ['parcours-email', 'crm-automatisation', 'tableau-de-bord'] },
 ]
 
 export default function Besoins({ offres }: { offres: { slug: string; prix: string }[] }) {
@@ -27,7 +27,7 @@ export default function Besoins({ offres }: { offres: { slug: string; prix: stri
               <p>{net(b.texte)}</p>
               <ul>{b.offres.filter(o => c.offres.includes(o.id)).map(o => <li key={o.id}><Link href={o.href}><b>{net(o.nom)}<small>{net(o.delai)}</small></b><span>{net(o.prix)}</span><ArrowRight aria-hidden /></Link></li>)}</ul>
             </div>
-            <div className="be-v">{c.visuel}</div>
+            {c.visuel && <div className="be-v">{c.visuel}</div>}
           </Arrivee>
         )
       })}

@@ -104,7 +104,7 @@ export default function FicheChatgptPage() {
       </section>
 
       <Questions titre="Avant d’acheter" items={FAQ} gris={false} />
-      <CtaSection titre="Une question sur votre fiche ?" />
+      <CtaSection sansPhoto titre="Une question sur votre fiche ?" />
     </Page>
   )
 }

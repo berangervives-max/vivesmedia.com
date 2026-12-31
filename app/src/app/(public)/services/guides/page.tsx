@@ -92,7 +92,7 @@ export default function GuidesPage() {
       </section>
 
       <Questions titre="Avant d’acheter" items={FAQ} gris={false} />
-      <CtaSection titre="Une question sur les guides ?" />
+      <CtaSection sansPhoto titre="Une question sur les guides ?" />
     </Page>
   )
 }

@@ -144,12 +144,12 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       {suite.length > 0 && (
         <section className="vm-s">
           <div className="vm-w">
-            <div className="vm-tete"><h2>Et ensuite&nbsp;?</h2><p>Rien d’obligatoire. Ce que mes clients peuvent ajouter après cette étape.</p></div>
+            <div className="vm-tete"><h2>Et ensuite&nbsp;?</h2><p>Rien d’obligatoire, seulement si vous en avez besoin.</p></div>
             <ul className="vm-liste ta">{suite.map(o => <li key={o.id}><Link href={o.href}><b>{net(o.nom)}</b><span>{net(o.recoit)}</span><strong>{net(o.prix)}</strong><ArrowRight aria-hidden /></Link></li>)}</ul>
           </div>
         </section>
       )}
-      <CtaSection titre={s.slug.startsWith('site-') || s.slug === 'maintenance' ? undefined : 'Parlons de votre projet'} />
+      <CtaSection sansPhoto titre={s.slug.startsWith('site-') || s.slug === 'maintenance' ? undefined : 'Parlons de votre projet'} />
     </>
   )
 }

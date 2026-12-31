@@ -9,7 +9,6 @@ import TrackView from '@/components/analytics/TrackView'
 import { Ouverture, Questions } from '@/components/vm/Blocs'
 import { net } from '@/components/vm/texte'
 import { getOffres } from '@/components/vm/offres'
-import Maintenance from '@/components/vm/Maintenance'
 import PrixSection from '@/components/home/PrixSection'
 import CtaSection from '@/components/home/CtaSection'
 
@@ -59,7 +58,7 @@ export default async function TarifsPage() {
       <section className="vm-s vm-gris">
         <div className="vm-w">
           <div className="vm-tete"><h2>Les autres missions</h2><p>Avec ou sans site créé par moi. Chaque ligne dit combien vous payez, et quand.</p></div>
-          {BESOINS.filter(x => x.id !== 'site').map(x => (
+          {BESOINS.map(x => x.id === 'site' ? { ...x, court: 'Garder un site à jour', offres: x.offres.filter(o => o.id === 'maintenance') } : x).map(x => (
             <div key={x.id} className="ta-g">
               <h3>{x.court}</h3>
               <ul className="vm-liste ta">
@@ -69,9 +68,8 @@ export default async function TarifsPage() {
           ))}
         </div>
       </section>
-      <Maintenance />
       <Questions titre="Les questions sur le prix" items={tarifsFaq} />
-      <CtaSection />
+      <CtaSection sansPhoto titre="Parlons de votre projet" />
     </>
   )
 }

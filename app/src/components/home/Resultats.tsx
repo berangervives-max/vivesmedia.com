@@ -2,14 +2,11 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import Compteur from '@/components/resultats/Compteur'
-import Parcours from '@/components/resultats/Parcours'
-import { Barres, Connecteur, Pages, Rapport } from '@/components/resultats/Schemas'
+import { Barres, Pages } from '@/components/resultats/Schemas'
 
 const Suite = ({ a, children }: { a: string; children: React.ReactNode }) => <Link href={`/resultats#${a}`} className="rs-l">{children}<ArrowRight aria-hidden /></Link>
 
-/** Ce que ses actions ont changé en entreprise : un résultat, un schéma par case. */
-const OFFRES = [['reprise-de-pages', 'Reprise de 10 pages', '1 490 €'], ['parcours-email', 'Parcours email', '2 400 €'], ['tableau-de-bord', 'Tableau de bord', '1 900 €'], ['connecteur-ia', 'Connecteur IA', 'dès 2 900 €']]
-
+/** Les deux résultats les plus parlants. Les cinq actions sont sur /resultats. */
 export default function Resultats() {
   return (
     <>
@@ -18,7 +15,7 @@ export default function Resultats() {
         <div className="vm-w">
           <div className="rs-h">
             <h2>Des résultats mesurés, pas des promesses</h2>
-            <p>En parallèle de Vives Media, je travaille au marketing d’un groupe industriel. Voici ce que mes actions y ont changé.</p>
+            <p>En parallèle de Vives Media, je travaille au marketing d’un groupe industriel. Deux de mes actions, mesurées.</p>
           </div>
           <div className="rs-g">
             <article className="rs-a">
@@ -30,25 +27,8 @@ export default function Resultats() {
               <Barres />
               <Suite a="hubspot">Les automatisations</Suite>
             </article>
-            <article className="rs-c">
-              <div><h3>Parcours client</h3><p>Chaque réaction déclenche la bonne suite. Choisissez une situation.</p></div>
-              <Parcours />
-              <Suite a="parcours">Comment je les dessine</Suite>
-            </article>
-            <article className="rs-d">
-              <h3>Power BI</h3><p>Quatre outils réunis dans un rapport que l’équipe lit sans moi.</p>
-              <Rapport />
-              <Suite a="power-bi">Les questions posées</Suite>
-            </article>
-            <article className="rs-e">
-              <div><h3>Connecteur IA</h3><p>Les assistants IA répondent avec les données exactes de la marque, source à l’appui.</p><Suite a="connecteur">Comment il fonctionne</Suite></div>
-              <Connecteur />
-            </article>
           </div>
-          <div className="rs-o">
-            <div><h3>Le même travail pour vous</h3><p>Quatre missions, chacune avec son prix. Vous hésitez ? Le <Link href="/services/diagnostic">diagnostic à 490&nbsp;€</Link> dit par où commencer.</p></div>
-            <ul>{OFFRES.map(([s, t, p]) => <li key={s}><Link href={`/services/${s}`}><b>{t}</b><span>{p.replace(/ (?=€|\d{3})/g, '\u00a0')}</span><ArrowRight aria-hidden /></Link></li>)}</ul>
-          </div>
+          <p className="rs-x"><Link href="/resultats" className="vm-btn vm-btn-l">Voir les cinq actions et leurs sources <ArrowRight aria-hidden /></Link></p>
         </div>
       </section>
     </>

@@ -56,7 +56,7 @@ export default function ResultatsPage() {
           </div>
         </section>
       ))}
-      <CtaSection />
+      <CtaSection sansPhoto />
     </>
   )
 }

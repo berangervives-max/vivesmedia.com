@@ -20,7 +20,7 @@ export default async function ServicesPage() {
       <Ouverture titre="Quel est votre besoin ?" texte="Choisissez votre situation. Chaque offre affiche ce que vous recevez, son prix et son délai." />
       <Catalogue besoins={besoins} />
       <Commander />
-      <CtaSection titre="Parlons de votre projet" />
+      <CtaSection sansPhoto titre="Parlons de votre projet" />
     </>
   )
 }
