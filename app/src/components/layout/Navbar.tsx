@@ -7,11 +7,11 @@ import { ArrowRight } from 'lucide-react'
 import { openBooking } from '@/lib/booking'
 
 const LIENS = [
-  { label: 'Réalisations', href: '/realisations' },
   { label: 'Services', href: '/services' },
+  { label: 'Tarifs', href: '/tarifs' },
+  { label: 'Réalisations', href: '/realisations' },
   { label: 'Résultats', href: '/resultats' },
   { label: 'Méthode', href: '/methode' },
-  { label: 'Tarifs', href: '/tarifs' },
   { label: 'À propos', href: '/a-propos' },
   { label: 'Blog', href: '/blog' },
 ]

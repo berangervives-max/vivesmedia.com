@@ -75,7 +75,7 @@ export const tarifsFaq: { q: string; a: string }[] = [
   },
   {
     q: "L’hébergement est-il compris dans le prix ?",
-    a: "Pour un site vitrine ou catalogue, l’hébergement de la première année est offert. Au-delà, l’hébergement, les mises à jour et les sauvegardes sont couverts par un forfait maintenance à partir de 55€/mois.",
+    a: "Pour un site vitrine ou catalogue, l’hébergement de la première année est offert. Ensuite, comptez environ 120€/an, ou vous partez où vous voulez. La maintenance (mises à jour, sauvegardes, petites modifications) est facultative, à partir de 55€/mois.",
   },
   {
     q: 'Y a-t-il des frais cachés ou mensuels obligatoires ?',
@@ -95,6 +95,6 @@ export const tarifsFaq: { q: string; a: string }[] = [
   },
   {
     q: 'Comment se règle une mission à prix fixe ?',
-    a: "40 % à la commande et 60 % à la livraison. Le diagnostic se règle en ligne à la commande, le suivi chaque mois.",
+    a: "40 % à la commande et 60 % à la livraison. Le diagnostic, la formation, les guides et les fiches se règlent en ligne à la commande, le suivi et la maintenance chaque mois.",
   },
 ]

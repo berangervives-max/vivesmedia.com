@@ -20,9 +20,9 @@ export default function Ouverture() {
               <span className="vm-l"><span>vous amène</span></span>{' '}
               <span className="vm-l"><span>des clients.</span></span>
             </h1>
-            <p>Je crée des sites sur mesure à Avignon et partout en France. À partir de 1&nbsp;800&nbsp;€.</p>
+            <p>Site, référencement, relances automatiques&nbsp;: je m’occupe de l’ensemble. Chaque offre a son prix et son délai.</p>
             <div className="vm-cta">
-              <Link href="/contact" className="vm-btn" onClick={() => track('cta_clicked', { location: 'hero', label: 'Demander un devis', destination: '/contact' })}>Demander un devis <ArrowRight aria-hidden /></Link>
+              <Link href="/services" className="vm-btn" onClick={() => track('cta_clicked', { location: 'hero', label: 'Voir offres et prix', destination: '/services' })}>Voir offres et prix <ArrowRight aria-hidden /></Link>
               <button type="button" className="vm-btn vm-btn-l" onClick={() => { track('cta_clicked', { location: 'hero', label: 'Réserver un appel', destination: 'booking_modal' }); openBooking() }}>Réserver un appel</button>
             </div>
           </div>

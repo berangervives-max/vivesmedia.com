@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- logo SVG, rien à optimiser */
 import Link from 'next/link'
 import { useState } from 'react'
+import { BESOINS } from '@/data/offres-data'
 import { track } from '@/lib/analytics'
 
 const NAV = [
@@ -15,13 +16,7 @@ const NAV = [
 ]
 const SERVICES = [
   { label: 'Diagnostic', href: '/services/diagnostic' },
-  { label: 'Site vitrine', href: '/services/site-vitrine' },
-  { label: 'Site catalogue', href: '/services/site-catalogue' },
-  { label: 'Site e-commerce', href: '/services/site-ecommerce' },
-  { label: 'Suivi Google et IA', href: '/services/seo' },
-  { label: 'Parcours email', href: '/services/parcours-email' },
-  { label: 'Tableau de bord', href: '/services/tableau-de-bord' },
-  { label: 'Automatisation', href: '/services/crm-automatisation' },
+  ...BESOINS.slice(1).map(b => ({ label: b.court, href: `/services#${b.id}` })),
   { label: 'Tous les services', href: '/services' },
 ]
 

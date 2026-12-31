@@ -25,11 +25,13 @@ export default async function HomePage() {
     <>
       <Pile>
         <Ouverture />
+      </Pile>
+      <Besoins offres={offres} />
+      <Pile>
         <Resultats />
         <Projets />
       </Pile>
       <Manifeste />
-      <Besoins />
       <Delais />
       <PrixSection offres={offres} />
       <FaqSection />

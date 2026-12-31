@@ -13,6 +13,7 @@ import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
 import { Etapes, Ouverture, Questions } from '@/components/vm/Blocs'
 import { net } from '@/components/vm/texte'
 import CtaSection from '@/components/home/CtaSection'
+import { offreVendue } from '@/data/offres-data'
 import Delais from '@/components/home/Delais'
 import { getBuyableOffer } from '@/lib/checkout-catalog'
 import { serviceSchema, faqSchema, breadcrumbSchema, SITE_URL } from '@/lib/schema'
@@ -37,6 +38,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const s = getServiceBySlug(slug)
   if (!s) notFound()
   const buyable = getBuyableOffer(s.slug)
+  const vendue = offreVendue(s.slug)
+  const suite = (vendue?.ensuite ?? []).map(offreVendue).filter(o => o !== undefined)
   const buyLabel = buyable
     ? (buyable.mode === 'subscription'
         ? `Souscrire en ligne à ${buyable.amountCents / 100}€/mois`
@@ -63,6 +66,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
         {buyable && <><Paiement /><p className="vm-ouv-n">Facture envoyée par email.</p></>}
       </Ouverture>
+
+      {vendue && <section className="es" aria-label="L’essentiel"><dl className="vm-w"><div><dt>Vous recevez</dt><dd>{net(vendue.recoit)}</dd></div><div><dt>Délai</dt><dd>{net(vendue.delai)}</dd></div><div><dt>Règlement</dt><dd>{net(vendue.reglement)}</dd></div></dl></section>}
 
       {s.problem && <section className="vm-s vm-pb"><div className="vm-w"><h2>{net(s.problem)}</h2><p>{net(s.description)}</p></div></section>}
 
@@ -136,6 +141,14 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       )}
 
       <Questions titre="Vos questions" items={s.faq} />
+      {suite.length > 0 && (
+        <section className="vm-s">
+          <div className="vm-w">
+            <div className="vm-tete"><h2>Et ensuite&nbsp;?</h2><p>Rien d’obligatoire. Ce que mes clients peuvent ajouter après cette étape.</p></div>
+            <ul className="vm-liste ta">{suite.map(o => <li key={o.id}><Link href={o.href}><b>{net(o.nom)}</b><span>{net(o.recoit)}</span><strong>{net(o.prix)}</strong><ArrowRight aria-hidden /></Link></li>)}</ul>
+          </div>
+        </section>
+      )}
       <CtaSection titre={s.slug.startsWith('site-') || s.slug === 'maintenance' ? undefined : 'Parlons de votre projet'} />
     </>
   )

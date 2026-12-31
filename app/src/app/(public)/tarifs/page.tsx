@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { BESOINS } from '@/data/offres-data'
 import { tarifsFaq } from '@/data/tarifs-data'
 import { faqSchema } from '@/lib/schema'
 import JsonLd from '@/components/seo/JsonLd'
@@ -22,19 +23,6 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://vivesmedia.com/tarifs' },
 }
 
-const MISSIONS = [
-  { slug: 'diagnostic', nom: 'Diagnostic', texte: 'Pages, formulaires et relances passés en revue. Cinq actions classées.', prix: '490 €' },
-  { slug: 'reprise-de-pages', nom: 'Reprise de 10 pages', texte: 'Choisies avec vos données, réécrites, puis mesurées après 8 semaines.', prix: '1 490 €' },
-  { slug: 'parcours-email', nom: 'Parcours email', texte: 'Trois situations dessinées, écrites et réglées dans votre outil.', prix: '2 400 €' },
-  { slug: 'tableau-de-bord', nom: 'Tableau de bord', texte: 'Trois pages, trois sources, une question par page.', prix: '1 900 €' },
-  { slug: 'connecteur-ia', nom: 'Connecteur IA', texte: 'Projet pilote : un assistant répond avec vos informations publiques.', prix: 'dès 2 900 €' },
-  { slug: 'guides', nom: 'Guides Google et ChatGPT', texte: 'Quatre guides pour vos fiches et vos publicités : 49 € chacun, 149 € ensemble.', prix: 'dès 49 €' },
-  { slug: 'fiche-chatgpt', nom: 'Fiche ChatGPT', texte: 'Un guide pour la régler vous-même à 49 €, ou je la mets en place pour 290 €.', prix: 'dès 49 €' },
-  { slug: 'seo', nom: 'Suivi Google et IA', texte: 'Une page par mois, vos positions et vos citations suivies, un rapport.', prix: '490 €/mois' },
-  { slug: 'crm-automatisation', nom: 'Automatisation', texte: 'Tri des demandes, devis et relances, avec vos outils reliés entre eux.', prix: 'Sur devis' },
-  { slug: 'formation-ia', nom: 'Formation à l’IA', texte: 'Deux heures en visio sur vos propres tâches, avec l’enregistrement.', prix: 'dès 290 €' },
-]
-
 const COMPARATIF: [string, string | boolean, string | boolean, string | boolean][] = [
   ['Pages ou produits', '5 pages', '250 produits', '50 produits'],
   ['Demande de devis en ligne', true, true, true],
@@ -42,6 +30,7 @@ const COMPARATIF: [string, string | boolean, string | boolean, string | boolean]
   ['Paiement en ligne', false, false, true],
   ['Suivi des stocks', false, false, true],
   ['Hébergement offert la première année', true, true, false],
+  ['Délai', 'Environ 3 semaines', 'Fixé dans le devis', 'Fixé dans le devis'],
 ]
 
 export default async function TarifsPage() {
@@ -50,7 +39,7 @@ export default async function TarifsPage() {
     <>
       <TrackView event="pricing_viewed" />
       <JsonLd data={faqSchema(tarifsFaq)} />
-      <Ouverture titre="Tous les prix, avant de m’appeler" texte="Votre site d’abord, puis les missions qui amènent et suivent les demandes. Le devis confirme le prix avant de commencer." />
+      <Ouverture titre="Tous les prix, avant de m’appeler" texte="Les sites d’abord, puis les missions à la carte. Vous savez combien vous payez, et quand." />
       <PrixSection offres={offres} sansTitre />
       <section className="vm-s">
         <div className="vm-w">
@@ -69,12 +58,15 @@ export default async function TarifsPage() {
       </section>
       <section className="vm-s vm-gris">
         <div className="vm-w">
-          <div className="vm-tete"><h2>Vos demandes et vos chiffres</h2><p>Des missions à la carte, avec ou sans site Vives Media. Le diagnostic est déduit de la mission suivante sous 60 jours.</p></div>
-          <ul className="vm-liste">
-            {MISSIONS.map(s => (
-              <li key={s.slug}><Link href={`/services/${s.slug}`}><b>{s.nom}</b><span>{s.texte}</span><strong>{net(s.prix)}</strong><ArrowRight aria-hidden /></Link></li>
-            ))}
-          </ul>
+          <div className="vm-tete"><h2>Les autres missions</h2><p>Avec ou sans site créé par moi. Chaque ligne dit combien vous payez, et quand.</p></div>
+          {BESOINS.filter(x => x.id !== 'site').map(x => (
+            <div key={x.id} className="ta-g">
+              <h3>{x.court}</h3>
+              <ul className="vm-liste ta">
+                {x.offres.map(o => <li key={o.id}><Link href={o.href}><b>{net(o.nom)}</b><span>{net(o.reglement)}</span><strong>{net(o.prix)}</strong><ArrowRight aria-hidden /></Link></li>)}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
       <Maintenance />

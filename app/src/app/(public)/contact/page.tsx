@@ -5,6 +5,8 @@ import { ArrowUpRight, AlertCircle, Check } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { openBooking } from '@/lib/booking'
 import { Ouverture } from '@/components/vm/Blocs'
+import { net } from '@/components/vm/texte'
+import { BESOINS } from '@/data/offres-data'
 
 /** Icône WhatsApp (bulle officielle) — pas d’emoji, cohérent avec le reste des icônes du site. */
 function WhatsAppIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
@@ -51,20 +53,15 @@ function OtpInput({ value, onChange }: { value: string; onChange: (v: string) =>
   )
 }
 
-const PROJECT_TYPES = [
-  { id: 'diagnostic', label: 'Diagnostic', desc: 'Savoir par où commencer' },
-  { id: 'site-vitrine', label: 'Site vitrine', desc: 'Présenter votre activité' },
-  { id: 'site-catalogue', label: 'Site catalogue', desc: 'Montrer une gamme, sans vente' },
-  { id: 'site-ecommerce', label: 'Site e-commerce', desc: 'Vendre en ligne' },
-  { id: 'reprise-de-pages', label: 'Reprise de 10 pages', desc: 'Plus de clics Google' },
-  { id: 'seo', label: 'Suivi Google et IA', desc: 'Progresser chaque mois' },
-  { id: 'parcours-email', label: 'Parcours email', desc: 'Donner suite aux demandes' },
-  { id: 'tableau-de-bord', label: 'Tableau de bord', desc: 'Réunir vos chiffres' },
-  { id: 'connecteur-ia', label: 'Connecteur IA', desc: 'Projet pilote' },
-  { id: 'crm-automatisation', label: 'Automatisation', desc: 'Relier vos outils' },
-  { id: 'formation-ia', label: 'Formation à l’IA', desc: 'Séances de 2 h' },
-  { id: 'maintenance', label: 'Maintenance', desc: 'Pour un site existant' },
+const choix = (besoin: string) => (BESOINS.find(b => b.id === besoin)?.offres ?? []).filter(o => o.id !== 'guides').map(o => ({ id: o.id, label: net(o.nom), desc: net(o.prix) }))
+/** Les offres vendues sur devis ou en ligne, rangées comme sur /services. Les guides s’achètent directement. */
+const GROUPES = [
+  { nom: 'Commencer', types: [{ id: 'a-definir', label: 'Je ne sais pas encore', desc: 'On en parle ensemble' }, ...choix('commencer')] },
+  ...BESOINS.slice(1).map(b => ({ nom: b.court, types: choix(b.id) })),
 ]
+const PROJECT_TYPES = GROUPES.flatMap(g => g.types)
+/** Le budget n’est demandé que si le prix dépend du projet. */
+const PRIX_VARIABLE = ['', 'a-definir', 'site-vitrine', 'site-catalogue', 'site-ecommerce', 'crm-automatisation']
 
 const BUDGETS = [
   { id: 'moins-1500', label: 'Moins de 1 500 €', desc: 'Petit projet' },
@@ -138,18 +135,19 @@ export default function ContactPage() {
     if (k === 'email') { setCodeSent(false); setToken(''); setCode(''); setCodeMsg(null) }
     setForm(p => ({ ...p, [k]: v }))
   }
-  const filledCount = [form.service, form.budget, form.nom, form.email].filter(Boolean).length
+  const demandeBudget = PRIX_VARIABLE.includes(form.service)
+  const filledCount = [form.service, form.budget || !demandeBudget, form.nom, form.email].filter(Boolean).length
   const progress = Math.round((filledCount / 4) * 100)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('loading')
     try {
-      const res = await fetch('/api/devis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, code, token }) })
+      const res = await fetch('/api/devis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, budget: demandeBudget ? form.budget : '', code, token }) })
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error)
       track('devis_submitted', {
         service: form.service || null,
-        budget: form.budget || null,
+        budget: (demandeBudget && form.budget) || null,
         has_message: !!form.message.trim(),
         has_phone: !!form.telephone.trim(),
       })
@@ -189,19 +187,24 @@ export default function ContactPage() {
             value={form.website} onChange={e => set('website', e.target.value)}
             className="absolute left-[-9999px] top-0 w-px h-px opacity-0" />
           <div className="vm-c-b">
-            <h2>Type de projet</h2>
-            <div className="vm-c-g">
-              {PROJECT_TYPES.map(t => (
-                <button key={t.id} type="button" onClick={() => set('service', t.id)}
-                  aria-pressed={form.service === t.id} className='vm-c-o'>
-                  <p className="text-sm font-semibold text-foreground">{t.label}</p>
-                  <p className="text-sm text-muted-foreground mt-0.5">{t.desc}</p>
-                </button>
-              ))}
-            </div>
+            <h2>De quoi avez-vous besoin&nbsp;?</h2>
+            {GROUPES.map(g => (
+              <div key={g.nom} role="group" aria-label={g.nom}>
+                <p className="vm-c-n">{g.nom}</p>
+                <div className="vm-c-g">
+                  {g.types.map(t => (
+                    <button key={t.id} type="button" onClick={() => set('service', t.id)}
+                      aria-pressed={form.service === t.id} className='vm-c-o'>
+                      <p className="text-sm font-semibold text-foreground">{t.label}</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">{t.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div className="vm-c-b">
+          {demandeBudget && <div className="vm-c-b">
             <h2>Budget estimé</h2>
             <div className="vm-c-g">
               {BUDGETS.map(b => (
@@ -212,7 +215,7 @@ export default function ContactPage() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           <div className="vm-c-b space-y-5">
             <h2>Vos coordonnées</h2>
