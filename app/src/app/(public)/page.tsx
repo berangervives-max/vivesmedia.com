@@ -1,6 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import Ouverture from '@/components/home/Ouverture'
 import Projets from '@/components/home/Projets'
 import Resultats from '@/components/home/Resultats'
@@ -28,9 +26,8 @@ export default async function HomePage() {
       <Besoins offres={offres} />
       <Pile>
         <Resultats />
-        <Projets />
       </Pile>
-      <p className="pj-x vm-w"><Link href="/realisations" className="vm-btn vm-btn-l">Voir tous les projets <ArrowRight aria-hidden /></Link></p>
+      <Projets />
       <FaqSection />
       <CtaSection />
     </>
