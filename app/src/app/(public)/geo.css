@@ -32,3 +32,62 @@ input::placeholder{color:#6b6b66}
 button.b:hover{background:#ff7a49!important}
 @media(max-width:760px){.pc{display:none!important}.haut{padding-top:36px!important}.carte{padding:24px 20px!important}}
 }
+
+/* Mouvement : même caractère partout (voir components/geo/mouvement.ts). */
+.ge { --entre: cubic-bezier(.23, 1, .32, 1); --passe: cubic-bezier(.77, 0, .175, 1); --pose: cubic-bezier(.3, 1.35, .5, 1); }
+.ge .seg { position: relative; }
+.ge .seg::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n)); border-radius: 4px; background: #141414; transform: translateX(calc(var(--i) * (100% + 4px))); }
+.ge .seg > button { position: relative; }
+.ge .fl { display: inline-block; }
+.ge .roule { display: block; overflow: clip; overflow-clip-margin: .12em; }
+.ge .roule > span { display: block; }
+.ge .pose { display: inline-block; }
+.ge-a :is(.carre, .choisi, .onde) { transform-box: fill-box; transform-origin: center; }
+.ge-a [data-attente] :is(.carre, .choisi) { transform: scale(0); }
+.ge-a .ge-mesure[data-attente] .jauge { clip-path: inset(0 100% 0 0); }
+.ge-o .trio .fond { position: absolute; inset: 0; border-radius: 6px; background: #FF5C22; }
+.ge-o .trio .carte > :is(h3, p) { position: relative; }
+.ge-o .trio[data-attente] .carte:last-child, .ge-o .trio .carte[data-blanc] { background: #fff !important; }
+.ge-o .trio[data-attente] .fond, .ge-o .trio .carte[data-blanc] .fond { visibility: hidden; }
+.ge-o .trio .point { position: absolute; z-index: 1; top: 0; left: 0; width: 18px; height: 18px; border-radius: 50%; background: #FF5C22; visibility: hidden; pointer-events: none; }
+.ge-a .avis[data-cherche] { position: relative; background: #ecece9 !important; color: transparent !important; }
+.ge-a .avis[data-cherche]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 36px; height: 6px; background: radial-gradient(circle 3px, #6b6b66 98%, transparent) 0 0 / 12px 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ge .seg::before { transition: transform .42s var(--passe); }
+  .ge :is(a.b, a.n, a.l, button), .vm .vm-btn { transition: transform .16s var(--entre), background-color .2s, border-color .2s, color .3s; }
+  .ge :is(a.b, a.n, a.l, button):active, .vm .vm-btn:active { transform: scale(.97); }
+  .ge .roule > span { animation: ge-roule .5s var(--entre); }
+  .ge .arrive { animation: ge-arrive .5s .06s var(--entre) backwards; }
+  .ge .pose { animation: ge-pose .4s var(--pose); }
+  .ge .fl { transition: transform .25s var(--entre); }
+  /* Ouverture de l’accueil : la question, puis la réponse sans vous. Le fond répond à 2,7 s. */
+  .ge-a h1 img { animation: ge-logo .9s .15s var(--entre) backwards; }
+  .ge-a h1 span + span img, .ge-a h1 span:last-child img { animation-delay: .27s; }
+  .ge-a .ge-q { animation: ge-arrive .5s .35s var(--entre) backwards; }
+  .ge-a [data-liste=sans] li { animation: ge-arrive .5s .85s var(--entre) backwards; }
+  .ge-a [data-liste=sans] li:nth-child(2) { animation-delay: .97s; }
+  .ge-a [data-liste=sans] li:nth-child(3) { animation-delay: 1.07s; }
+  .ge-a [data-liste=sans] > p { animation: ge-arrive .5s 1.35s var(--entre) backwards; }
+  .ge-a .audits :is(h2, h3) span { transition: color .5s; }
+  .ge-a .audits[data-attente] :is(h2, h3) span { color: #141414 !important; }
+  .ge-a .audits .ligne:nth-child(1) h3 span { transition-delay: .35s; }
+  .ge-a .audits .ligne:nth-child(2) h3 span { transition-delay: .55s; }
+  .ge-a .audits .ligne:nth-child(3) h3 span { transition-delay: .75s; }
+  .ge-a .avis[data-cherche]::after { animation: ge-cherche .6s ease-in-out infinite alternate; }
+  .ge-f .recu { animation: ge-pose .55s var(--pose); }
+  .ge-f .recu path { stroke-dasharray: 1; animation: ge-trait .45s .28s var(--passe) backwards; }
+  .ge-f .suite > p { animation: ge-arrive .45s .45s var(--entre) backwards; }
+  .ge-f .suite > p:nth-child(2) { animation-delay: .53s; } .ge-f .suite > p:nth-child(3) { animation-delay: .61s; }
+  @supports (interpolate-size: allow-keywords) {
+    .ge details { interpolate-size: allow-keywords; }
+    .ge details::details-content { height: 0; overflow: clip; transition: height .32s var(--entre), content-visibility .32s allow-discrete; }
+    .ge details[open]::details-content { height: auto; }
+  }
+}
+@media (hover: hover) and (pointer: fine) { .ge a:hover .fl { transform: translateX(5px); } }
+@keyframes ge-roule { from { transform: translateY(70%); opacity: 0; } }
+@keyframes ge-arrive { from { transform: translateY(12px); opacity: 0; } }
+@keyframes ge-pose { from { transform: scale(.82); } }
+@keyframes ge-logo { from { transform: rotate(-120deg) scale(.7); opacity: 0; } }
+@keyframes ge-cherche { from { opacity: .25; } }
+@keyframes ge-trait { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

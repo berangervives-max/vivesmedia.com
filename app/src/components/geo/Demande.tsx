@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { track } from '@/lib/analytics'
 import { contactValide } from '@/lib/demande'
 import { offreVendue } from '@/data/offres-data'
+import { calme, jouer } from './mouvement'
 
 const SUJETS = ['geo', 'site', 'audit', 'choix'] as const
 const NOMS = ['GEO', 'Un site', 'Un audit', 'Je ne sais pas']
@@ -42,7 +43,12 @@ export default function Demande() {
     e.preventDefault()
     setEssai(true)
     const faux = CHAMPS.find(c => !juste(c[0]))
-    if (faux) { document.getElementById(faux[0])?.focus(); return }
+    if (faux) {
+      const champ = document.getElementById(faux[0])
+      champ?.focus()
+      if (!calme()) jouer(champ, [0, -5, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })), 280)
+      return
+    }
     setEtat('envoi')
     try {
       const r = await fetch('/api/demande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, sujet: SUJETS[k], ...origine, website: piege }) })
@@ -79,8 +85,8 @@ export default function Demande() {
 <div style={{ height: "80px" }}></div>
 <div className="haut" style={{ maxWidth: "1320px", margin: "0 auto", padding: "72px 20px 88px", boxSizing: "border-box", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(460px, 100%), 1fr))", gap: "40px 72px", alignItems: "start" }}>
 <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-<h1 style={{ margin: "0", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(42px, 5.1vw, 74px)", lineHeight: "1", letterSpacing: "-0.045em" }}>{v.titre}</h1>
-<p style={{ margin: "0", fontSize: "21px", lineHeight: "1.45", color: "#d0d0cb", maxWidth: "27em" }}>{v.texte}</p>
+<h1 style={{ margin: "0", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(42px, 5.1vw, 74px)", lineHeight: "1", letterSpacing: "-0.045em" }} key={v.titre}><span className="roule"><span>{v.titre}</span></span></h1>
+<p style={{ margin: "0", fontSize: "21px", lineHeight: "1.45", color: "#d0d0cb", maxWidth: "27em" }} key={v.texte} className="arrive">{v.texte}</p>
 <div className="pc" style={{ display: "flex", gap: "18px", alignItems: "center", marginTop: "20px" }}><img loading="lazy" src="/images/geo/portrait.webp" alt="Portrait de Béranger Vivès" style={{ width: "84px", height: "84px", objectFit: "cover", borderRadius: "6px" }} /><p style={{ margin: "0" }}><strong>Béranger Vivès</strong><br /><span style={{ color: "#d0d0cb" }}>Je vous réponds sous 24 h ouvrées</span></p></div>
 </div>
 <div className="carte" style={{ background: "#fff", color: "#141414", borderRadius: "6px", padding: "36px" }}>
@@ -103,8 +109,9 @@ export default function Demande() {
 </>}
 {v.recu && <>
 <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+<svg className="recu" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#FF5C22" /><path d="M21 37l11 11 20-23" fill="none" stroke="#141414" strokeWidth="5" pathLength="1" /></svg>
 <h2 style={{ margin: "0", font: "500 44px/1.05 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}>C’est reçu, merci {v.nomClient}</h2>
-<div style={{ borderTop: "1px solid #d9d9d5" }}><p style={{ margin: "0", padding: "16px 0", borderBottom: "1px solid #d9d9d5" }}><strong>Aujourd’hui.</strong>{' '}Je lis votre demande.</p><p style={{ margin: "0", padding: "16px 0", borderBottom: "1px solid #d9d9d5" }}><strong>Sous 24 h ouvrées.</strong>{' '}Je vous réponds moi-même.</p><p style={{ margin: "0", padding: "16px 0", borderBottom: "1px solid #d9d9d5" }}><strong>Ensuite.</strong>{' '}{v.suite}</p></div>
+<div className="suite" style={{ borderTop: "1px solid #d9d9d5" }}><p style={{ margin: "0", padding: "16px 0", borderBottom: "1px solid #d9d9d5" }}><strong>Aujourd’hui.</strong>{' '}Je lis votre demande.</p><p style={{ margin: "0", padding: "16px 0", borderBottom: "1px solid #d9d9d5" }}><strong>Sous 24 h ouvrées.</strong>{' '}Je vous réponds moi-même.</p><p style={{ margin: "0", padding: "16px 0", borderBottom: "1px solid #d9d9d5" }}><strong>Ensuite.</strong>{' '}{v.suite}</p></div>
 
 </div>
 </>}

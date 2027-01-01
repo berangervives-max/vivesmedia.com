@@ -5,8 +5,10 @@ export function animer(el, etat, montrer) {
   let raf = 0, actif = true
 
     const { banniere, toile, reponse } = el; if (!toile || !banniere) return;
-    const ctx = toile.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)');
+    const ctx = toile.getContext('2d'), fond = toile.cloneNode(), fctx = fond.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)');
     const PAS = 9, DUREE = 7.2, IMPACT = 2.7;
+    fond.style.visibility = 'hidden'; toile.before(fond);
+    let vifs = [], repos = [];
     let L = 0, H = 0, N = 0, P = null, cx = 0, cy = 0, vu = true, t0 = 0, garde = 1.9, sx = 0, sy = 0, vx = 0, vy = 0, touche = -1;
     const doux = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
     const sortie = (x) => 1 - Math.pow(1 - (x < 0 ? 0 : x > 1 ? 1 : x), 3);
@@ -32,13 +34,30 @@ export function animer(el, etat, montrer) {
         tout.push(x, y, haut, t, n, Math.hypot(x - cx, y - cy), net);
       }
       P = new Float32Array(tout); N = tout.length / 7;
+      vifs = []; repos = [];
+      for (let i = 0; i < N; i++) (P[i * 7 + 2] > 0 ? vifs : repos).push(i);
+      repos.sort((a, b) => P[a * 7 + 5] - P[b * 7 + 5]); // du plus proche au plus loin de la réponse
+      fond.width = toile.width; fond.height = toile.height; fctx.setTransform(toile.width / L, 0, 0, toile.height / H, 0, 0);
+      for (const i of repos) {
+        const j = i * 7, net = P[j + 6], m = 24 + Math.round(2.6 * net) * 6.5;
+        fctx.fillStyle = `rgb(${m | 0},${m | 0},${(m - 2) | 0})`; fctx.beginPath(); fctx.arc(P[j], P[j + 1], 0.72 * (0.4 + net * 0.6), 0, 6.2832); fctx.fill();
+      }
     };
     const dessiner = (T) => {
       ctx.clearRect(0, 0, L, H);
       const c = T < 0 ? 0 : T % DUREE, ouvert = T < 2 ? T / 1.9 : 1, avance = elan(c / IMPACT), choc = c - IMPACT;
       const rayon = choc > 0 ? sortie(choc / 2.6) * 1500 : -1, force = choc > 0 ? Math.pow(Math.max(0, 1 - choc / 2.6), 1.6) : 0;
       const paquets = new Map(); sx += (vx - sx) * 0.07; sy += (vy - sy) * 0.07;
-      for (let i = 0; i < N; i++) {
+      // Pendant l'ouverture, tout bouge. Ensuite : le logo, et les points que l'onde traverse.
+      const plein = ouvert < 1; fond.style.visibility = plein ? 'hidden' : 'visible';
+      let d0 = 0, d1 = 0;
+      if (!plein && rayon >= 0 && force > 0.01) {
+        const place = (v) => { let a = 0, b = repos.length; while (a < b) { const c = (a + b) >> 1; if (P[repos[c] * 7 + 5] < v) a = c + 1; else b = c; } return a; };
+        d0 = place(rayon - 150); d1 = place(rayon + 150);
+      }
+      const total = plein ? N : vifs.length + d1 - d0;
+      for (let k = 0; k < total; k++) {
+        const i = plein ? k : k < vifs.length ? vifs[k] : repos[d0 + k - vifs.length];
         const j = i * 7, x = P[j], y = P[j + 1], h = P[j + 2], t = P[j + 3], n = P[j + 4], dist = P[j + 5];
         const a = ouvert < 1 ? sortie(ouvert * 2.1 - dist / 1100) : 1; if (a <= 0.01) continue;
         let z = h * (13 + 3 * Math.sin(T * 0.9 + dist * 0.012)), o = 0;
@@ -60,7 +79,7 @@ export function animer(el, etat, montrer) {
       raf = 0; if (arret() || !vu) return; if (!t0) t0 = ms - garde * 1000;
       garde = (ms - t0) / 1000; dessiner(garde);
       const tour = Math.floor((garde - IMPACT) / DUREE); // à l'impact, la réponse réagit
-      if (tour > touche) { touche = tour; if (!etat.current.choisi && !etat.current.avec) { etat.current.choisi = true; montrer(true); } const e = reponse.querySelector('.cite'); if (e && e.animate) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: 0.22 }, { transform: 'scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+      if (tour > touche) { touche = tour; if (!etat.current.choisi && !etat.current.avec && reponse.getBoundingClientRect().top < innerHeight * 0.55) { etat.current.choisi = true; montrer(true); } const e = reponse.querySelector('.cite'); if (e && e.animate) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: 0.22 }, { transform: 'scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
       raf = requestAnimationFrame(boucle);
     };
     const lancer = () => { cancelAnimationFrame(raf); raf = 0; t0 = 0; if (arret()) dessiner(calme.matches ? 9 : garde); else if (vu) { dessiner(garde); raf = requestAnimationFrame(boucle); } };
@@ -72,7 +91,7 @@ export function animer(el, etat, montrer) {
     const io = new IntersectionObserver((x) => { vu = x[0].isIntersecting; lancer(); }); io.observe(banniere);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (actif) refaire(); });
     calme.addEventListener('change', lancer); banniere.addEventListener('pointermove', bouge); banniere.addEventListener('pointerleave', sort);
-    garde = 0; if (!calme.matches) montrer(false); refaire();
+    garde = 0; if (calme.matches) montrer(true); refaire();
     
-  return () => { actif = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); calme.removeEventListener('change', lancer); banniere.removeEventListener('pointermove', bouge); banniere.removeEventListener('pointerleave', sort); }
+  return () => { actif = false; fond.remove(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); calme.removeEventListener('change', lancer); banniere.removeEventListener('pointermove', bouge); banniere.removeEventListener('pointerleave', sort); }
 }

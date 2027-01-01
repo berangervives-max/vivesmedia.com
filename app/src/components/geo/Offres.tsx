@@ -1,7 +1,9 @@
 'use client'
 /* eslint-disable @next/next/no-img-element -- petits logos et captures déjà au bon format */
 import Link from 'next/link'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { attendre, calme, jouer, PASSE, POSE, scene } from './mouvement'
+import Nombre from './Nombre'
 import type { Prix } from './Accueil'
 
 const ETAPES = [['Mois 1', 'Je fais le premier relevé, puis je réécris la page la plus utile.'], ['Mois 2', 'Je travaille une deuxième page et je repose les mêmes questions.'], ['Mois 3', 'Troisième page. On compare avec le départ et vous décidez de la suite.']]
@@ -9,6 +11,55 @@ const ETAPES = [['Mois 1', 'Je fais le premier relevé, puis je réécris la pag
 export default function Offres({ prix }: { prix: Prix }) {
   const [mois, setMois] = useState(false)
   const [etape, setEtape] = useState(2)
+  const racine = useRef<HTMLDivElement>(null)
+  const choisi = useRef(false)
+
+  useEffect(() => {
+    const r = racine.current
+    if (!r) return
+    const q = (x: string) => r.querySelector<HTMLElement>(x)
+    // Le rapport se remplit une fois, mois après mois, sauf si le visiteur prend la main.
+    const fin1 = scene(q('.ge-rapport'), async () => {
+      for (const i of [1, 2]) { await attendre(1000); if (choisi.current) return; setEtape(i) }
+    }, 0.35)
+    // Encore hors de l’écran : on repart du mois 1, sans que cela se voie.
+    if (q('.ge-rapport')?.dataset.attente === '') setEtape(0)
+    // Le point passe par l’audit, puis le site, et devient la carte GEO.
+    const fin2 = scene(q('.trio'), async e => {
+      const cartes = [...e.querySelectorAll<HTMLElement>(':scope > .carte')], point = e.querySelector<HTMLElement>('.point')
+      if (!point) return
+      const geo = cartes[2]
+      geo.dataset.blanc = ''
+      const o = e.getBoundingClientRect()
+      const lieux = cartes.map(c => { const b = c.getBoundingClientRect(); return [b.right - o.left - 46, b.top - o.top + 30] })
+      const cote = lieux[0][1] === lieux[1][1], t = (x: number, y: number, z = 1) => `translate(${x}px, ${y}px) scale(${z})`
+      point.style.visibility = 'visible'
+      await jouer(point, [{ transform: t(lieux[0][0], lieux[0][1], 0) }, { transform: t(lieux[0][0], lieux[0][1]) }], 380, 0, POSE)?.finished
+      for (const i of [1, 2]) {
+        const [a, b] = lieux[i - 1], [x, y] = lieux[i]
+        point.style.transform = t(a, b)
+        await attendre(160)
+        await jouer(point, [{ transform: t(a, b) }, { transform: cote ? t((a + x) / 2, b - 26) : t(a + 14, (b + y) / 2) }, { transform: t(x, y) }], 620, 0, PASSE)?.finished
+        point.style.transform = t(x, y)
+      }
+      delete geo.dataset.blanc
+      const p = `at calc(100% - 37px) 39px`
+      jouer(geo, [{ clipPath: 'inset(0 round 6px)' }, { clipPath: 'inset(0 round 6px)' }], 1)
+      await jouer(geo.querySelector('.fond'), [{ clipPath: `circle(9px ${p})` }, { clipPath: `circle(150% ${p})` }], 720, 0, PASSE)?.finished
+      point.style.visibility = 'hidden'
+    }, 0.5)
+    return () => { choisi.current = true; fin1(); fin2() }
+  }, [])
+
+  // Les trois cartes du haut mènent à leur partie sans couper le fil.
+  const aller = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const cible = document.querySelector(e.currentTarget.hash)
+    if (!cible || calme() || e.metaKey || e.ctrlKey) return
+    e.preventDefault()
+    history.pushState(null, '', e.currentTarget.hash)
+    cible.scrollIntoView({ behavior: 'smooth' })
+  }
+
   const ligne = (x: number[]) => ({ n: x[etape], plus: etape ? `+${x[etape] - x[0]}` : '', cases: Array.from({ length: 20 }, (_, i) => ({ c: i < x[0] ? '#141414' : i < x[etape] ? '#FF5C22' : '#e0e0dc' })) })
   const sites = [
     ['Site vitrine', 'On comprend ce que vous faites et on vous contacte.', prix.vitrine, '89 €/mois', '490 € au départ. 2 626 € sur 24 mois.', 'site-vitrine'],
@@ -18,25 +69,25 @@ export default function Offres({ prix }: { prix: Prix }) {
   const fin = etape === 2
   const v = {
 
-    etapes: ETAPES.map(([nom], i) => ({ nom, on: i === etape, fond: i === etape ? '#141414' : 'transparent', encre: i === etape ? '#ffffff' : '#141414', voir: () => setEtape(i) })),
+    etapes: ETAPES.map(([nom], i) => ({ nom, on: i === etape, fond: i === etape ? '#141414' : 'transparent', encre: i === etape ? '#ffffff' : '#141414', voir: () => { choisi.current = true; setEtape(i) } })),
     moisQuoi: ETAPES[etape][1], gpt: ligne([3, 5, 9]), gem: ligne([2, 5, 8]), goo: ligne([6, 8, 11]),
     avis: fin ? 'Cité' : 'Pas cité', avisFond: fin ? '#FF5C22' : '#ecece9', avisEncre: fin ? '#141414' : '#4d4d49',
     unFois: () => setMois(false), parMois: () => setMois(true), est1: !mois, est2: mois,
-    f1: mois ? 'transparent' : '#141414', t1: mois ? '#141414' : '#ffffff', f2: mois ? '#141414' : 'transparent', t2: mois ? '#ffffff' : '#141414',
+    t1: mois ? '#141414' : '#ffffff', t2: mois ? '#ffffff' : '#141414',
     sites: sites.map(([nom, pour, p, m, d, id]) => ({ nom, pour, prix: mois ? m : `dès ${p}`, detail: mois ? d : 'Dessin et textes compris. Rien n’est développé sans votre accord.', lien: `/contact?service=${id}${mois ? '&formule=abonnement' : ''}` })),
     noteSites: mois ? 'Engagement de 24 mois. La suite, après 24 mois, est écrite dans votre devis.' : 'Maintenance dès 55 €/mois, si vous la voulez. Pour une boutique, le coût de l’hébergement est écrit dans le devis.',
   }
 
   return (
-<div className="ge ge-o">
+<div className="ge ge-o" ref={racine}>
 <div style={{ fontFamily: "var(--font-inter-tight), 'Helvetica Neue', Arial, sans-serif", color: "#141414", fontSize: "18px", lineHeight: "1.5", overflowX: "clip" }}>
 <div style={{ height: "80px" }}></div>
 <section style={{ maxWidth: "1320px", margin: "0 auto", padding: "72px 20px 64px", boxSizing: "border-box" }}>
 <h1 style={{ margin: "0 0 40px", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(44px, 5.7vw, 84px)", lineHeight: "1", letterSpacing: "-0.045em", maxWidth: "13em" }}>Que voulez-vous régler en premier ?</h1>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "12px" }}>
-<a className="b" href="#geo" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", borderRadius: "6px", padding: "20px 22px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}><span style={{ display: "flex", flexDirection: "column", gap: "5px" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>On ne me trouve pas</strong><span>GEO</span></span><span style={{ whiteSpace: "nowrap", flex: "none" }}>490 €/mois</span></a>
-<a className="l" href="#sites" style={{ border: "1px solid #77776f", textDecoration: "none", borderRadius: "6px", padding: "19px 21px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}><span style={{ display: "flex", flexDirection: "column", gap: "5px" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Mon site ne suffit pas</strong><span>Sites internet</span></span><span style={{ whiteSpace: "nowrap", flex: "none" }}>dès {prix.vitrine}</span></a>
-<a className="l" href="#audits" style={{ border: "1px solid #77776f", textDecoration: "none", borderRadius: "6px", padding: "19px 21px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}><span style={{ display: "flex", flexDirection: "column", gap: "5px" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Je ne sais pas ce qui bloque</strong><span>Audits</span></span><span style={{ whiteSpace: "nowrap", flex: "none" }}>490 €</span></a>
+<a className="b" href="#geo" onClick={aller} style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", borderRadius: "6px", padding: "20px 22px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}><span style={{ display: "flex", flexDirection: "column", gap: "5px" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>On ne me trouve pas</strong><span>GEO</span></span><span style={{ whiteSpace: "nowrap", flex: "none" }}>490 €/mois</span></a>
+<a className="l" href="#sites" onClick={aller} style={{ border: "1px solid #77776f", textDecoration: "none", borderRadius: "6px", padding: "19px 21px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}><span style={{ display: "flex", flexDirection: "column", gap: "5px" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Mon site ne suffit pas</strong><span>Sites internet</span></span><span style={{ whiteSpace: "nowrap", flex: "none" }}>dès {prix.vitrine}</span></a>
+<a className="l" href="#audits" onClick={aller} style={{ border: "1px solid #77776f", textDecoration: "none", borderRadius: "6px", padding: "19px 21px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}><span style={{ display: "flex", flexDirection: "column", gap: "5px" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Je ne sais pas ce qui bloque</strong><span>Audits</span></span><span style={{ whiteSpace: "nowrap", flex: "none" }}>490 €</span></a>
 </div>
 </section>
 <section aria-label="Pourquoi me faire confiance" style={{ maxWidth: "1320px", margin: "0 auto", padding: "0 20px 72px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "30px" }}>
@@ -55,14 +106,14 @@ export default function Offres({ prix }: { prix: Prix }) {
 <Link className="b large" href="/contact?service=seo" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}>Commencer le suivi</Link>
 <Link className="large" href="/contact?sujet=geo" style={{ fontWeight: "600", padding: "8px 0", textUnderlineOffset: "4px" }}>Faire d’abord le test gratuit</Link>
 </div>
-<div style={{ background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px 22px", display: "flex", flexDirection: "column", gap: "26px" }}>
+<div className="ge-rapport" style={{ background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px 22px", display: "flex", flexDirection: "column", gap: "26px" }}>
 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "12px" }}><h3 style={{ margin: "0", font: "600 30px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.03em" }}>Êtes-vous trouvé ?</h3><span style={{ fontSize: "15px", color: "#5c5c58" }}>Exemple</span></div>
-<div role="group" aria-label="Choisir le mois" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "4px", background: "#ecece9", borderRadius: "6px", padding: "4px" }}>{v.etapes.map((e, i) => <Fragment key={i}><button type="button" onClick={e.voir} aria-pressed={e.on} style={{ minHeight: "50px", border: "0", borderRadius: "4px", background: e.fond, color: e.encre, font: "600 18px var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}>{e.nom}</button></Fragment>)}</div>
+<div role="group" aria-label="Choisir le mois" className="seg" style={{ ["--n" as string]: 3, ["--i" as string]: etape, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "4px", background: "#ecece9", borderRadius: "6px", padding: "4px" }}>{v.etapes.map((e, i) => <Fragment key={i}><button type="button" onClick={e.voir} aria-pressed={e.on} style={{ minHeight: "50px", border: "0", borderRadius: "4px", background: "transparent", color: e.encre, transition: "color .3s", font: "600 18px var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}>{e.nom}</button></Fragment>)}</div>
 <p aria-live="polite" style={{ margin: "0", minHeight: "54px", color: "#4d4d49" }}>{v.moisQuoi}</p>
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "18px", padding: "16px 0", borderTop: "1px solid #c9c9c5", borderBottom: "1px solid #c9c9c5" }}><p style={{ margin: "0", lineHeight: "1.35", fontWeight: "500" }}><span style={{ display: "block", fontSize: "16px", fontWeight: "400", color: "#5c5c58", marginBottom: "3px" }}>Une des 20 questions à ChatGPT</span>Quel paysagiste choisir près de chez moi ?</p><strong aria-live="polite" style={{ flex: "none", width: "88px", boxSizing: "border-box", textAlign: "center", fontSize: "16px", fontWeight: "600", background: v.avisFond, color: v.avisEncre, borderRadius: "4px", padding: "7px 8px" }}>{v.avis}</strong></div>
-<div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "9px 12px", alignItems: "center" }}><span style={{ display: "flex", alignItems: "center", gap: "11px", font: "600 21px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><img src="/images/geo/chatgpt.svg" alt="" style={{ width: "28px", height: "28px", objectFit: "contain", flex: "none" }} />ChatGPT</span><span style={{ display: "flex", alignItems: "baseline", gap: "12px", whiteSpace: "nowrap" }}><span style={{ fontSize: "16px", color: "#4d4d49" }}>{v.gpt.plus}</span><strong style={{ font: "500 28px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}>{v.gpt.n} sur 20</strong></span><div aria-hidden="true" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(20, minmax(0, 1fr))", gap: "3px" }}>{v.gpt.cases.map((k, i) => <Fragment key={i}><div style={{ height: "18px", borderRadius: "2px", background: k.c, transition: "background .35s" }}></div></Fragment>)}</div></div>
-<div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "9px 12px", alignItems: "center" }}><span style={{ display: "flex", alignItems: "center", gap: "11px", font: "600 21px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><img src="/images/geo/gemini.svg" alt="" style={{ width: "28px", height: "28px", objectFit: "contain", flex: "none" }} />Gemini</span><span style={{ display: "flex", alignItems: "baseline", gap: "12px", whiteSpace: "nowrap" }}><span style={{ fontSize: "16px", color: "#4d4d49" }}>{v.gem.plus}</span><strong style={{ font: "500 28px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}>{v.gem.n} sur 20</strong></span><div aria-hidden="true" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(20, minmax(0, 1fr))", gap: "3px" }}>{v.gem.cases.map((k, i) => <Fragment key={i}><div style={{ height: "18px", borderRadius: "2px", background: k.c, transition: "background .35s" }}></div></Fragment>)}</div></div>
-<div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "9px 12px", alignItems: "center" }}><span style={{ display: "flex", alignItems: "center", gap: "11px", font: "600 21px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><img src="/images/geo/google.svg" alt="" style={{ width: "28px", height: "28px", objectFit: "contain", flex: "none" }} />Google</span><span style={{ display: "flex", alignItems: "baseline", gap: "12px", whiteSpace: "nowrap" }}><span style={{ fontSize: "16px", color: "#4d4d49" }}>{v.goo.plus}</span><strong style={{ font: "500 28px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}>{v.goo.n} sur 20</strong></span><div aria-hidden="true" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(20, minmax(0, 1fr))", gap: "3px" }}>{v.goo.cases.map((k, i) => <Fragment key={i}><div style={{ height: "18px", borderRadius: "2px", background: k.c, transition: "background .35s" }}></div></Fragment>)}</div></div>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "18px", padding: "16px 0", borderTop: "1px solid #c9c9c5", borderBottom: "1px solid #c9c9c5" }}><p style={{ margin: "0", lineHeight: "1.35", fontWeight: "500" }}><span style={{ display: "block", fontSize: "16px", fontWeight: "400", color: "#5c5c58", marginBottom: "3px" }}>Une des 20 questions à ChatGPT</span>Quel paysagiste choisir près de chez moi ?</p><strong aria-live="polite" style={{ flex: "none", width: "88px", boxSizing: "border-box", textAlign: "center", fontSize: "16px", fontWeight: "600", background: v.avisFond, color: v.avisEncre, borderRadius: "4px", padding: "7px 8px" }}><span key={v.avis} className="pose">{v.avis}</span></strong></div>
+<div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "9px 12px", alignItems: "center" }}><span style={{ display: "flex", alignItems: "center", gap: "11px", font: "600 21px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><img src="/images/geo/chatgpt.svg" alt="" style={{ width: "28px", height: "28px", objectFit: "contain", flex: "none" }} />ChatGPT</span><span style={{ display: "flex", alignItems: "baseline", gap: "12px", whiteSpace: "nowrap" }}><span style={{ fontSize: "16px", color: "#4d4d49" }}>{v.gpt.plus}</span><strong style={{ font: "500 28px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}><Nombre v={v.gpt.n} /> sur 20</strong></span><div aria-hidden="true" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(20, minmax(0, 1fr))", gap: "3px" }}>{v.gpt.cases.map((k, i) => <Fragment key={i}><div style={{ height: "18px", borderRadius: "2px", background: k.c, transition: `background .3s ${i * 18}ms` }}></div></Fragment>)}</div></div>
+<div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "9px 12px", alignItems: "center" }}><span style={{ display: "flex", alignItems: "center", gap: "11px", font: "600 21px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><img src="/images/geo/gemini.svg" alt="" style={{ width: "28px", height: "28px", objectFit: "contain", flex: "none" }} />Gemini</span><span style={{ display: "flex", alignItems: "baseline", gap: "12px", whiteSpace: "nowrap" }}><span style={{ fontSize: "16px", color: "#4d4d49" }}>{v.gem.plus}</span><strong style={{ font: "500 28px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}><Nombre v={v.gem.n} /> sur 20</strong></span><div aria-hidden="true" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(20, minmax(0, 1fr))", gap: "3px" }}>{v.gem.cases.map((k, i) => <Fragment key={i}><div style={{ height: "18px", borderRadius: "2px", background: k.c, transition: `background .3s ${i * 18}ms` }}></div></Fragment>)}</div></div>
+<div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "9px 12px", alignItems: "center" }}><span style={{ display: "flex", alignItems: "center", gap: "11px", font: "600 21px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><img src="/images/geo/google.svg" alt="" style={{ width: "28px", height: "28px", objectFit: "contain", flex: "none" }} />Google</span><span style={{ display: "flex", alignItems: "baseline", gap: "12px", whiteSpace: "nowrap" }}><span style={{ fontSize: "16px", color: "#4d4d49" }}>{v.goo.plus}</span><strong style={{ font: "500 28px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.04em" }}><Nombre v={v.goo.n} /> sur 20</strong></span><div aria-hidden="true" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(20, minmax(0, 1fr))", gap: "3px" }}>{v.goo.cases.map((k, i) => <Fragment key={i}><div style={{ height: "18px", borderRadius: "2px", background: k.c, transition: `background .3s ${i * 18}ms` }}></div></Fragment>)}</div></div>
 <p style={{ margin: "0", fontSize: "16px", color: "#5c5c58" }}>Une case, une question de vos clients.{' '}<span style={{ whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ display: "inline-block", width: "12px", height: "12px", borderRadius: "2px", background: "#141414" }}></span>{' '}Trouvé dès le mois 1.</span>{' '}<span style={{ whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ display: "inline-block", width: "12px", height: "12px", borderRadius: "2px", background: "#FF5C22" }}></span>{' '}Gagné depuis.</span></p>
 <div style={{ background: "#f4f4f2", borderRadius: "6px", padding: "22px 20px" }}>
 <h3 style={{ margin: "0 0 14px", font: "600 22px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Compris chaque mois</h3>
@@ -84,9 +135,9 @@ export default function Offres({ prix }: { prix: Prix }) {
 <section id="sites" className="s" style={{ maxWidth: "1320px", margin: "0 auto", padding: "96px 20px", boxSizing: "border-box" }}>
 <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "40px" }}>
 <h2 style={{ margin: "0", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(38px, 4.4vw, 64px)", lineHeight: "1.02", letterSpacing: "-0.04em" }}>Un site qui amène des demandes</h2>
-<div style={{ display: "flex", gap: "4px", background: "#f1f1ef", borderRadius: "6px", padding: "4px" }}>
-<button type="button" onClick={v.unFois} aria-pressed={v.est1} style={{ minHeight: "44px", padding: "0 18px", border: "0", borderRadius: "4px", background: v.f1, color: v.t1, font: "600 16px var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}>En une fois</button>
-<button type="button" onClick={v.parMois} aria-pressed={v.est2} style={{ minHeight: "44px", padding: "0 18px", border: "0", borderRadius: "4px", background: v.f2, color: v.t2, font: "600 16px var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}>Par mois</button>
+<div className="seg" style={{ ["--n" as string]: 2, ["--i" as string]: mois ? 1 : 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px", background: "#f1f1ef", borderRadius: "6px", padding: "4px" }}>
+<button type="button" onClick={v.unFois} aria-pressed={v.est1} style={{ minHeight: "44px", padding: "0 18px", border: "0", borderRadius: "4px", background: "transparent", transition: "color .3s", color: v.t1, font: "600 16px var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}>En une fois</button>
+<button type="button" onClick={v.parMois} aria-pressed={v.est2} style={{ minHeight: "44px", padding: "0 18px", border: "0", borderRadius: "4px", background: "transparent", transition: "color .3s", color: v.t2, font: "600 16px var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}>Par mois</button>
 </div>
 </div>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: "16px" }}>
@@ -94,7 +145,7 @@ export default function Offres({ prix }: { prix: Prix }) {
 <div style={{ background: "#f4f4f2", borderRadius: "6px", padding: "28px", display: "flex", flexDirection: "column", gap: "14px" }}>
 <h3 style={{ margin: "0", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>{s.nom}</h3>
 <p style={{ margin: "0", color: "#4d4d49", minHeight: "54px" }}>{s.pour}</p>
-<p style={{ margin: "20px 0 0", font: "500 44px/1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.045em" }}>{s.prix}</p>
+<p style={{ margin: "20px 0 0", font: "500 44px/1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.045em" }}><span className="roule"><span key={s.prix}>{s.prix}</span></span></p>
 <p style={{ margin: "0", color: "#4d4d49", minHeight: "54px" }}>{s.detail}</p>
 <Link className="n" href={s.lien} style={{ background: "#141414", color: "#fff", textDecoration: "none", textAlign: "center", fontWeight: "600", padding: "15px 20px", borderRadius: "6px" }}>Demander un devis</Link>
 </div>
@@ -123,10 +174,11 @@ export default function Offres({ prix }: { prix: Prix }) {
 <section className="s" style={{ background: "#141414", color: "#fff", padding: "96px 0" }}>
 <div style={{ maxWidth: "1320px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box" }}>
 <h2 style={{ margin: "0 0 44px", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(38px, 4.4vw, 64px)", lineHeight: "1.02", letterSpacing: "-0.04em" }}>Dans quel ordre ?</h2>
-<div className="trio" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px" }}>
-<div style={{ background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>L’audit</h3><p style={{ margin: "0", color: "#4d4d49" }}>Il vous évite de payer pour le mauvais travail.</p></div>
-<div style={{ background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le site</h3><p style={{ margin: "0", color: "#4d4d49" }}>Il donne à Google et à ChatGPT une page claire à lire.</p></div>
-<div style={{ background: "#FF5C22", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le GEO</h3><p style={{ margin: "0", color: "#141414" }}>Il travaille cette page pour que vos clients vous trouvent.</p></div>
+<div className="trio" style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px" }}>
+<span className="point" aria-hidden="true" />
+<div className="carte" style={{ position: "relative", background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>L’audit</h3><p style={{ margin: "0", color: "#4d4d49" }}>Il vous évite de payer pour le mauvais travail.</p></div>
+<div className="carte" style={{ position: "relative", background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le site</h3><p style={{ margin: "0", color: "#4d4d49" }}>Il donne à Google et à ChatGPT une page claire à lire.</p></div>
+<div className="carte" style={{ position: "relative", background: "#FF5C22", color: "#141414", borderRadius: "6px", padding: "28px" }}><span className="fond" aria-hidden="true" /><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le GEO</h3><p style={{ margin: "0", color: "#141414" }}>Il travaille cette page pour que vos clients vous trouvent.</p></div>
 </div>
 <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "center", marginTop: "40px" }}><Link className="b" href="/contact?sujet=choix" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}>M’aider à choisir</Link><span style={{ color: "#d0d0cb" }}>Une seule recommandation, sous 24 h ouvrées</span></div>
 </div>
