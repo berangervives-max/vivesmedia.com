@@ -1,26 +1,22 @@
 import type { Metadata } from 'next'
-import { Ouverture } from '@/components/vm/Blocs'
-import Catalogue, { Commander } from '@/components/vm/Catalogue'
+import Offres from '@/components/geo/Offres'
+import { prixSites } from '@/components/geo/prix'
 import { getOffres } from '@/components/vm/offres'
-import { avecPrixDuJour, BESOINS } from '@/data/offres-data'
-import CtaSection from '@/components/home/CtaSection'
+import TrackView from '@/components/analytics/TrackView'
 
 export const metadata: Metadata = {
-  title: 'Services : sites, référencement et automatisation, prix et délais',
-  description: 'Diagnostic à 490 €, site vitrine dès 1 800 €, reprise de 10 pages à 1 490 €, parcours email, tableau de bord. Chaque prix est affiché.',
+  title: 'Offres et prix : GEO, sites internet et audits',
+  description: 'Suivi GEO à 490 €/mois, site vitrine dès 1 800 €, boutique dès 3 840 €, audits à 490 €. Tous les prix sur une seule page, devis gratuit.',
   alternates: { canonical: 'https://vivesmedia.com/services' },
 }
 
 export const revalidate = 3600
 
 export default async function ServicesPage() {
-  const besoins = avecPrixDuJour(BESOINS, await getOffres())
   return (
     <>
-      <Ouverture titre="Quel est votre besoin ?" texte="Choisissez votre situation. Chaque offre affiche ce que vous recevez, son prix et son délai." />
-      <Catalogue besoins={besoins} />
-      <Commander />
-      <CtaSection sansPhoto titre="Parlons de votre projet" />
+      <TrackView event="pricing_viewed" />
+      <Offres prix={prixSites(await getOffres())} />
     </>
   )
 }

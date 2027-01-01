@@ -2,22 +2,22 @@
 /* eslint-disable @next/next/no-img-element -- logo SVG, rien à optimiser */
 import Link from 'next/link'
 import { useState } from 'react'
-import { BESOINS } from '@/data/offres-data'
 import { track } from '@/lib/analytics'
 
 const NAV = [
   { label: 'Réalisations', href: '/realisations' },
-  { label: 'Résultats', href: '/resultats' },
   { label: 'Méthode', href: '/methode' },
-  { label: 'Tarifs', href: '/tarifs' },
+  { label: 'Offres et prix', href: '/services' },
   { label: 'À propos', href: '/a-propos' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ]
 const SERVICES = [
-  { label: 'Diagnostic', href: '/services/diagnostic' },
-  ...BESOINS.slice(1).map(b => ({ label: b.court, href: `/services#${b.id}` })),
-  { label: 'Tous les services', href: '/services' },
+  { label: 'GEO', href: '/services#geo' },
+  { label: 'Sites internet', href: '/services#sites' },
+  { label: 'Audits et services', href: '/services#audits' },
+  { label: 'Formation', href: '/services/formation-ia' },
+  { label: 'Guides', href: '/services/guides' },
 ]
 
 export default function Footer() {
@@ -43,7 +43,7 @@ export default function Footer() {
         <div className="vm-pied-g">
           <div>
             <Link href="/" className="vm-logo"><img src="/images/vm/logo-blanc.svg" alt="Vives Media" width={144} height={92} /></Link>
-            <p>Sites internet sur mesure, référencement et automatisation. Avignon et toute la France, à distance.</p>
+            <p>GEO, sites internet sur mesure et audits. Avignon et toute la France, à distance.</p>
             <a href="mailto:contact@vivesmedia.com" className="vm-pied-m">contact@vivesmedia.com</a>
             <div className="vm-res">
               <a href="https://www.linkedin.com/company/110147739/" target="_blank" rel="noopener noreferrer">LinkedIn</a>

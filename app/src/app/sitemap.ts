@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/freelance-web-vaucluse`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/services/guides`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/services/fiche-chatgpt`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
-    { url: `${base}/tarifs`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/realisations`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/methode`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/resultats`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },

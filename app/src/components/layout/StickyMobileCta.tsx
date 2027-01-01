@@ -15,7 +15,7 @@ export default function StickyMobileCta() {
       const h = window.innerHeight
       const projet = [...document.querySelectorAll('.st-p')].some(e => { const r = e.getBoundingClientRect(); return r.top < h * 0.7 && r.bottom > h * 0.35 })
       // Elle s’efface aussi devant l’appel final, qui porte déjà les deux mêmes boutons.
-      const fin = document.querySelector('.fi')
+      const fin = document.querySelector('.fi, .fin')
       // Et devant les deux offres de la fiche ChatGPT : leurs boutons d’achat sont à l’écran.
       const offres = document.querySelector('#offres')?.getBoundingClientRect()
       const achat = !!offres && offres.top < h * 0.6 && offres.bottom > h * 0.4

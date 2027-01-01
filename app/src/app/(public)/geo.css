@@ -1,0 +1,34 @@
+/* Accueil, offres et formulaire : maquettes validées le 01/01/2027. Styles limités à .ge. */
+.ge :is(h1, h2, h3, p, strong, button) { font-stretch: 100%; text-wrap: wrap; }
+.ge h1 img { display: inline; max-width: none; }
+.ge canvas { max-width: none; }
+.vm .ge details, .vm .ge details:last-child { border-top: 0; }
+.vm .ge-o details { border-bottom: 0; }
+.vm .ge summary { min-height: 0; padding: 0; }
+.vm .ge details > p { padding: 0; max-width: none; font-size: 18px; }
+.ge a:not([style*="text-decoration"]) { text-decoration: underline; text-underline-offset: 4px; }
+.ge-a {
+a{color:inherit}a:hover{color:#FF5C22}
+a.b:hover{color:#141414;background:#ff7a49}a.n:hover{color:#fff;background:#33332f}a.l:hover{color:inherit;border-color:#FF5C22}
+:focus-visible{outline:3px solid #FF5C22;outline-offset:3px}
+.fin :focus-visible{outline-color:#141414}.fin a.l:hover{color:#fff;background:#141414;border-color:#141414}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.tel{display:none!important}
+.menu{display:none}.glisse{scrollbar-width:none}.glisse::-webkit-scrollbar{display:none}
+@media(max-width:760px){.qui{gap:30px!important}.moi{display:grid!important;grid-template-columns:104px minmax(0,1fr);gap:18px!important;align-items:center}.moi img{width:104px!important}.moi h2{font-size:30px!important}.moi p{grid-column:1/-1;font-size:18px!important}.faq details{padding:0!important}.faq summary{min-height:64px!important;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-size:20px!important}.faq summary::after{content:"+";flex:none;width:24px;text-align:center;font-size:26px;font-weight:500;line-height:1}.faq details[open] summary::after{content:"−"}.faq details p{margin:0 0 20px!important;padding-right:24px}.menu{display:block}.pc{display:none!important}.tel{display:flex!important}.glisse{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-20px;padding-right:20px}.glisse>*{flex:0 0 84%;scroll-snap-align:start}.s{padding-top:68px!important;padding-bottom:68px!important}.ligne{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}.cta>a{flex:1 1 100%}.deux,.vitrine{grid-template-columns:minmax(0,1fr)!important}.deux>div{padding:26px 22px!important}.ecran{order:-1}.choixsite{flex-direction:row!important;gap:6px!important}.choixsite button{padding:10px 8px!important;justify-content:center!important;text-align:center!important}.choixsite strong{font-size:16px!important;letter-spacing:-.01em!important}.choixsite .quoi{display:none}.choix{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}.accroche{font-size:19px!important}.audits h2{font-size:34px!important;line-height:1.06!important;margin-bottom:26px!important}.audits .ligne{grid-template-columns:minmax(0,1fr) auto!important;gap:6px 16px!important;padding:20px 0!important}.audits .ligne h3{font-size:24px!important;grid-area:1/1}.audits .ligne strong{grid-area:1/2;white-space:nowrap;text-align:right}.audits .ligne p{grid-area:2/1/auto/-1;font-size:17px;line-height:1.4}.audits .suite{font-size:17px;line-height:1.45}.audits .suite a{display:block;padding:12px 0}}
+}
+.ge-o {
+a{color:inherit}a:hover{color:#FF5C22}
+a.b:hover{color:#141414;background:#ff7a49}a.n:hover{color:#fff;background:#33332f}a.l:hover{color:inherit;border-color:#FF5C22}
+:focus-visible{outline:3px solid #FF5C22;outline-offset:3px}
+summary{cursor:pointer}
+.menu{display:none}.glisse{scrollbar-width:none}.glisse::-webkit-scrollbar{display:none}
+@media(max-width:760px){.rang{grid-template-columns:minmax(0,1fr)!important}.logos{grid-template-columns:repeat(2,minmax(0,1fr))!important}.menu{display:block}.pc{display:none!important}.s{padding-top:68px!important;padding-bottom:68px!important}.ligne{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}.ligne>a{text-align:center}.trio{grid-template-columns:minmax(0,1fr)!important}.large{align-self:stretch;text-align:center}}
+}
+.ge-f {
+a{color:inherit}a:hover{color:#FF5C22}
+:focus-visible{outline:3px solid #FF5C22;outline-offset:3px}
+input::placeholder{color:#6b6b66}
+button.b:hover{background:#ff7a49!important}
+@media(max-width:760px){.pc{display:none!important}.haut{padding-top:36px!important}.carte{padding:24px 20px!important}}
+}

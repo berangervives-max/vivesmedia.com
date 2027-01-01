@@ -18,7 +18,7 @@ const prix = (p: PageLien) => (p === 'contact' ? '30 min' : getServiceBySlug(p)?
 
 const ACCES = [
   { nom: 'Le diagnostic de votre site', detail: prix('diagnostic'), href: '/services/diagnostic' },
-  { nom: 'Tous les tarifs', detail: '', href: '/tarifs' },
+  { nom: 'Tous les tarifs', detail: '', href: '/services' },
   { nom: 'Me contacter', detail: '', href: '/contact' },
 ]
 
