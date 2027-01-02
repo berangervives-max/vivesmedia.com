@@ -183,6 +183,9 @@ export async function purger() {
     const noms = (f ?? []).map(x => x.name)
     if (noms.length) await seau().remove(noms.flatMap(n => [`${d.name}/${n}`, `suivi/${n}`]))
   }
+  const { data: c } = await seau().list('clics', { limit: 1000 })
+  const vieux = (c ?? []).filter(f => f.updated_at && f.updated_at.slice(0, 10) < limite).map(f => `clics/${f.name}`)
+  if (vieux.length) await seau().remove(vieux)
 }
 
 // Messageries personnelles : on demande une adresse professionnelle pour le dossier.

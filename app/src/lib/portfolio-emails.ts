@@ -102,3 +102,17 @@ export function emailMessage(v: { nom: string; email: string; entreprise: string
     }),
   }
 }
+
+/** À Béranger : quelqu'un a cliqué sur un lien de sa candidature. */
+export function emailClic(entreprise: string, lieu: string, clics: { lieu: string; date: string }[]): Email {
+  const derniers = clics.slice(-6).reverse()
+  return {
+    sujet: ligne(`Clic dans votre candidature : ${entreprise}, depuis ${lieu}`),
+    html: gabarit({
+      apercu: `${entreprise} a ouvert votre portfolio depuis ${lieu}.`, titre: 'On regarde votre candidature.',
+      intro: `Quelqu’un a cliqué sur le lien préparé pour ${esc(entreprise)}, depuis ${esc(lieu)}.`,
+      corps: `${fiche([['Entreprise', entreprise], ['Endroit du clic', lieu], ['Date', quand(clics.at(-1)!.date)], ['Clics notés en tout', String(clics.length)]])}${clics.length > 1 ? `${h2('Les derniers clics')}${derniers.map(c => `<p style="margin:0 0 8px;font-size:16px">${esc(quand(c.date))}, depuis ${esc(c.lieu)}</p>`).join('')}` : ''}`,
+      pied: 'Alerte automatique de votre portfolio. Une seule par heure et par emplacement. Le lien peut avoir été transféré : seule une signature donne le nom de la personne.',
+    }),
+  }
+}
