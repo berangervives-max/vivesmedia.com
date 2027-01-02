@@ -1,0 +1,26 @@
+.ql { background: #fff; color: #141414; padding: clamp(64px, 8vw, 120px) 0; }
+.ql-h { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px 64px; align-items: end; margin-bottom: 48px; }
+.ql-h h2 { margin: 0; font-size: clamp(34px, 4.6vw, 70px); line-height: 1.04; letter-spacing: -.035em; }
+.ql-h p { margin: 0; font-size: 18px; color: #4d4d49; }
+.ql ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.ql li { position: relative; }
+.ql li:not(:last-child)::after { content: ""; position: absolute; left: 52px; right: -16px; top: 21px; height: 2px; background: #ff5c22; transform-origin: left; }
+.ql-n { display: grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box; margin-bottom: 18px; border: 2px solid #ff5c22; border-radius: 50%; font: 600 18px var(--font-archivo), Arial, sans-serif; }
+.ql li:last-child .ql-n { background: #ff5c22; }
+.ql-d { margin: 0 0 6px; font: 500 clamp(22px, 1.9vw, 28px)/1.1 var(--font-archivo), Arial, sans-serif; letter-spacing: -.03em; }
+.ql h3 { margin: 0 0 6px; font-size: 18px; }
+.ql h3 + p { margin: 0; font-size: 16px; line-height: 1.45; color: #5c5c58; }
+@media (prefers-reduced-motion: no-preference) {
+  .ql-a[data-vu] .ql-n { animation: ql-pop .4s calc(var(--d) * .35s) cubic-bezier(.2,1.5,.4,1) both; }
+  .ql-a[data-vu] li::after { animation: ql-trait .35s calc(var(--d) * .35s + .2s) ease-out both; }
+}
+@keyframes ql-pop { from { transform: scale(0); } } @keyframes ql-trait { from { transform: scaleX(0); } }
+@media (max-width: 760px) {
+  .ql-h { grid-template-columns: minmax(0, 1fr); margin-bottom: 28px; }
+  .ql ol { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .ql li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
+  .ql li:not(:last-child)::after { left: 21px; right: auto; top: 50px; bottom: -16px; width: 2px; height: auto; transform-origin: top; }
+  .ql-n { margin: 0; }
+  @media (prefers-reduced-motion: no-preference) { .ql-a[data-vu] li::after { animation-name: ql-bas; } }
+}
+@keyframes ql-bas { from { transform: scaleY(0); } }
