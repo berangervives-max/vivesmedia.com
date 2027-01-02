@@ -1,5 +1,5 @@
 import { ADMIN, send } from '@/services/email.service'
-import { emailAlerteSignature, emailMessage, emailSansMessage, emailSignataire } from '@/lib/portfolio-emails'
+import { emailAlerteSignature, emailMessage, emailSansMessage, emailSignataire, type Email } from '@/lib/portfolio-emails'
 import { purger, visiteursSilencieux, type Preuve } from '@/lib/dossier'
 
 const EXPEDITEUR = 'Béranger Vivès <contact@vivesmedia.com>'
@@ -20,6 +20,9 @@ export function envoyerMessage(v: { nom: string; email: string; entreprise: stri
   const m = emailMessage(v, sujet, texte)
   return send(ADMIN, m.sujet, m.html, { replyTo: v.email }).catch(() => false)
 }
+
+/** Alerte de clic sur un lien de candidature. */
+export const envoyerClic = (m: Email) => send(ADMIN, m.sujet, m.html).catch(() => false)
 
 /** Chaque jour : prévient Béranger des lecteurs restés silencieux, une fois par personne. */
 export async function suiviQuotidien() {
