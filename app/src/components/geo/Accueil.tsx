@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Formats from './Formats'
 import Parcours from './Parcours'
+import Reponse from './Reponse'
 import { animer } from './moteur'
 import { attendre, calme, compter, ENTRE, jouer, PASSE, POSE, scene } from './mouvement'
 
@@ -153,7 +154,8 @@ export default function Accueil({ prix }: { prix: Prix }) {
 </div>
 <div className="humain" style={{ display: "flex", alignItems: "center", gap: "18px", marginTop: "14px", maxWidth: "580px" }}><img loading="lazy" src="/images/geo/portrait.webp" alt="Portrait de Béranger Vivès" style={{ width: "84px", height: "84px", objectFit: "cover", borderRadius: "6px", flex: "none" }} /><p style={{ margin: "0", lineHeight: "1.4", color: "#4d4d49" }}><strong style={{ display: "block", fontWeight: "600", color: "#141414" }}>Derrière vivesmedia, il y a moi : Béranger Vivès.</strong>{' '}<span className="pc">Vous me parlez directement, du premier appel à la mise en ligne.</span></p></div>
 </div>
-<div ref={reponse} style={{ background: "#fff", color: "#141414", borderRadius: "6px", position: "relative", border: "1px solid #e7e4dd", boxShadow: "0 30px 70px -32px rgba(40,30,15,.28), 0 2px 8px rgba(40,30,15,.05)" }}>
+<Reponse avec={avec} question={v.question} raison={v.raison} autre={v.raison1} choisir={x => { etat.current.choisi = true; montrer(x) }} />
+<div ref={reponse} className="carte-pc" style={{ background: "#fff", color: "#141414", borderRadius: "6px", position: "relative", border: "1px solid #e7e4dd", boxShadow: "0 30px 70px -32px rgba(40,30,15,.28), 0 2px 8px rgba(40,30,15,.05)" }}>
 <div className="onglets" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
 <button type="button" onClick={v.voirC} aria-pressed={v.estC} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "88px", padding: "0 12px", border: "0", borderRadius: "6px 0 0 0", background: v.fondC, color: "#141414", font: "600 23px var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em", cursor: "pointer" }}><img src="/images/geo/chatgpt.svg" alt="" style={{ width: "38px", height: "38px", objectFit: "contain", flex: "none" }} />ChatGPT</button>
 <button type="button" onClick={v.voirG} aria-pressed={v.estG} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "88px", padding: "0 12px", border: "0", borderRadius: "0 6px 0 0", background: v.fondG, color: "#141414", font: "600 23px var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em", cursor: "pointer" }}><img src="/images/geo/gemini.svg" alt="" style={{ width: "38px", height: "38px", objectFit: "contain", flex: "none" }} />Gemini</button>
