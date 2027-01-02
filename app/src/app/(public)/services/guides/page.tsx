@@ -1,5 +1,6 @@
 import Voisins from '@/components/vm/Voisins'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import '../fiche-chatgpt/fiche.css'
 import './guides.css'
@@ -60,7 +61,11 @@ export default function GuidesPage() {
           <div className="fh-t">
             <p>Quatre guides pour régler vos fiches et vos publicités, avec les outils d’IA de Google et d’OpenAI. Vous copiez, vous vérifiez, vous validez.</p>
             <div className="vm-cta"><a href="#offres" className="vm-btn fo-o">Voir les prix <ArrowRight aria-hidden /></a><a href="#guides" className="vm-btn vm-btn-l">Voir les quatre guides</a></div>
+            <p className="gh-a">Vous préférez me le confier chaque mois&nbsp;? <Link href="/services/seo">Le suivi GEO</Link></p>
           </div>
+          <ul className="gh-v" aria-label="Les quatre guides">
+            {LIGNES.map(l => <li key={l.nom}><a href="#guides"><Logo n={l.logo} /><span>{l.nom}</span><b>49&nbsp;€</b></a></li>)}
+          </ul>
         </div>
       </header>
 

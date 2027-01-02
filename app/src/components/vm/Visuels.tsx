@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- petits logos SVG */
+import Conversations from './Conversations'
 import Image from 'next/image'
 import { Check, FileText, Mail, Phone } from 'lucide-react'
 import { Connecteur, Pages, Rapport } from '@/components/resultats/Schemas'
@@ -87,7 +88,7 @@ export function Entretien() {
 export const VISUEL: Record<string, { v: React.ReactNode; famille: 'site' | 'vu' | 'temps' }> = {
   'site-vitrine': { v: <Eventail />, famille: 'site' }, 'site-catalogue': { v: <Catalogue />, famille: 'site' }, 'site-ecommerce': { v: <Panier />, famille: 'site' },
   diagnostic: { v: <Priorites />, famille: 'site' },
-  seo: { v: <Conseil />, famille: 'vu' }, 'reprise-de-pages': { v: <div className="so-v so-k"><Pages /></div>, famille: 'vu' }, 'connecteur-ia': { v: <div className="so-v"><Connecteur /></div>, famille: 'vu' },
+  seo: { v: <Conversations />, famille: 'vu' }, 'reprise-de-pages': { v: <div className="so-v so-k"><Pages /></div>, famille: 'vu' }, 'connecteur-ia': { v: <div className="so-v"><Connecteur /></div>, famille: 'vu' },
   'parcours-email': { v: <div className="so-v"><Parcours /></div>, famille: 'temps' }, 'tableau-de-bord': { v: <div className="so-v"><Rapport /></div>, famille: 'temps' },
   'crm-automatisation': { v: <Suivi />, famille: 'temps' }, 'formation-ia': { v: <Consigne />, famille: 'temps' }, maintenance: { v: <Entretien />, famille: 'temps' },
 }

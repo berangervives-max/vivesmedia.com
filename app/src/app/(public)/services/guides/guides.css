@@ -27,3 +27,22 @@
 }
 @media (min-width: 901px) and (max-height: 700px) { .gv-l article { min-height: 0; } .gv-s > div > div { width: min(54%, 340px); } }
 @media (prefers-reduced-motion: reduce) { .gv-s > div > div { transition: none; transform: none; } }
+
+/* Bannière : un fond léger et les quatre guides à droite du titre. */
+.gh { background: radial-gradient(circle at 1px 1px, #ddd9d0 1px, transparent 1.6px) 0 0 / 22px 22px, linear-gradient(180deg, #fdfcfa, #f6f4ef) !important; }
+.gh .vm-w { position: relative; }
+.gh-v { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.gh-v a { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 10px 18px; background: #fff; border: 1px solid #e2e2df; border-radius: 14px; color: #141414; text-decoration: none; font-weight: 600; box-shadow: 0 18px 34px -24px rgba(40,30,15,.4); transition: transform .3s, border-color .3s; }
+.gh-v a:hover { transform: translateX(-8px); border-color: #ff5c22; }
+.gh-v a > :first-child { width: 30px; height: 30px; flex: none; }
+.gh-v b { margin-left: auto; white-space: nowrap; }
+.gh-a { margin: 14px 0 0; font-size: 15px; } .gh-a a { font-weight: 600; text-decoration: underline; }
+@media (min-width: 901px) {
+  .gh .gh-v { position: absolute; right: 20px; top: 8px; width: min(36%, 420px); top: 96px; }
+  .gh-v li:nth-child(even) { margin-left: 34px; }
+  .gh h1 { font-size: min(7vw, 15svh, 104px) !important; }
+}
+@media (max-width: 900px) { .gh-v { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 24px; } .gh-v a { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.25; height: 100%; } .gh-v b { margin-left: 0; } }
+@media (prefers-reduced-motion: no-preference) { .gh-v li { animation: gh-in .6s cubic-bezier(.2,.9,.3,1.2) both; } .gh-v li:nth-child(2) { animation-delay: .12s; } .gh-v li:nth-child(3) { animation-delay: .24s; } .gh-v li:nth-child(4) { animation-delay: .36s; } }
+@keyframes gh-in { from { opacity: 0; transform: translateX(40px); } }
+.gh .gh-a { grid-column: 1 / -1; flex-basis: 100%; }
