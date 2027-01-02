@@ -28,7 +28,7 @@ export default function Vitrine() {
     <div className="gv" ref={ref}>
       <div className="gv-l">
         {GUIDES.map((g, i) => (
-          <article key={g.offre} data-i={i} data-on={i === actif}>
+          <article key={g.offre} id={g.offre} data-i={i} data-on={i === actif}>
             <div className="gv-m" aria-hidden="true">{g.vue}</div>
             <p className="gv-c">{g.cherche}</p>
             <h3><Logo n={g.logo} t={34} />{g.nom}</h3>

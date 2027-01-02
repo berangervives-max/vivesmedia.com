@@ -1,7 +1,7 @@
 import Voisins from '@/components/vm/Voisins'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
 import '../fiche-chatgpt/fiche.css'
 import './guides.css'
 import JsonLd from '@/components/seo/JsonLd'
@@ -27,6 +27,11 @@ const LIGNES = [
   { nom: 'Fiche ChatGPT', logo: 'chatgpt', fait: 'fiche-chatgpt', prix: 290 },
   { nom: 'Google Ads avec Gemini', logo: 'google', fait: 'google-ads', prix: 490 },
   { nom: 'Publicité dans ChatGPT', logo: 'chatgpt', fait: 'publicite-chatgpt', prix: 490 },
+]
+
+const CHOIX = [
+  { n: 'google', marque: 'Google', guides: [['guide-fiche-google', 'Ma fiche Google', 'Être trouvé près de chez vous'], ['guide-google-ads', 'Mes annonces Google', 'Toucher ceux prêts à acheter']] },
+  { n: 'chatgpt', marque: 'ChatGPT', guides: [['guide-fiche-chatgpt', 'Ma fiche ChatGPT', 'Inspirer confiance'], ['guide-publicite-chatgpt', 'Ma publicité ChatGPT', 'Apparaître dans les réponses']] },
 ]
 
 const FAQ = [
@@ -63,8 +68,18 @@ export default function GuidesPage() {
             <div className="vm-cta"><a href="#offres" className="vm-btn fo-o">Voir les prix <ArrowRight aria-hidden /></a><a href="#guides" className="vm-btn vm-btn-l">Voir les quatre guides</a></div>
             <p className="gh-a">Vous préférez me le confier chaque mois&nbsp;? <Link href="/services/seo">Le suivi GEO</Link></p>
           </div>
+          <nav className="gh-m" aria-label="Choisir un guide">
+            <p><strong>Choisissez votre guide</strong><span>49&nbsp;€ chacun</span></p>
+            {CHOIX.map(c => (
+              <div key={c.marque}>
+                <h2><Logo n={c.n} />{c.marque}</h2>
+                <ul>{c.guides.map(([id, nom, but]) => <li key={id}><a href={`#${id}`}><span><b>{nom}</b><small>{but}</small></span><ChevronRight aria-hidden /></a></li>)}</ul>
+              </div>
+            ))}
+            <a className="gh-m4" href="#offres">Les quatre pour 149&nbsp;€ <ArrowRight aria-hidden /></a>
+          </nav>
           <ul className="gh-v" aria-label="Les quatre guides">
-            {LIGNES.map(l => <li key={l.nom}><a href="#guides"><Logo n={l.logo} /><span>{l.nom}</span><b>49&nbsp;€</b></a></li>)}
+            {LIGNES.map(l => <li key={l.nom}><a href={`#guide-${l.fait}`}><Logo n={l.logo} /><span>{l.nom}</span><b>49&nbsp;€</b></a></li>)}
           </ul>
         </div>
       </header>

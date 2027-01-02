@@ -42,7 +42,29 @@
   .gh-v li:nth-child(even) { margin-left: 34px; }
   .gh h1 { font-size: min(7vw, 15svh, 104px) !important; }
 }
-@media (max-width: 900px) { .gh-v { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 24px; } .gh-v a { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.25; height: 100%; } .gh-v b { margin-left: 0; } }
 @media (prefers-reduced-motion: no-preference) { .gh-v li { animation: gh-in .6s cubic-bezier(.2,.9,.3,1.2) both; } .gh-v li:nth-child(2) { animation-delay: .12s; } .gh-v li:nth-child(3) { animation-delay: .24s; } .gh-v li:nth-child(4) { animation-delay: .36s; } }
 @keyframes gh-in { from { opacity: 0; transform: translateX(40px); } }
 .gh .gh-a { grid-column: 1 / -1; flex-basis: 100%; }
+
+/* Téléphone : une seule liste pour choisir, rangée par Google et ChatGPT. */
+.gv article { scroll-margin-top: 90px; }
+.gh-m { display: none; }
+@media (max-width: 900px) {
+  .gh .gh-v, .gh .fh-t .vm-cta { display: none; }
+  .gh .vm-w { display: flex; flex-direction: column; }
+  .gh .fh-t { display: contents; } .gh .fh-t > p:first-child { margin-top: 20px; }
+  .gh .gh-a { order: 3; margin-top: 18px; text-align: center; }
+  .gh-m { order: 2; display: block; margin-top: 22px; background: #fff; border: 1px solid #e2e2df; border-radius: 18px; padding: 16px 14px 14px; box-shadow: 0 24px 40px -28px rgba(40,30,15,.45); }
+  .gh-m > p { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 4px; font-size: 18px; color: #141414; }
+  .gh-m > p span { font-size: 14px; font-weight: 600; background: #ffe5da; border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
+  .gh-m h2 { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font: 600 14px/1 var(--font-inter-tight), Arial, sans-serif; color: #5c5c58; letter-spacing: 0; }
+  .gh .gh-m h2 img, .gh .gh-m h2 svg { width: 18px !important; height: 18px !important; margin: 0; }
+  .gh-m ul { list-style: none; margin: 0; padding: 0; }
+  .gh-m li + li { border-top: 1px solid #ececea; }
+  .gh-m li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 8px 2px; color: #141414; text-decoration: none !important; }
+  .gh-m li a:active { background: #f6f4ef; }
+  .gh-m li b { display: block; font-size: 16.5px; } .gh-m li small { display: block; font-size: 14px; color: #5c5c58; }
+  .gh-m li svg { flex: none; width: 20px; height: 20px; color: #ff5c22; }
+  .gh-m4 { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 12px; border-radius: 10px; background: #ff5c22; color: #141414; font-weight: 600; text-decoration: none !important; }
+  .gh-m4 svg { width: 18px; height: 18px; }
+}
