@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element, react-hooks/refs -- petits logos et captures déjà au bon format */
 import Link from 'next/link'
 import { Fragment, useEffect, useRef, useState } from 'react'
+import Chemin from '@/components/vm/Chemin'
 import { animer } from './moteur'
 import { attendre, calme, compter, ENTRE, jouer, PASSE, POSE, scene } from './mouvement'
 
@@ -173,6 +174,7 @@ export default function Accueil({ prix }: { prix: Prix }) {
 </div>
 <button type="button" onClick={v.arreter} aria-label={v.motPause} style={{ position: "absolute", right: "12px", bottom: "12px", width: "44px", height: "44px", border: "0", borderRadius: "6px", background: "transparent", color: "#d0d0cb", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d={v.dessinPause} /></svg></button>
 </div>
+<Chemin />
 <section className="s" style={{ maxWidth: "1320px", margin: "0 auto", padding: "104px 20px", boxSizing: "border-box" }}>
 <div style={{ display: "flex", flexWrap: "wrap", gap: "24px 60px", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "52px" }}>
 <h2 style={{ margin: "0", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(38px, 4.9vw, 72px)", lineHeight: "1.02", letterSpacing: "-0.045em", maxWidth: "9.4em" }}>Chaque mois, vous voyez ce qui change</h2>

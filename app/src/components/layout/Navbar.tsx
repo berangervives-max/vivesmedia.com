@@ -28,7 +28,7 @@ export default function Navbar() {
   return (
     <header className="vm-top" data-ouvert={ouvert}>
       <div className="vm-w vm-top-g">
-        <Link href="/" className="vm-logo" aria-label="Vives Media, accueil" onClick={() => setOuvert(false)}><img src="/images/vm/logo-nuit.svg" alt="Vives Media" width={72} height={46} /></Link>
+        <Link href="/" className="vm-logo" aria-label="Vives Media, accueil" onClick={() => { setOuvert(false); if (chemin === '/') window.scrollTo({ top: 0, behavior: 'smooth' }) }}><img src="/images/vm/logo-nuit.svg" alt="Vives Media" width={72} height={46} /></Link>
         <nav aria-label="Navigation principale" className="vm-top-l">
           {LIENS.map(l => <Link key={l.href} href={l.href} aria-current={chemin === l.href ? 'page' : undefined}>{l.label}</Link>)}
         </nav>

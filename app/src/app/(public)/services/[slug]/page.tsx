@@ -12,6 +12,7 @@ import Arrivee from '@/components/vm/Arrivee'
 import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
 import { Etapes, Ouverture, Questions } from '@/components/vm/Blocs'
 import { net } from '@/components/vm/texte'
+import Chemin from '@/components/vm/Chemin'
 import CtaSection from '@/components/home/CtaSection'
 import { offreVendue } from '@/data/offres-data'
 import Delais from '@/components/home/Delais'
@@ -39,7 +40,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   if (!s) notFound()
   const buyable = getBuyableOffer(s.slug)
   const vendue = offreVendue(s.slug)
-  const suite = (vendue?.ensuite ?? []).map(offreVendue).filter(o => o !== undefined)
   const buyLabel = buyable
     ? (buyable.mode === 'subscription'
         ? `Souscrire en ligne à ${buyable.amountCents / 100}€/mois`
@@ -128,14 +128,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       )}
 
       <Questions titre="Vos questions" items={s.faq} />
-      {suite.length > 0 && (
-        <section className="vm-s">
-          <div className="vm-w">
-            <div className="vm-tete"><h2>Et ensuite&nbsp;?</h2><p>Rien d’obligatoire, seulement si vous en avez besoin.</p></div>
-            <ul className="vm-liste ta">{suite.map(o => <li key={o.id}><Link href={o.href}><b>{net(o.nom)}</b><span>{net(o.recoit)}</span><strong>{net(o.prix)}</strong><ArrowRight aria-hidden /></Link></li>)}</ul>
-          </div>
-        </section>
-      )}
+      <Chemin ici={`/services/${s.slug}`} titre="Et ensuite ?" />
       <CtaSection sansPhoto titre={s.slug.startsWith('site-') || s.slug === 'maintenance' ? undefined : 'Parlons de votre projet'} />
     </>
   )

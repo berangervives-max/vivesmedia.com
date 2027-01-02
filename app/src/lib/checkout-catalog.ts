@@ -49,7 +49,7 @@ export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
     name: 'Guide « Votre fiche dans ChatGPT » — vivesmedia.com',
     amountCents: 4900,
     mode: 'payment',
-    page: '/services/fiche-chatgpt',
+    page: '/services/guides',
   },
   'fiche-chatgpt': {
     slug: 'fiche-chatgpt',

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { attendre, calme, jouer, PASSE, POSE, scene } from './mouvement'
+import Chemin from '@/components/vm/Chemin'
 import Nombre from './Nombre'
 import type { Prix } from './Accueil'
 
@@ -95,6 +96,7 @@ export default function Offres({ prix }: { prix: Prix }) {
 <div className="rang" style={{ display: "grid", gridTemplateColumns: "minmax(0, 300px) minmax(0, 1fr)", gap: "14px 32px", alignItems: "center" }}><p style={{ margin: "0", color: "#4d4d49" }}>Je construis votre site avec</p><div className="logos" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "18px 24px", font: "600 22px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}><span style={{ display: "flex", alignItems: "center", gap: "11px" }}><img src="/images/geo/wordpress.svg" alt="" style={{ width: "34px", height: "34px", objectFit: "contain", flex: "none" }} />WordPress</span><span style={{ display: "flex", alignItems: "center", gap: "11px" }}><img src="/images/geo/shopify.svg" alt="" style={{ width: "34px", height: "34px", objectFit: "contain", flex: "none" }} />Shopify</span><span style={{ display: "flex", alignItems: "center", gap: "11px" }}><img src="/images/geo/prestashop.svg" alt="" style={{ width: "34px", height: "34px", objectFit: "contain", flex: "none" }} />PrestaShop</span><span style={{ display: "flex", alignItems: "center", gap: "11px" }}><img src="/images/geo/stripe.svg" alt="" style={{ width: "34px", height: "34px", objectFit: "contain", flex: "none" }} />Stripe</span></div></div>
 <div style={{ display: "flex", alignItems: "center", gap: "16px" }}><img loading="lazy" src="/images/geo/portrait.webp" alt="Portrait de Béranger Vivès" style={{ width: "76px", height: "76px", objectFit: "cover", borderRadius: "6px", flex: "none" }} /><p style={{ margin: "0", lineHeight: "1.4", color: "#4d4d49" }}><strong style={{ display: "block", fontWeight: "600", color: "#141414" }}>Béranger Vivès, votre seul interlocuteur</strong>Deux sites déjà en ligne : Vives Reports et Yannis Amielh. Réponse sous 24 h ouvrées.</p></div>
 </section>
+<Chemin titre="Dans quel ordre ?" />
 <section id="geo" className="s" style={{ background: "#141414", color: "#fff", padding: "96px 0" }}>
 <div style={{ maxWidth: "1320px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box" }}>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(460px, 100%), 1fr))", gap: "48px 72px", alignItems: "center" }}>
@@ -105,6 +107,7 @@ export default function Offres({ prix }: { prix: Prix }) {
 <p style={{ margin: "0", color: "#d0d0cb" }}><strong style={{ display: "block", fontWeight: "600", color: "#fff" }}>3 mois minimum, soit 1 470 €.{' '}</strong>Ensuite, vous décidez. Je ne garantis pas que vous serez cité : je vous montre chaque relevé, bon ou mauvais.</p>
 <Link className="b large" href="/contact?service=seo" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}>Commencer le suivi</Link>
 <Link className="large" href="/contact?sujet=geo" style={{ fontWeight: "600", padding: "8px 0", textUnderlineOffset: "4px" }}>Faire d’abord le test gratuit</Link>
+<Link href="/services/seo" style={{ textDecoration: "underline", alignSelf: "flex-start" }}>Comment se passe le suivi GEO</Link>
 </div>
 <div className="ge-rapport" style={{ background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px 22px", display: "flex", flexDirection: "column", gap: "26px" }}>
 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "12px" }}><h3 style={{ margin: "0", font: "600 30px/1.1 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.03em" }}>Êtes-vous trouvé ?</h3><span style={{ fontSize: "15px", color: "#5c5c58" }}>Exemple</span></div>
@@ -127,8 +130,7 @@ export default function Offres({ prix }: { prix: Prix }) {
 </div>
 </div>
 <div style={{ marginTop: "64px", borderTop: "1px solid #55554f" }}>
-<div className="ligne" style={{ display: "grid", gridTemplateColumns: "4fr 5fr 2fr 3fr", gap: "24px", alignItems: "center", padding: "22px 0", borderBottom: "1px solid #55554f" }}><h3 style={{ margin: "0", font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Votre fiche ChatGPT</h3><span style={{ color: "#d0d0cb" }}>ChatGPT donne les bonnes informations sur vous</span><strong>290 €</strong><Link className="l" href="/services/fiche-chatgpt" style={{ border: "1px solid #77776f", borderRadius: "6px", padding: "12px 18px", textDecoration: "none", fontWeight: "600", textAlign: "center" }}>Vérifier si j’y ai droit</Link></div>
-<div className="ligne" style={{ display: "grid", gridTemplateColumns: "4fr 5fr 2fr 3fr", gap: "24px", alignItems: "center", padding: "22px 0", borderBottom: "1px solid #55554f" }}><h3 style={{ margin: "0", font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le guide</h3><span style={{ color: "#d0d0cb" }}>La même démarche, à faire vous-même</span><strong>49 €</strong><Link className="l" href="/services/fiche-chatgpt" style={{ border: "1px solid #77776f", borderRadius: "6px", padding: "12px 18px", textDecoration: "none", fontWeight: "600", textAlign: "center" }}>Acheter le guide</Link></div>
+<div className="ge-fiches" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "24px", background: "#fff", color: "#141414", borderRadius: "6px", padding: "30px" }}><div style={{ flex: "1 1 320px" }}><div style={{ display: "flex", gap: "12px", marginBottom: "14px" }}><img src="/images/geo/google.svg" alt="" style={{ width: "36px", height: "36px" }} /><img src="/images/geo/chatgpt.svg" alt="" style={{ width: "36px", height: "36px" }} /></div><h3 style={{ margin: "0 0 6px", font: "600 30px/1.15 var(--font-archivo), Arial, sans-serif" }}>Fiches et guides Google et ChatGPT</h3><p style={{ margin: "0" }}>Je règle votre fiche (290 €), ou vous suivez le guide (49 €, les quatre 149 €).</p></div><Link className="b large" href="/services/guides" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}>Voir les fiches et guides</Link></div>
 </div>
 </div>
 </section>
@@ -169,18 +171,6 @@ export default function Offres({ prix }: { prix: Prix }) {
 <div style={{ display: "flex", justifyContent: "space-between", gap: "16px", padding: "14px 0", borderTop: "1px solid #d9d9d5" }}><Link href="/services/tableau-de-bord">Vos chiffres au même endroit</Link><strong style={{ whiteSpace: "nowrap" }}>1 900 €</strong></div>
 <div style={{ display: "flex", justifyContent: "space-between", gap: "16px", padding: "14px 0", borderTop: "1px solid #d9d9d5" }}><Link href="/services/connecteur-ia">Relier ChatGPT à vos informations</Link><strong style={{ whiteSpace: "nowrap" }}>dès 2 900 €</strong></div>
 </div></details>
-</div>
-</section>
-<section className="s" style={{ background: "#141414", color: "#fff", padding: "96px 0" }}>
-<div style={{ maxWidth: "1320px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box" }}>
-<h2 style={{ margin: "0 0 44px", fontFamily: "var(--font-archivo), Arial, sans-serif", fontWeight: "500", fontSize: "clamp(38px, 4.4vw, 64px)", lineHeight: "1.02", letterSpacing: "-0.04em" }}>Dans quel ordre ?</h2>
-<div className="trio" style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px" }}>
-<span className="point" aria-hidden="true" />
-<div className="carte" style={{ position: "relative", background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>L’audit</h3><p style={{ margin: "0", color: "#4d4d49" }}>Il vous évite de payer pour le mauvais travail.</p></div>
-<div className="carte" style={{ position: "relative", background: "#fff", color: "#141414", borderRadius: "6px", padding: "28px" }}><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le site</h3><p style={{ margin: "0", color: "#4d4d49" }}>Il donne à Google et à ChatGPT une page claire à lire.</p></div>
-<div className="carte" style={{ position: "relative", background: "#FF5C22", color: "#141414", borderRadius: "6px", padding: "28px" }}><span className="fond" aria-hidden="true" /><h3 style={{ margin: "0 0 8px", font: "600 27px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Le GEO</h3><p style={{ margin: "0", color: "#141414" }}>Il travaille cette page pour que vos clients vous trouvent.</p></div>
-</div>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "center", marginTop: "40px" }}><Link className="b" href="/contact?sujet=choix" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}>M’aider à choisir</Link><span style={{ color: "#d0d0cb" }}>Une seule recommandation, sous 24 h ouvrées</span></div>
 </div>
 </section>
 </div>

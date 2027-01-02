@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       // 301 vers /contact pour récupérer ces clics au lieu de les perdre sur un 404.
       { source: "/devis", destination: "/contact", permanent: true },
       // Offres réunies dans le suivi Google et IA, et offre vidéo retirée.
+      // La fiche ChatGPT est réunie avec la fiche Google.
+      { source: "/services/fiche-chatgpt", destination: "/services/guides", permanent: true },
       { source: "/services/visibilite-ia", destination: "/services/seo", permanent: true },
       { source: "/services/video-contenu-ia", destination: "/services", permanent: true },
       // Prix et services réunis sur une seule page. Permanent : Google affichait encore /tarifs et pas /services.

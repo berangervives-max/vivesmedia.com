@@ -1,0 +1,42 @@
+.ch { background: #f4f4f2; color: #141414; padding: 80px 0; }
+.ch h2 { margin: 0 0 36px; font: 500 clamp(32px, 3.6vw, 52px)/1.05 var(--font-archivo), Arial, sans-serif; letter-spacing: -.04em; max-width: 16em; }
+.ch-depart { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; width: fit-content; max-width: 100%; margin: 0 auto; padding: 16px 24px; background: #141414; color: #fff; border-radius: 6px; text-align: center; }
+.ch .ch-depart b, .ch-depart b { color: #fff; }
+.ch a { text-decoration: none; }
+.ch-depart span { color: #ff5c22; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.ch svg { width: 18px; height: 18px; flex: none; }
+/* Le tronc descend du départ, se divise, et chaque branche rejoint sa colonne. */
+.ch ol { list-style: none; margin: 0; padding: 56px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; position: relative; }
+.ch ol::before { content: ""; position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 28px; background: #ff5c22; transform-origin: top; }
+.ch ol > li { position: relative; background: #fff; border: 1px solid #d9d9d5; border-radius: 6px; padding: 22px; }
+.ch ol > li[data-ici] { border: 2px solid #141414; padding: 21px; }
+.ch ol > li::before { content: ""; position: absolute; bottom: 100%; left: calc(50% - 1px); width: 2px; height: 28px; background: #ff5c22; transform-origin: top; }
+.ch ol > li::after { content: ""; position: absolute; bottom: calc(100% + 27px); left: -8px; right: -8px; height: 2px; background: #ff5c22; }
+.ch ol > li:first-child::after { left: 50%; } .ch ol > li:last-child::after { right: 50%; }
+.ch-logos { display: flex; gap: 10px; margin-bottom: 16px; }
+.ch-logos img { width: 44px; height: 44px; padding: 8px; object-fit: contain; border: 1px solid #d9d9d5; border-radius: 50%; }
+.ch h3 { margin: 0 0 4px; font: 600 24px/1.2 var(--font-archivo), Arial, sans-serif; }
+.ch ol p { margin: 0 0 14px; font-size: 16px; color: #4d4d49; }
+.ch ul { list-style: none; margin: 0; padding: 0; }
+.ch ul a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-top: 1px solid #e2e2df; font-weight: 500; }
+.ch ul a:hover { color: #b93a08; }
+.ch ul em { font: 600 13px/1 inherit; font-style: normal; background: #ff5c22; color: #141414; border-radius: 99px; padding: 6px 10px; }
+.ch-x { margin: 24px 0 0; color: #4d4d49; } .ch .ch-x a { text-decoration: underline; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .ch-a[data-vu] ol::before, .ch-a[data-vu] li::before { animation: ch-y .35s ease-out both; }
+  .ch-a[data-vu] li::after { animation: ch-x .45s .3s ease-out both; }
+  .ch-a[data-vu] li::before { animation-delay: .7s; }
+  .ch-a[data-vu] .ch-logos img { animation: ch-p .35s cubic-bezier(.2,1.5,.4,1) both; animation-delay: 1s; }
+  .ch-a[data-vu] .ch-logos img:nth-child(2) { animation-delay: 1.1s; } .ch-a[data-vu] .ch-logos img:nth-child(3) { animation-delay: 1.2s; }
+}
+@keyframes ch-y { from { transform: scaleY(0); } } @keyframes ch-x { from { clip-path: inset(0 50%); } } @keyframes ch-p { from { transform: scale(0); } }
+/* Sur téléphone, un seul tronc à gauche. */
+@media (max-width: 760px) {
+  .ch { padding: 60px 0; }
+  .ch-depart { width: 100%; }
+  .ch ol { grid-template-columns: minmax(0, 1fr); padding: 20px 0 0 22px; }
+  .ch ol::before { left: 8px; height: calc(100% - 40px); width: 2px; }
+  .ch ol > li::before { bottom: auto; top: 40px; left: -14px; width: 14px; height: 2px; }
+  .ch ol > li[data-ici]::before { left: -15px; }
+  .ch ol > li::after { display: none; }
+}

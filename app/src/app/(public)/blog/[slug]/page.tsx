@@ -1,3 +1,4 @@
+import Chemin from '@/components/vm/Chemin'
 ﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -106,6 +107,7 @@ export default async function BlogArticlePage({ params }: Props) {
     : null
 
   return (
+    <>
     <article className="min-h-screen bg-background pb-20">
       <ReadingProgress />
       <JsonLd data={articleSchema({ ...article, slug })} />
@@ -240,5 +242,7 @@ export default async function BlogArticlePage({ params }: Props) {
         </div>
       </div>
     </article>
+    <Chemin titre="Passer à la pratique" />
+    </>
   )
 }
