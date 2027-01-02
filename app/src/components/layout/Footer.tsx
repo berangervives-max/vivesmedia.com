@@ -20,14 +20,6 @@ const SERVICES = [
   { label: 'Guides', href: '/services/guides' },
 ]
 
-const ZONES = [
-  { label: 'Avignon', href: '/freelance-web-avignon' },
-  { label: 'Orange', href: '/freelance-web-orange' },
-  { label: 'Carpentras', href: '/freelance-web-carpentras' },
-  { label: 'Nîmes', href: '/freelance-web-nimes' },
-  { label: 'Vaucluse', href: '/freelance-web-vaucluse' },
-]
-
 export default function Footer() {
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('') // honeypot anti-bot
@@ -78,10 +70,6 @@ export default function Footer() {
             )}
           </div>
         </div>
-        <nav className="vm-pied-b" aria-label="Zones">
-          <p>Création de site :</p>
-          {ZONES.map(z => <Link key={z.href} href={z.href}>{z.label}</Link>)}
-        </nav>
         <div className="vm-pied-b">
           <p>© {new Date().getFullYear()} Vives Media</p>
           <Link href="/mentions-legales">Mentions légales</Link>

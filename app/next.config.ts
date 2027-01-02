@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Ancienne URL "agence" → nouvelle URL "freelance" (positionnement réel), 301 permanent.
     return [
-      { source: "/agence-web-vaucluse", destination: "/freelance-web-vaucluse", permanent: true },
+      // Pages de zones supprimées le 02/01/2027 : leurs anciennes adresses mènent à l'accueil.
+      { source: "/agence-web-vaucluse", destination: "/", permanent: true },
+      ...["avignon", "orange", "carpentras", "nimes", "vaucluse"].map(ville => ({ source: `/freelance-web-${ville}`, destination: "/", permanent: true })),
       // /devis n'a JAMAIS existé (404 en prod) alors que 3 articles publiés y envoient
       // leur CTA de fin : geo-tpe-pme-chatgpt-perplexity-2026,
       // prix-site-ecommerce-shopify-2026, shopify-woocommerce-prestashop-comparatif-2026.
