@@ -7,13 +7,13 @@ import { track } from '@/lib/analytics'
 const NAV = [
   { label: 'Réalisations', href: '/realisations' },
   { label: 'Méthode', href: '/methode' },
-  { label: 'Offres et prix', href: '/services' },
   { label: 'À propos', href: '/a-propos' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ]
 const SERVICES = [
-  { label: 'GEO', href: '/services#geo' },
+  { label: 'Toutes les offres', href: '/services' },
+  { label: 'GEO', href: '/services/seo' },
   { label: 'Sites internet', href: '/services#sites' },
   { label: 'Audits et services', href: '/services#audits' },
   { label: 'Formation', href: '/services/formation-ia' },

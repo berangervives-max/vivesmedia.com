@@ -1,4 +1,3 @@
-import Chemin from '@/components/vm/Chemin'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -68,7 +67,6 @@ export default function AProposPage() {
           <ul className="vm-liste vm-dip">{DIPLOMES.map(([a, t, d]) => <li key={t}><div><strong>{a}</strong><b>{t}</b><span>{d}</span></div></li>)}</ul>
         </div>
       </section>
-      <Chemin titre="Ce que je fais pour vous" />
       <CtaSection sansPhoto />
     </>
   )

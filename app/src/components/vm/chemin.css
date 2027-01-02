@@ -40,3 +40,29 @@
   .ch ol > li[data-ici]::before { left: -15px; }
   .ch ol > li::after { display: none; }
 }
+/* Téléphone : le plan tient sur un écran. */
+@media (max-width: 760px) {
+  .ch { padding: 32px 0; }
+  .ch h2 { font-size: 26px; margin-bottom: 16px; }
+  .ch-depart { padding: 11px 14px; font-size: 15px; }
+  .ch ol { padding-top: 12px; gap: 10px; }
+  .ch ol > li, .ch ol > li[data-ici] { padding: 12px 14px 4px; }
+  .ch ol > li::before { top: 26px; }
+  .ch-logos { float: right; margin: 0; gap: 5px; }
+  .ch-logos img { width: 30px; height: 30px; padding: 5px; }
+  .ch h3 { font-size: 19px; margin-bottom: 8px; line-height: 30px; }
+  .ch ol p { display: none; }
+  .ch ul { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; clear: both; }
+  .ch ul a { min-height: 44px; font-size: 15px; line-height: 1.2; }
+  .ch ul svg { display: none; }
+  .ch ul em { display: none; }
+  .ch ul a[aria-current] { color: #b93a08; font-weight: 700; }
+  .ch-x { margin-top: 14px; font-size: 14px; }
+}
+.vo { background: #f4f4f2; padding: 30px 0; color: #141414; }
+.vo p { margin: 0 0 12px; color: #55554f; }
+.vo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.vo a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1px solid #d9d9d5; border-radius: 99px; background: #fff; text-decoration: none; font-weight: 500; }
+.vo a.vo-t { background: #141414; border-color: #141414; color: #fff; }
+.vo svg { width: 16px; height: 16px; }
+.ch .ch-depart, .ch .ch-depart b, .ch .ch-depart span { text-decoration: none !important; }

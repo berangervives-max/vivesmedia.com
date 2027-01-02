@@ -1,4 +1,4 @@
-import Chemin from '@/components/vm/Chemin'
+import CtaSection from '@/components/home/CtaSection'
 ﻿import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -72,7 +72,7 @@ export default async function BlogPage() {
           ))}
         </div>
       </div>
-      <Chemin titre="Passer à la pratique" />
+      <CtaSection sansPhoto />
     </>
   )
 }

@@ -7,10 +7,11 @@ import { ArrowRight } from 'lucide-react'
 import { openBooking } from '@/lib/booking'
 
 const LIENS = [
-  { label: 'GEO', href: '/services#geo' },
-  { label: 'Sites internet', href: '/services#sites' },
-  { label: 'Audits et services', href: '/services#audits' },
+  { label: 'Offres', href: '/services' },
+  { label: 'GEO', href: '/services/seo' },
+  { label: 'Guides', href: '/services/guides' },
   { label: 'Réalisations', href: '/realisations' },
+  { label: 'À propos', href: '/a-propos' },
 ]
 
 export default function Navbar() {

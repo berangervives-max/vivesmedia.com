@@ -9,10 +9,11 @@ import BuyButton from '@/components/ui/BuyButton'
 import Paiement from '@/components/ui/Paiement'
 import { VISUEL } from '@/components/vm/Visuels'
 import Arrivee from '@/components/vm/Arrivee'
+import Inclus from '@/components/vm/Inclus'
 import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
 import { Etapes, Ouverture, Questions } from '@/components/vm/Blocs'
 import { net } from '@/components/vm/texte'
-import Chemin from '@/components/vm/Chemin'
+import Voisins from '@/components/vm/Voisins'
 import CtaSection from '@/components/home/CtaSection'
 import { offreVendue } from '@/data/offres-data'
 import Delais from '@/components/home/Delais'
@@ -75,8 +76,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <section className="vm-s vm-gris">
         <div className="vm-w">
           <div className="vm-tete"><h2>Ce qui est compris</h2></div>
-          <ul className="vm-inc">{s.features.map(f => <li key={f.title}><h3>{net(f.title)}</h3><p>{net(f.desc)}</p></li>)}</ul>
-          {s.exclus && <p className="so-x"><b>Non compris</b>{net(s.exclus.join(' · '))}</p>}
+          <Inclus items={s.features} exclus={s.exclus} />
         </div>
       </section>
 
@@ -128,7 +128,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       )}
 
       <Questions titre="Vos questions" items={s.faq} />
-      <Chemin ici={`/services/${s.slug}`} titre="Et ensuite ?" />
+      <Voisins ici={`/services/${s.slug}`} />
       <CtaSection sansPhoto titre={s.slug.startsWith('site-') || s.slug === 'maintenance' ? undefined : 'Parlons de votre projet'} />
     </>
   )

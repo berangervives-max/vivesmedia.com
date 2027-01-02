@@ -30,7 +30,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 3 840€',
     priceNote: 'paiement unique ou en abonnement dès 149€/mois',
     tagline: 'Votre boutique en ligne, prête à vendre le jour du lancement.',
-    problem: 'Vous voulez vendre en ligne sans devenir technicien, ni payer le prix d’une grosse agence.',
+    problem: 'Lancer la vente en ligne avec une boutique autonome et un budget maîtrisé.',
     description: 'Je conçois la boutique, je branche le paiement et les stocks, puis je vous apprends à la gérer en deux heures. Les pages légales et les emails de commande sont compris.',
     features: [
       { title: 'Paiement par carte et PayPal', desc: 'Encaissement sécurisé par Stripe et PayPal, dès le lancement.' },
@@ -105,7 +105,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 2 740€',
     priceNote: 'paiement unique ou en abonnement dès 119€/mois',
     tagline: 'Toute votre gamme en ligne, sans la vendre en ligne.',
-    problem: 'Vos commerciaux envoient encore des catalogues PDF par email, et vos clients cherchent la bonne référence.',
+    problem: 'Remplacer les catalogues PDF par un catalogue en ligne où chaque référence se trouve vite.',
     description: 'Vos clients filtrent la gamme, téléchargent la fiche technique et demandent un devis depuis le produit. Il n’y a ni panier, ni paiement à gérer.',
     features: [
       { title: 'Jusqu’à 250 produits', desc: '250 fiches produits avec photos, descriptions, caractéristiques techniques et prix ou "Sur devis".' },
@@ -177,7 +177,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 1 800€',
     priceNote: 'paiement unique ou en abonnement dès 89€/mois',
     tagline: 'Un site qui explique votre métier et amène des demandes.',
-    problem: 'Des visiteurs arrivent sur votre site, ne comprennent pas ce que vous faites, et repartent.',
+    problem: 'Rendre votre offre lisible dès la première visite et transformer le trafic en demandes.',
     description: 'Cinq pages dessinées pour vous, trouvables sur Google dans votre ville, avec un formulaire qui arrive dans votre boîte mail. Comptez environ trois semaines.',
     proof: {
       src: '/images/realisations/vivesreports-desktop.png',
@@ -260,7 +260,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 290€',
     priceNote: 'session individuelle 2h, pack 5 sessions à 1 290€',
     tagline: 'Deux heures en visio, sur vos vraies tâches.',
-    problem: 'Vous avez essayé ChatGPT ou Claude, et le résultat ne ressemblait pas à votre travail.',
+    problem: 'Intégrer l’IA dans vos tâches réelles, avec des résultats exploitables.',
     description: 'On prend vos emails, vos devis ou vos fiches, et on construit ensemble des consignes qui marchent. Vous les réutilisez dès le lendemain.',
     features: [
       { title: 'Séance individuelle de 2 h', desc: 'On travaille sur vos cas, adaptés à votre métier.' },
@@ -290,7 +290,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: '490€/mois',
     priceNote: 'abonnement mensuel, sans engagement après 3 mois',
     tagline: 'Être trouvé sur Google et cité par les IA, mois après mois.',
-    problem: 'Vos clients cherchent sur Google et demandent aussi conseil à ChatGPT. Votre entreprise apparaît-elle ?',
+    problem: 'Développer votre visibilité sur Google et dans les réponses des assistants IA.',
     description: 'Chaque mois, je travaille la page qui peut vous apporter le plus, puis je mesure. Vous savez toujours ce qui a été fait et pourquoi.',
     proof: {
       src: '/images/realisations/vivesreports-desktop.png',
@@ -339,7 +339,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 800€',
     priceNote: 'une ou deux automatisations, puis 150€/mois. Au-delà, sur devis',
     tagline: 'Les tâches répétitives se font, vous gardez les clients.',
-    problem: 'Répondre aux mêmes emails, relancer, recopier des données : ces heures ne vous rapportent rien.',
+    problem: 'Réduire les tâches répétitives : réponses, relances et saisies en double.',
     description: 'Je relie vos outils entre eux. Une demande arrive, elle est classée, le devis se prépare et la relance part à la bonne date. Vous gardez la main sur ce qui est envoyé.',
     features: [
       { title: 'Demandes triées', desc: 'Chaque message est classé selon son type et arrive à la bonne personne.' },
@@ -405,7 +405,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 55€/mois',
     priceNote: 'sans engagement, résiliable à tout moment',
     tagline: 'Votre site reste à jour, sauvegardé et surveillé.',
-    problem: 'Quand quelque chose casse sur votre site, vous ne savez pas qui appeler.',
+    problem: 'Sécuriser la continuité de votre site, avec un interlocuteur identifié en cas d’incident.',
     description: 'Je m’occupe des mises à jour, des sauvegardes et de vos petites modifications. Vous avez un seul interlocuteur.',
     features: [
       { title: 'Mises à jour sécurité', desc: 'Installées sous 48 h après leur publication, pour fermer les failles connues.' },
@@ -487,7 +487,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: '490€',
     priceNote: 'déduits de la mission suivante si vous la commandez sous 60 jours',
     tagline: 'Où perdez-vous des demandes ? Je passe en revue vos pages, vos formulaires et vos relances. Vous repartez avec cinq actions, dans l’ordre.',
-    problem: 'Votre site reçoit des visites, mais peu de demandes, et vous ne savez pas par quoi commencer.',
+    problem: 'Identifier les freins à la conversion et prioriser les actions à mener.',
     description: 'Je suis le chemin d’un client, de sa recherche jusqu’à votre réponse, et je note chaque endroit où il décroche. Vous recevez un document court, pas un rapport de cent pages.',
     features: [
       { title: 'Vos pages', desc: 'Celles qui attirent des visiteurs, celles que Google montre trop peu, celles qui ne mènent nulle part.' },
@@ -527,7 +527,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: '1 490€',
     priceNote: 'prix fixe, 590€ par lot de cinq pages en plus',
     tagline: 'Vos meilleures pages méritent plus de clics. Je choisis dix pages avec vos données, je les réécris et je mesure l’effet huit semaines plus tard.',
-    problem: 'Google connaît déjà vos pages. Il les montre trop bas, ou personne ne clique dessus.',
+    problem: 'Améliorer la position et le taux de clic de vos pages déjà indexées.',
     description: 'Refaire tout le site coûte cher et prend du temps. Je cherche plutôt les pages proches du but, celles qu’un travail court peut faire remonter.',
     features: [
       { title: 'Le choix des pages', desc: 'Fait avec vos données Search Console, pas à l’intuition.' },
@@ -570,7 +570,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: '2 400€',
     priceNote: 'prix fixe pour trois parcours',
     tagline: 'Chaque demande reçoit une suite. Un document téléchargé, un devis sans réponse : le bon message part au bon moment.',
-    problem: 'Quelqu’un télécharge votre documentation ou demande un devis. Que reçoit-il ensuite ?',
+    problem: 'Assurer un suivi systématique de chaque demande entrante et de chaque devis.',
     description: 'Je pars des situations que vous vivez déjà, je dessine la suite de chacune, puis je la règle dans votre outil. Vous relisez tous les messages avant le premier envoi.',
     features: [
       { title: 'Trois situations dessinées', desc: 'De la première demande jusqu’à la réponse de votre équipe.' },
@@ -611,7 +611,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: '1 900€',
     priceNote: 'prix fixe, 390€ par page ou source en plus',
     tagline: 'Vos chiffres répondent à vos questions. Trois pages, trois sources, une question par page. Vous les lisez sans moi.',
-    problem: 'Vos chiffres sont dans plusieurs outils, et chaque bilan se refait à la main.',
+    problem: 'Centraliser vos indicateurs et supprimer les bilans refaits à la main.',
     description: 'On commence par vos questions, pas par les graphiques. Chaque page répond à une seule, avec des totaux contrôlés dans l’outil d’origine.',
     features: [
       { title: 'Trois pages', desc: 'Une question par page, choisie avec vous.' },
@@ -652,7 +652,7 @@ export const SERVICES_DATA: ServiceData[] = [
     price: 'dès 2 900€',
     priceNote: 'projet pilote, hébergement 60€/mois',
     tagline: 'L’IA répond avec vos vraies données. Je relie un assistant à vos informations publiques et je compare ses réponses avant et après.',
-    problem: 'Interrogé sur vos produits, un assistant IA répond de mémoire. Il peut se tromper.',
+    problem: 'Fiabiliser les réponses des assistants IA sur vos produits avec vos données.',
     description: 'Le connecteur lui donne accès à vos informations publiques et à jour. C’est un projet pilote : on commence petit, on compare, puis vous décidez de la suite.',
     features: [
       { title: 'Une source publique', desc: 'Votre catalogue, vos fiches ou vos points de vente.' },

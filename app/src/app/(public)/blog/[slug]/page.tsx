@@ -1,4 +1,4 @@
-import Chemin from '@/components/vm/Chemin'
+import CtaSection from '@/components/home/CtaSection'
 ﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -242,7 +242,7 @@ export default async function BlogArticlePage({ params }: Props) {
         </div>
       </div>
     </article>
-    <Chemin titre="Passer à la pratique" />
+      <CtaSection sansPhoto />
     </>
   )
 }

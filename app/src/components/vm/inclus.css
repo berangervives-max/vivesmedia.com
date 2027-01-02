@@ -1,0 +1,29 @@
+.inc > ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.inc > ul > li { position: relative; overflow: hidden; background: #fff; border: 1px solid #e4e2dc; border-radius: 16px; padding: 26px; box-shadow: 0 18px 44px -34px rgba(40,30,15,.35); transition: transform .25s, box-shadow .25s, border-color .25s; }
+.inc > ul > li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ff5c22; transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+.inc > ul > li:hover { transform: translateY(-4px); border-color: #d6d2c8; box-shadow: 0 30px 56px -34px rgba(40,30,15,.4); }
+.inc > ul > li:hover::before { transform: scaleX(1); }
+.inc-i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #fff1ea; color: #d9460f; margin-bottom: 18px; }
+.inc-i svg { width: 24px; height: 24px; stroke-width: 1.8; }
+.inc h3 { margin: 0 0 6px; font: 600 20px/1.2 var(--font-archivo), Arial, sans-serif; letter-spacing: -.02em; color: #141414; }
+.inc p { margin: 0; color: #55554f; font-size: 16px; line-height: 1.45; }
+.inc-x { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.inc-x ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.inc-x li { border: 1px dashed #b9b6ae; border-radius: 99px; padding: 6px 12px; font-size: 14px; color: #55554f; }
+@media (prefers-reduced-motion: no-preference) {
+  .inc[data-vu] > ul > li { animation: inc-a .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 70ms); }
+  .inc[data-vu] .inc-i { animation: inc-p .45s cubic-bezier(.2,1.6,.4,1) backwards; animation-delay: calc(var(--i) * 70ms + .25s); }
+}
+@keyframes inc-a { from { opacity: 0; transform: translateY(22px); } } @keyframes inc-p { from { transform: scale(.3) rotate(-18deg); } }
+@media (max-width: 1000px) { .inc > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Téléphone : une seule fiche, une ligne par élément, tout visible sans glisser. */
+@media (max-width: 640px) {
+  .inc > ul { grid-template-columns: minmax(0, 1fr); gap: 0; background: #fff; border: 1px solid #e4e2dc; border-radius: 16px; padding: 0 14px; }
+  .inc > ul > li { display: flex; gap: 14px; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 14px 0; }
+  .inc > ul > li + li { border-top: 1px solid #eceae5; }
+  .inc > ul > li::before, .inc > ul > li:hover::before { display: none; }
+  .inc > ul > li:hover { transform: none; box-shadow: none; }
+  .inc-i { width: 38px; height: 38px; border-radius: 10px; margin: 0; flex: none; }
+  .inc-i svg { width: 19px; height: 19px; }
+  .inc h3 { font-size: 16px; margin-bottom: 2px; } .inc p { font-size: 14px; line-height: 1.4; }
+}

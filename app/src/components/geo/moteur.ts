@@ -39,8 +39,8 @@ export function animer(el, etat, montrer) {
       repos.sort((a, b) => P[a * 7 + 5] - P[b * 7 + 5]); // du plus proche au plus loin de la réponse
       fond.width = toile.width; fond.height = toile.height; fctx.setTransform(toile.width / L, 0, 0, toile.height / H, 0, 0);
       for (const i of repos) {
-        const j = i * 7, net = P[j + 6], m = 24 + Math.round(2.6 * net) * 6.5;
-        fctx.fillStyle = `rgb(${m | 0},${m | 0},${(m - 2) | 0})`; fctx.beginPath(); fctx.arc(P[j], P[j + 1], 0.72 * (0.4 + net * 0.6), 0, 6.2832); fctx.fill();
+        const j = i * 7, net = P[j + 6], m = 236 - Math.round(2.6 * net) * 6.5;
+        fctx.fillStyle = `rgb(${m | 0},${(m - 2) | 0},${(m - 7) | 0})`; fctx.beginPath(); fctx.arc(P[j], P[j + 1], 0.72 * (0.4 + net * 0.6), 0, 6.2832); fctx.fill();
       }
     };
     const dessiner = (T) => {
@@ -72,7 +72,7 @@ export function animer(el, etat, montrer) {
         let p = paquets.get(cle); if (!p) { p = new Path2D(); paquets.set(cle, p); }
         p.moveTo(X + taille, Y); p.arc(X, Y, taille, 0, 6.2832);
       }
-      paquets.forEach((p, cle) => { const q = (cle % 21) / 20, v = 24 + Math.floor(cle / 21) * 6.5, m = (s, e) => Math.round(s + (e - s) * q); ctx.fillStyle = 'rgb(' + m(v, 255) + ',' + m(v, 92) + ',' + m(v - 2, 34) + ')'; ctx.fill(p); });
+      paquets.forEach((p, cle) => { const q = (cle % 21) / 20, v = 230 - Math.floor(cle / 21) * 3, m = (s, e) => Math.round(s + (e - s) * q); ctx.fillStyle = 'rgb(' + m(v, 255) + ',' + m(v - 2, 92) + ',' + m(v - 7, 34) + ')'; ctx.fill(p); });
     };
     const arret = () => calme.matches || etat.current.pause;
     const boucle = (ms) => {

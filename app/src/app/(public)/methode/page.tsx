@@ -1,4 +1,3 @@
-import Chemin from '@/components/vm/Chemin'
 import type { Metadata } from 'next'
 import { Ouverture } from '@/components/vm/Blocs'
 import Methode, { type Etape } from '@/components/vm/Methode'
@@ -23,7 +22,6 @@ export default function MethodePage() {
     <>
       <Ouverture titre="Regardez votre site se construire" texte="Cinq étapes, et votre accord avant chacune d’elles. Rien n’avance sans que vous l’ayez vu." />
       <section className="vm-s vm-noir me"><div className="vm-w"><h2 className="sr-only">Les cinq étapes</h2><Methode etapes={ETAPES} /></div></section>
-      <Chemin titre="Ce que je peux construire avec vous" />
       <CtaSection sansPhoto />
     </>
   )

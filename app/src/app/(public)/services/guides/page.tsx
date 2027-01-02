@@ -1,4 +1,4 @@
-import Chemin from '@/components/vm/Chemin'
+import Voisins from '@/components/vm/Voisins'
 import type { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
 import '../fiche-chatgpt/fiche.css'
@@ -93,7 +93,7 @@ export default function GuidesPage() {
       </section>
 
       <Questions titre="Avant d’acheter" items={FAQ} gris={false} />
-      <Chemin ici="/services/guides" titre="Après les fiches" />
+      <Voisins ici="/services/guides" />
       <CtaSection sansPhoto titre="Une question sur les guides ?" />
     </Page>
   )
