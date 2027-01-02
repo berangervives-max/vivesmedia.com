@@ -1,24 +1,38 @@
 .mrep { display: none; }
 @media (max-width: 760px) {
   .ge-a .heros .carte-pc { display: none !important; }
-  .mrep { display: flex; flex-direction: column; gap: 10px; position: relative; background: #fff; border: 1px solid #e7e4dd; border-radius: 20px; padding: 14px; box-shadow: 0 24px 50px -30px rgba(40,30,15,.35); }
+  .mrep { display: flex; flex-direction: column; gap: 10px; position: relative; background: #fff; border: 1px solid #e7e4dd; border-radius: 22px; padding: 14px; box-shadow: 0 24px 50px -30px rgba(40,30,15,.35); }
   .mrep p { margin: 0; }
   .mrep-tete { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .mrep-tete img { width: 20px; height: 20px; }
   .mrep-tete strong { font-weight: 600; }
   .mrep-tete span { margin-left: auto; font-size: 12px; color: #5c5c58; }
-  .mrep-q { align-self: flex-end; max-width: 90%; background: #f0efeb; border-radius: 18px 18px 4px 18px; padding: 10px 14px; font-size: 14px; line-height: 1.35; }
-  .mrep-r { display: grid; }
-  .mrep-vue { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 8px; font-size: 15px; visibility: hidden; opacity: 0; transform: translateY(10px); }
-  .mrep-vue[data-on=true] { visibility: visible; opacity: 1; transform: none; }
-  .mrep-fiche { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: #f4f4f2; border-radius: 14px; padding: 12px 14px; line-height: 1.35; }
+  .mrep-lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Hauteur fixe : rien ne bouge autour pendant que la conversation s'écrit. */
+  .mrep-fil { display: flex; flex-direction: column; gap: 10px; height: 262px; overflow: hidden; font-size: 14px; line-height: 1.35; }
+  .mrep-q { align-self: flex-end; max-width: 90%; background: #f0efeb; border-radius: 18px 18px 4px 18px; padding: 9px 14px; transform-origin: 100% 100%; }
+  .mrep-r { display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .mrep-points { position: absolute; top: 0; left: 0; display: flex; gap: 4px; background: #f4f4f2; border-radius: 14px; padding: 10px 12px; }
+  .mrep-points i { width: 7px; height: 7px; border-radius: 50%; background: #6b6b66; }
+  .mrep-texte span { white-space: pre-wrap; }
+  .mrep-fiche { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: #f4f4f2; border-radius: 14px; padding: 12px 14px; }
   .mrep-fiche strong { font: 600 19px/1.15 var(--font-archivo), Arial, sans-serif; letter-spacing: -.02em; }
-  .mrep-fiche span { font-size: 14px; color: #4d4d49; }
+  .mrep-fiche span { font-size: 13px; color: #4d4d49; }
+  .mrep-fiche em { font-style: normal; font-size: 12px; background: #fff; border-radius: 20px; padding: 3px 10px; margin-top: 5px; }
   .mrep-vous { background: #FF5C22; }
-  .mrep-vous strong { font-size: 25px; letter-spacing: -.035em; }
+  .mrep-vous strong { font-size: 23px; letter-spacing: -.035em; }
   .mrep-vous span { color: #141414; }
-  .mrep-vous em { font-style: normal; font-size: 12px; background: #141414; color: #fff; border-radius: 20px; padding: 4px 10px; margin-top: 6px; }
-  .mrep-absent { border: 1px dashed #77776f; border-radius: 14px; padding: 10px 16px; font-weight: 600; font-size: 14px; }
+  .mrep-vous em { background: #141414; color: #fff; }
+  .mrep-absent { align-self: flex-start; border: 1px dashed #77776f; border-radius: 14px; padding: 8px 14px; font-weight: 600; font-size: 13px; }
+  .mrep [data-on=false] { opacity: 0; visibility: hidden; }
+  .mrep-q[data-on=false], .mrep-fiche[data-on=false] { transform: translateY(14px) scale(.94); }
+  .mrep-saisie { display: flex; align-items: center; gap: 8px; border: 1px solid #dddbd5; border-radius: 26px; padding: 5px 5px 5px 14px; font-size: 13px; color: #6b6b66; }
+  .mrep-saisie span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-start; }
+  .mrep-saisie[data-plein=true] span { color: #141414; justify-content: flex-end; }
+  .mrep-saisie[data-plein=true] span { white-space: pre; }
+  .mrep-saisie i { width: 1.5px; height: 16px; background: #FF5C22; margin-left: 1px; flex: none; }
+  .mrep-saisie b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #ecece9; font-weight: 600; font-size: 16px; }
+  .mrep-saisie[data-plein=true] b { background: #141414; color: #fff; }
   .mrep-choix { display: grid; grid-template-columns: 1fr 1fr; position: relative; background: #ecece9; border-radius: 40px; padding: 4px; }
   .mrep-choix::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 40px; background: #141414; }
   .mrep-choix[data-avec=true]::before { transform: translateX(100%); }
@@ -26,7 +40,14 @@
   .ge-a .heros .corps .mrep-choix button[aria-pressed=true] { color: #fff; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .mrep-vue { transition: opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; }
+  .mrep-q, .mrep-fiche, .mrep-absent { transition: opacity .25s, transform .45s cubic-bezier(.2,1.2,.4,1), visibility .25s; }
+  .mrep-texte span { transition: opacity .25s, visibility .25s; }
+  .mrep-points i { animation: mrep-point 1s infinite ease-in-out; }
+  .mrep-points i:nth-child(2) { animation-delay: .15s; }
+  .mrep-points i:nth-child(3) { animation-delay: .3s; }
+  .mrep-saisie i { animation: mrep-curseur 1s steps(1) infinite; }
   .mrep-choix::before { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   .mrep-choix button { transition: color .3s; }
 }
+@keyframes mrep-point { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes mrep-curseur { 50% { opacity: 0; } }

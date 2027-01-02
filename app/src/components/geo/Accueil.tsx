@@ -144,17 +144,17 @@ export default function Accueil({ prix }: { prix: Prix }) {
 <p className="accroche" style={{ margin: "0", fontSize: "21px", lineHeight: "1.45", color: "#4d4d49", maxWidth: "27em" }}><strong style={{ display: "block", fontWeight: "600", color: "#141414" }}>Vos clients leur demandent qui appeler.</strong>{' '}<span className="pc">Si votre entreprise n’est pas citée, un concurrent l’est à votre place. <span className="pc">Je travaille votre site pour que la réponse puisse être vous.</span></span></p>
 <div className="choix" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "20px", maxWidth: "580px", marginTop: "10px" }}>
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-<Link className="b" href="/contact?sujet=geo" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", textAlign: "center", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}>Tester ma visibilité</Link>
+<Link className="b" href="/contact?sujet=geo" style={{ background: "#FF5C22", color: "#141414", textDecoration: "none", textAlign: "center", fontWeight: "600", padding: "16px 26px", borderRadius: "6px" }}><span className="lib">Tester ma visibilité<small>Gratuit · réponse sous 24 h ouvrées</small></span><span className="rond" aria-hidden="true">→</span></Link>
 <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.4", color: "#4d4d49" }}><strong style={{ fontWeight: "600", color: "#141414" }}>Gratuit.</strong>{' '}<span className="pc">Trois questions de vos clients, et la réponse que ChatGPT leur donne.</span></p>
 </div>
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-<Link className="l" href="/services" style={{ background: "#fff", border: "1px solid #cfccc4", textDecoration: "none", textAlign: "center", fontWeight: "600", padding: "15px 20px", borderRadius: "6px" }}>Voir les offres et prix</Link>
+<Link className="l" href="/services" style={{ background: "#fff", border: "1px solid #cfccc4", textDecoration: "none", textAlign: "center", fontWeight: "600", padding: "15px 20px", borderRadius: "6px" }}>Voir les offres et prix<span className="rond" aria-hidden="true">→</span></Link>
 <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.4", color: "#4d4d49" }}><strong style={{ fontWeight: "600", color: "#141414" }}>GEO : 490 €/mois,</strong>{' '}3 mois minimum.</p>
 </div>
 </div>
 <div className="humain" style={{ display: "flex", alignItems: "center", gap: "18px", marginTop: "14px", maxWidth: "580px" }}><img loading="lazy" src="/images/geo/portrait.webp" alt="Portrait de Béranger Vivès" style={{ width: "84px", height: "84px", objectFit: "cover", borderRadius: "6px", flex: "none" }} /><p style={{ margin: "0", lineHeight: "1.4", color: "#4d4d49" }}><strong style={{ display: "block", fontWeight: "600", color: "#141414" }}>Derrière vivesmedia, il y a moi : Béranger Vivès.</strong>{' '}<span className="pc">Vous me parlez directement, du premier appel à la mise en ligne.</span></p></div>
 </div>
-<Reponse avec={avec} question={v.question} raison={v.raison} autre={v.raison1} choisir={x => { etat.current.choisi = true; montrer(x) }} />
+<Reponse question={v.question} raison={v.raison} autre={v.raison1} />
 <div ref={reponse} className="carte-pc" style={{ background: "#fff", color: "#141414", borderRadius: "6px", position: "relative", border: "1px solid #e7e4dd", boxShadow: "0 30px 70px -32px rgba(40,30,15,.28), 0 2px 8px rgba(40,30,15,.05)" }}>
 <div className="onglets" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
 <button type="button" onClick={v.voirC} aria-pressed={v.estC} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "88px", padding: "0 12px", border: "0", borderRadius: "6px 0 0 0", background: v.fondC, color: "#141414", font: "600 23px var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em", cursor: "pointer" }}><img src="/images/geo/chatgpt.svg" alt="" style={{ width: "38px", height: "38px", objectFit: "contain", flex: "none" }} />ChatGPT</button>
