@@ -6,7 +6,7 @@ import Chemin from '@/components/vm/Chemin'
 import { animer } from './moteur'
 import { attendre, calme, compter, ENTRE, jouer, PASSE, POSE, scene } from './mouvement'
 
-const SITES = [['Vives Reports', 'Le site de mon frère, guide à Rome'], ['Yannis Amielh', 'Site client, mannequin'], ['Cadence', 'Concept, studio de sport']]
+const SITES = [['Vives Reports', 'Le site de mon frère, guide à Rome', 'vives-reports'], ['Yannis Amielh', 'Site client, mannequin', 'yannis-amielh'], ['Cadence', 'Concept, studio de sport', 'cadence']]
 
 export type Prix = { vitrine: string; catalogue: string; ecommerce: string }
 
@@ -207,7 +207,8 @@ export default function Accueil({ prix }: { prix: Prix }) {
 <div className="choixsite" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>{v.sites.map((x, i) => <Fragment key={i}><button type="button" onClick={x.voir} aria-pressed={x.on} style={{ flex: "1 0 auto", minHeight: "56px", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "center", gap: "6px", padding: "18px 22px", borderRadius: "6px", border: `1px solid ${x.bord}`, background: x.fond, color: x.encre, font: "400 18px/1.35 var(--font-inter-tight), Arial, sans-serif", cursor: "pointer" }}><strong style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.03em" }}>{x.nom}</strong><span className="quoi">{x.quoi}</span></button></Fragment>)}</div>
 <div className="ecran" style={{ display: "grid" }}><img aria-hidden={site !== 0} loading="lazy" src="/images/geo/vives-reports.webp" alt="Page d’accueil du site Vives Reports" style={{ gridArea: "1 / 1", clipPath: volet(0), transition: `clip-path .7s ${PASSE}`, width: "100%", aspectRatio: "8 / 5", objectFit: "cover", objectPosition: "top", boxSizing: "border-box", border: "1px solid #d9d9d5", borderRadius: "6px", display: "block" }} />
 <img aria-hidden={site !== 1} loading="lazy" src="/images/geo/yannis.webp" alt="Page d’accueil du site de Yannis Amielh" style={{ gridArea: "1 / 1", clipPath: volet(1), transition: `clip-path .7s ${PASSE}`, width: "100%", aspectRatio: "8 / 5", objectFit: "cover", objectPosition: "top", boxSizing: "border-box", border: "1px solid #d9d9d5", borderRadius: "6px", display: "block" }} />
-<img aria-hidden={site !== 2} loading="lazy" src="/images/geo/cadence.webp" alt="Page d’accueil du concept Cadence" style={{ gridArea: "1 / 1", clipPath: volet(2), transition: `clip-path .7s ${PASSE}`, width: "100%", aspectRatio: "8 / 5", objectFit: "cover", objectPosition: "top", boxSizing: "border-box", border: "1px solid #d9d9d5", borderRadius: "6px", display: "block" }} /></div>
+<img aria-hidden={site !== 2} loading="lazy" src="/images/geo/cadence.webp" alt="Page d’accueil du concept Cadence" style={{ gridArea: "1 / 1", clipPath: volet(2), transition: `clip-path .7s ${PASSE}`, width: "100%", aspectRatio: "8 / 5", objectFit: "cover", objectPosition: "top", boxSizing: "border-box", border: "1px solid #d9d9d5", borderRadius: "6px", display: "block" }} />
+<Link className="voir" href={`/realisations/${SITES[site][2]}`}>Voir ce projet <span aria-hidden="true">→</span></Link></div>
 </div>
 <p style={{ margin: "18px 0 0", color: "#4d4d49" }}>Deux sites en ligne et un concept.{' '}<Link href="/realisations" style={{ color: "#141414", fontWeight: "600" }}>Voir toutes les réalisations</Link></p>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "12px 16px", marginTop: "32px", paddingTop: "24px", borderTop: "1px solid #c9c9c5" }}>
@@ -215,10 +216,14 @@ export default function Accueil({ prix }: { prix: Prix }) {
 <p style={{ margin: "0", color: "#4d4d49" }}><strong style={{ display: "block", fontWeight: "600", color: "#141414" }}>Vous n’avez qu’un interlocuteur</strong><span className="pc">Moi, du premier appel à la mise en ligne.</span></p>
 <p style={{ margin: "0", color: "#4d4d49" }}><strong style={{ display: "block", fontWeight: "600", color: "#141414" }}>Le devis est gratuit, sans engagement</strong><span className="pc">Je vous réponds sous 24 h ouvrées.</span></p>
 </div>
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "16px", marginTop: "32px" }}>
-<Link className="l" href="/services/site-vitrine" style={{ display: "flex", flexDirection: "column", gap: "6px", background: "#fff", border: "1px solid #d9d9d5", borderRadius: "6px", padding: "20px 22px", textDecoration: "none" }}><span style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Site vitrine</span><span style={{ color: "#4d4d49" }}>Vos clients comprennent et vous contactent</span><strong style={{ font: "500 26px/1.25 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.03em", marginTop: "8px" }}>dès {prix.vitrine}</strong><span style={{ marginTop: "14px", fontWeight: "600" }}>Voir le site vitrine  <span className="fl" aria-hidden="true">→</span></span></Link>
-<Link className="l" href="/services/site-catalogue" style={{ display: "flex", flexDirection: "column", gap: "6px", background: "#fff", border: "1px solid #d9d9d5", borderRadius: "6px", padding: "20px 22px", textDecoration: "none" }}><span style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Site catalogue</span><span style={{ color: "#4d4d49" }}>Vos clients voient vos produits avant d’appeler</span><strong style={{ font: "500 26px/1.25 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.03em", marginTop: "8px" }}>dès {prix.catalogue}</strong><span style={{ marginTop: "14px", fontWeight: "600" }}>Voir le site catalogue  <span className="fl" aria-hidden="true">→</span></span></Link>
-<Link className="l" href="/services/site-ecommerce" style={{ display: "flex", flexDirection: "column", gap: "6px", background: "#fff", border: "1px solid #d9d9d5", borderRadius: "6px", padding: "20px 22px", textDecoration: "none" }}><span style={{ font: "600 24px/1.2 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.02em" }}>Boutique en ligne</span><span style={{ color: "#4d4d49" }}>Vos clients commandent et paient en ligne</span><strong style={{ font: "500 26px/1.25 var(--font-archivo), Arial, sans-serif", letterSpacing: "-0.03em", marginTop: "8px" }}>dès {prix.ecommerce}</strong><span style={{ marginTop: "14px", fontWeight: "600" }}>Voir la boutique  <span className="fl" aria-hidden="true">→</span></span></Link>
+<div className="of">
+{([['site-vitrine', 'vitrine', 'Site vitrine', 'Vos clients comprennent et vous contactent', prix.vitrine, 'Voir le site vitrine'], ['site-catalogue', 'catalogue', 'Site catalogue', 'Vos clients voient vos produits avant d’appeler', prix.catalogue, 'Voir le site catalogue'], ['site-ecommerce', 'boutique', 'Boutique en ligne', 'Vos clients commandent et paient en ligne', prix.ecommerce, 'Voir la boutique']] as const).map(([slug, type, nom, texte, montant, action]) => (
+<Link key={slug} href={`/services/${slug}`} className="of-c">
+<span className={`of-m of-${type}`} aria-hidden="true"><i /><i /><i /><i /><i /></span>
+<span className="of-t"><strong>{nom}</strong><span>{texte}</span><b>dès {montant}</b></span>
+<span className="of-a">{action} <span aria-hidden="true">→</span></span>
+</Link>
+))}
 </div>
 </div>
 </section>

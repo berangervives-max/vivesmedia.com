@@ -10,6 +10,7 @@ import Paiement from '@/components/ui/Paiement'
 import { VISUEL } from '@/components/vm/Visuels'
 import Arrivee from '@/components/vm/Arrivee'
 import Inclus from '@/components/vm/Inclus'
+import Outils from '@/components/vm/Outils'
 import { Capture, Navigateur, Telephone } from '@/components/vm/Ecrans'
 import { Etapes, Ouverture, Questions } from '@/components/vm/Blocs'
 import { net } from '@/components/vm/texte'
@@ -79,6 +80,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <Inclus items={s.features} exclus={s.exclus} />
         </div>
       </section>
+
+      <Outils />
 
       {s.pricing && (
         <section className="vm-s vm-noir">

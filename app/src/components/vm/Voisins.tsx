@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { BRANCHES } from './Chemin'
+import { BRANCHES } from './branches'
 import './chemin.css'
 
 /** En bas d’une page d’offre : les seules pages de la même branche, et le retour au plan complet. */

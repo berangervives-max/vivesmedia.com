@@ -66,3 +66,18 @@
 .vo a.vo-t { background: #141414; border-color: #141414; color: #fff; }
 .vo svg { width: 16px; height: 16px; }
 .ch .ch-depart, .ch .ch-depart b, .ch .ch-depart span { text-decoration: none !important; }
+/* Branche allumée : sa ligne circule jusqu'à la carte, la carte se soulève. */
+.ch ol > li { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s; }
+.ch ol > li[data-on] { border-color: #ff5c22; box-shadow: 0 18px 40px -18px rgba(255, 92, 34, .55); }
+.ch-logos img { transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
+.ch ul svg { transition: transform .25s; } .ch ul a:hover svg { transform: translateX(5px); }
+@media (min-width: 761px) {
+  .ch ol > li[data-on] .ch-logos img { transform: translateY(-3px) scale(1.08); }
+  .ch ol > li[data-on]::before { width: 4px; left: calc(50% - 2px); height: 28px; background: repeating-linear-gradient(180deg, #ff5c22 0 8px, #ffc2a8 8px 16px) 0 0 / 4px 16px; }
+  .ch ol > li[data-on]::after { height: 4px; bottom: calc(100% + 26px); background: #ff5c22; }
+}
+@media (max-width: 760px) { .ch ol > li[data-on]::before { height: 4px; left: -14px; } }
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 761px) { .ch-a ol > li[data-on]::before { animation: ch-flux .6s linear infinite; animation-delay: 0s; } }
+}
+@keyframes ch-flux { to { background-position: 0 16px; } }
