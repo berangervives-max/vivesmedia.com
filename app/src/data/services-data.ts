@@ -15,8 +15,8 @@ export type ServiceData = {
   pricing?: { name: string; price: string; note?: string; features: string[]; highlighted?: boolean }[]
   /** Ce que l’offre ne comprend pas, écrit avant l’achat. */
   exclus?: string[]
-  /** Résultat obtenu en entreprise, avec sa source. Ce n’est pas un client de l’agence. */
-  resultat?: { valeur: string; titre: string; texte: string; source: string; ancre: string }
+  /** Affiche la ligne de preuve sous la description. */
+  methode?: boolean
   process: { step: string; title: string; desc: string }[]
   faq: { q: string; a: string }[]
 }
@@ -286,7 +286,7 @@ export const SERVICES_DATA: ServiceData[] = [
   {
     slug: 'seo',
     num: '08',
-    title: 'Suivi Google et IA',
+    title: 'Suivi GEO',
     price: '490€/mois',
     priceNote: 'abonnement mensuel, sans engagement après 3 mois',
     tagline: 'Être trouvé sur Google et cité par les IA, mois après mois.',
@@ -483,7 +483,7 @@ export const SERVICES_DATA: ServiceData[] = [
   {
     slug: 'diagnostic',
     num: '10',
-    title: 'Diagnostic',
+    title: 'Audit de site',
     price: '490€',
     priceNote: 'déduits de la mission suivante si vous la commandez sous 60 jours',
     tagline: 'Où perdez-vous des demandes ? Je passe en revue vos pages, vos formulaires et vos relances. Vous repartez avec cinq actions, dans l’ordre.',
@@ -508,7 +508,6 @@ export const SERVICES_DATA: ServiceData[] = [
     ], no: [
       { text: 'Vous n’avez pas encore de site : commencez par le site vitrine', link: '/services/site-vitrine' },
     ] },
-    resultat: { valeur: '1 451', titre: 'pages passées en revue avant d’en choisir 27', texte: 'Dans le groupe industriel où je travaille, tout a commencé par cette analyse. Elle a montré où un effort court rapportait le plus.', source: 'Analyse menée à l’automne 2026.', ancre: 'analyse' },
     process: [
       { step: '01', title: 'Vous commandez', desc: 'En ligne, en deux minutes. Je vous écris pour les accès, en lecture seule.' },
       { step: '02', title: 'Je passe tout en revue', desc: 'Pages, formulaires, relances et mesure.' },
@@ -549,9 +548,9 @@ export const SERVICES_DATA: ServiceData[] = [
       'Vous pouvez faire relire les textes par quelqu’un du métier',
     ], no: [
       { text: 'Votre site vient d’ouvrir : le suivi mensuel est plus adapté', link: '/services/seo' },
-      { text: 'Vous ne savez pas si le problème vient des pages : commencez par le diagnostic', link: '/services/diagnostic' },
+      { text: 'Vous ne savez pas si le problème vient des pages : commencez par l’audit de site', link: '/services/diagnostic' },
     ] },
-    resultat: { valeur: '+31 %', titre: 'de clics Google sur 27 pages réécrites', texte: 'Leur position moyenne est passée de 7,4 à 6,6. J’ai utilisé cette méthode dans le groupe industriel où je travaille.', source: 'Search Console, 19 octobre au 1er novembre comparés au 7 au 20 décembre 2026.', ancre: 'analyse' },
+    methode: true,
     process: [
       { step: '01', title: 'Je choisis les dix pages', desc: 'Vous validez la liste avant que j’écrive.' },
       { step: '02', title: 'Je réécris', desc: 'Vous relisez chaque texte. Aucun fait n’est ajouté sans source.' },
@@ -560,7 +559,6 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faq: [
       { q: 'Garantissez-vous le même résultat ?', a: 'Non. Chaque site a son marché et son point de départ. Je m’engage sur le travail, le délai et une mesure faite de la même façon avant et après.' },
-      { q: 'Ce résultat vient-il d’un de vos clients ?', a: 'Non. Il vient d’un groupe industriel où je travaille au marketing, en parallèle de Vives Media. La méthode est la même, appliquée à vos données.' },
       { q: 'Pourquoi dix pages et pas tout le site ?', a: 'Quelques pages apportent souvent l’essentiel des visites. Dix pages suffisent pour voir si la méthode marche chez vous.' },
       { q: 'Et les réponses des IA ?', a: 'Une réponse claire en haut de page aide aussi les assistants à vous citer. Personne ne peut le garantir.' },
     ],
@@ -593,7 +591,7 @@ export const SERVICES_DATA: ServiceData[] = [
     ], no: [
       { text: 'Vous voulez aussi relier devis, agenda et paiement : regardez l’automatisation', link: '/services/crm-automatisation' },
     ] },
-    resultat: { valeur: '+105 %', titre: 'de formulaires reçus en un an', texte: 'Dans le groupe industriel où je travaille, j’ai créé 30 envois et parcours automatiques, avec une version par métier. D’autres actions ont pu contribuer à cette hausse.', source: 'HubSpot, 1er au 21 décembre 2025 et 2026.', ancre: 'hubspot' },
+    methode: true,
     process: [
       { step: '01', title: 'On choisit trois situations', desc: 'Celles où vous perdez le plus de contacts.' },
       { step: '02', title: 'Je dessine et j’écris', desc: 'Vous relisez le chemin et chaque message.' },
@@ -604,7 +602,6 @@ export const SERVICES_DATA: ServiceData[] = [
       { q: 'Garantissez-vous le même résultat ?', a: 'Non. Chaque site a son marché et son point de départ. Je m’engage sur le travail, le délai et une mesure faite de la même façon avant et après.' },
       { q: 'Faut-il avoir HubSpot ?', a: 'Non. Je pars de l’outil en place. Si vous n’en avez pas, je vous en propose un adapté à votre volume.' },
       { q: 'Est-ce conforme au RGPD ?', a: 'Je vérifie l’accord des contacts avant tout envoi et chaque message permet de se désinscrire.' },
-      { q: 'Ce résultat vient-il d’un de vos clients ?', a: 'Non. Il vient d’un groupe industriel où je travaille au marketing, en parallèle de Vives Media. La méthode est la même, appliquée à vos données.' },
     ],
   },
   {
@@ -633,9 +630,8 @@ export const SERVICES_DATA: ServiceData[] = [
       'Vos chiffres viennent d’au moins deux outils',
       'Plusieurs personnes doivent lire les mêmes totaux',
     ], no: [
-      { text: 'Vous ne mesurez encore rien : commencez par le diagnostic', link: '/services/diagnostic' },
+      { text: 'Vous ne mesurez encore rien : commencez par l’audit de site', link: '/services/diagnostic' },
     ] },
-    resultat: { valeur: '4', titre: 'outils réunis dans un rapport de sept pages', texte: 'Dans le groupe industriel où je travaille, le rapport se met à jour chaque matin à 6 h. Un guide permet à l’équipe de continuer sans moi.', source: 'HubSpot, Salesforce, Analytics et Search Console, décembre 2026.', ancre: 'power-bi' },
     process: [
       { step: '01', title: 'On choisit trois questions', desc: 'Celles qui changent vos décisions.' },
       { step: '02', title: 'Je relie les sources', desc: 'En lecture seule.' },
@@ -676,9 +672,8 @@ export const SERVICES_DATA: ServiceData[] = [
       'Vos clients posent souvent les mêmes questions',
       'Vous acceptez de tester avant d’ouvrir à tous',
     ], no: [
-      { text: 'Vous voulez surtout être cité par les IA : le suivi Google et IA suffit', link: '/services/seo' },
+      { text: 'Vous voulez surtout être cité par les IA : le suivi GEO suffit', link: '/services/seo' },
     ] },
-    resultat: { valeur: '5', titre: 'profils de clients testés, du chantier au bureau d’études', texte: 'J’ai conçu un connecteur de ce type dans le groupe industriel où je travaille. Le parcours complet fonctionne dans Le Chat et Claude.', source: 'Projet en phase d’essai, décembre 2026.', ancre: 'connecteur' },
     process: [
       { step: '01', title: 'On choisit la source', desc: 'Publique, à jour et utile à vos clients.' },
       { step: '02', title: 'Je construis le connecteur', desc: 'À partir de zéro, sur vos propres informations.' },

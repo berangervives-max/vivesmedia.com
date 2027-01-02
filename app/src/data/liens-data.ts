@@ -33,11 +33,11 @@ export const POSTS_LIENS: PostLien[] = [
 export const NOMS_PAGES: Record<PageLien, string> = {
   'reprise-de-pages': 'La reprise de dix pages',
   'tableau-de-bord': 'Le tableau de bord',
-  seo: 'Le suivi Google et IA',
+  seo: 'Le suivi GEO',
   'parcours-email': 'Trois parcours d’emails',
   'formation-ia': 'La formation IA',
   'connecteur-ia': 'Le connecteur IA',
-  diagnostic: 'Le diagnostic du site',
+  diagnostic: 'L’audit du site',
   contact: 'Un premier échange',
 }
 

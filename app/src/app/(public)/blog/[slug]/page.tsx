@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const SERVICES_LINKS: { slug: string; label: string; kw: string[] }[] = [
   { slug: 'site-vitrine', label: 'Création de site vitrine', kw: ['vitrine', 'site web', 'développeur', 'next', 'landing'] },
   { slug: 'site-ecommerce', label: 'Site e-commerce', kw: ['commerce', 'ecommerce', 'e-commerce', 'boutique', 'vente', 'shopify', 'panier'] },
-  { slug: 'seo', label: 'Suivi Google et IA', kw: ['aeo', 'geo', 'chatgpt', 'perplexity', 'visibilité', 'générative', 'generative', 'llm', 'seo', 'référencement', 'referencement', 'google', 'recherche', 'trafic', 'mots-clés', 'mots cles', 'serp'] },
+  { slug: 'seo', label: 'Suivi GEO', kw: ['aeo', 'geo', 'chatgpt', 'perplexity', 'visibilité', 'générative', 'generative', 'llm', 'seo', 'référencement', 'referencement', 'google', 'recherche', 'trafic', 'mots-clés', 'mots cles', 'serp'] },
   { slug: 'reprise-de-pages', label: 'Reprise de 10 pages', kw: ['réécri', 'position', 'search console', 'clics'] },
   { slug: 'parcours-email', label: 'Parcours email', kw: ['email', 'newsletter', 'hubspot', 'relance'] },
   { slug: 'crm-automatisation', label: 'CRM & Automatisation IA', kw: ['automat', 'crm', 'workflow', 'n8n', 'pipeline', 'process', 'productivité', 'zapier'] },

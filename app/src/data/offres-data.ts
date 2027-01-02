@@ -24,7 +24,7 @@ export const BESOINS: Besoin[] = [
     id: 'commencer', court: 'Commencer', nom: 'Vous ne savez pas par où commencer',
     texte: 'Vous avez un site, mais peu de demandes. On cherche d’abord où elles se perdent.',
     offres: [
-      { id: 'diagnostic', href: '/services/diagnostic', nom: 'Diagnostic', recoit: 'Vos pages, formulaires et relances passés en revue, puis cinq actions classées et une heure en visio.', prix: '490 €', delai: '2 semaines après réception des accès', reglement: 'En ligne, à la commande. Déduit de la mission suivante sous 60 jours', enLigne: true, ensuite: ['reprise-de-pages', 'parcours-email'] },
+      { id: 'diagnostic', href: '/services/diagnostic', nom: 'Audit de site', recoit: 'Vos pages, formulaires et relances passés en revue, puis cinq actions classées et une heure en visio.', prix: '490 €', delai: '2 semaines après réception des accès', reglement: 'En ligne, à la commande. Déduit de la mission suivante sous 60 jours', enLigne: true, ensuite: ['reprise-de-pages', 'parcours-email'] },
     ],
   },
   {
@@ -42,7 +42,7 @@ export const BESOINS: Besoin[] = [
     texte: 'Vos clients cherchent sur Google et demandent conseil aux IA. Vous devez être dans la réponse.',
     offres: [
       { id: 'reprise-de-pages', href: '/services/reprise-de-pages', nom: 'Reprise de 10 pages', recoit: 'Dix pages choisies avec vos données, réécrites et mises en ligne. Une seule fois.', prix: '1 490 €', delai: '4 semaines environ, bilan 8 semaines plus tard', reglement: FIXE, ensuite: ['seo', 'parcours-email'] },
-      { id: 'seo', href: '/services/seo', nom: 'Suivi Google et IA', recoit: 'Une page travaillée, 20 recherches et 20 questions aux IA suivies, un rapport. Tous les mois.', prix: '490 €/mois', delai: 'Chaque mois, 3 mois minimum', reglement: 'Chaque mois, en ligne. 3 mois minimum, puis sans engagement', enLigne: true, ensuite: ['parcours-email', 'tableau-de-bord'] },
+      { id: 'seo', href: '/services/seo', nom: 'Suivi GEO', recoit: 'Une page travaillée, 20 recherches et 20 questions aux IA suivies, un rapport. Tous les mois.', prix: '490 €/mois', delai: 'Chaque mois, 3 mois minimum', reglement: 'Chaque mois, en ligne. 3 mois minimum, puis sans engagement', enLigne: true, ensuite: ['parcours-email', 'tableau-de-bord'] },
       { id: 'fiches', href: '/services/guides', nom: 'Fiches et publicités Google et ChatGPT', recoit: 'Je règle votre fiche (290 €) ou votre publicité (490 €) sur Google ou ChatGPT. Les quatre : 1 290 €.', prix: 'dès 290 €', delai: 'Premier contact sous 24 h, du lundi au vendredi', reglement: 'En ligne, à la commande. Budget publicitaire en plus', enLigne: true },
     ],
   },

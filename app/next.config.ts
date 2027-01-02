@@ -14,8 +14,10 @@ const nextConfig: NextConfig = {
       // Offres réunies dans le suivi Google et IA, et offre vidéo retirée.
       { source: "/services/visibilite-ia", destination: "/services/seo", permanent: true },
       { source: "/services/video-contenu-ia", destination: "/services", permanent: true },
-      // Prix et services réunis sur une seule page. Temporaire (307) : à passer en permanent après contrôle dans Search Console.
-      { source: "/tarifs", destination: "/services", permanent: false },
+      // Prix et services réunis sur une seule page. Permanent : Google affichait encore /tarifs et pas /services.
+      { source: "/tarifs", destination: "/services", permanent: true },
+      // Les missions sont expliquées dans chaque offre.
+      { source: "/resultats", destination: "/services", permanent: true },
       // Anciennes pages statiques du portfolio, remplacées par l'accès signé.
       { source: "/portfolio/index.html", destination: "/portfolio", permanent: false },
       { source: "/portfolio/connecteur-ia.html", destination: "/portfolio", permanent: false },

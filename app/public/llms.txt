@@ -1,23 +1,35 @@
 # vivesmedia.com
 
-> Studio web freelance basé à Avignon (Vaucluse, France). Création de sites internet sur-mesure — vitrines, e-commerce et catalogues — pensés pour convertir. Diagnostic, reprise de pages, parcours email, tableaux de bord et suivi Google et IA. Full remote, partout en France. Devis gratuit sous 24h.
+> GEO, sites internet et audits. Béranger Vives, freelance basé à Avignon, travaille à distance dans toute la France. Réponse sous 24 h ouvrées.
 
 Fondateur : Béranger Vives (SIREN 935306522). Contact : contact@vivesmedia.com.
 
-## Services & offres
-- [Services](https://vivesmedia.com/services) : sites vitrines, e-commerce, catalogues, missions marketing et automatisation
-- [Diagnostic](https://vivesmedia.com/services/diagnostic) : 490 €, cinq actions classées, déduit de la mission suivante sous 60 jours
+## GEO
+- [Suivi GEO](https://vivesmedia.com/services/seo) : ChatGPT, Gemini et Google, 490 €/mois
+- [Fiche d'entreprise dans ChatGPT](https://vivesmedia.com/services/fiche-chatgpt) : guide à 49 €, ou mise en place à 290 €
+- [Guides](https://vivesmedia.com/services/guides) : fiches et publicités Google et ChatGPT
+
+## Sites internet
+- [Site vitrine](https://vivesmedia.com/services/site-vitrine)
+- [Site catalogue](https://vivesmedia.com/services/site-catalogue)
+- [Boutique en ligne](https://vivesmedia.com/services/site-ecommerce)
+- [Maintenance](https://vivesmedia.com/services/maintenance)
+
+## Audits et services
+- [Audit de site](https://vivesmedia.com/services/diagnostic) : 490 €, déduit de la mission suivante sous 60 jours
 - [Reprise de 10 pages](https://vivesmedia.com/services/reprise-de-pages) : 1 490 €
-- [Parcours email](https://vivesmedia.com/services/parcours-email) : 2 400 € pour trois parcours
+- [Parcours email](https://vivesmedia.com/services/parcours-email) : 2 400 €
+- [Automatisation](https://vivesmedia.com/services/crm-automatisation) : dès 800 €
 - [Tableau de bord](https://vivesmedia.com/services/tableau-de-bord) : 1 900 €
 - [Connecteur IA](https://vivesmedia.com/services/connecteur-ia) : dès 2 900 €, projet pilote
-- [Fiche d'entreprise dans ChatGPT](https://vivesmedia.com/services/fiche-chatgpt) : guide interactif à 49 €, ou mise en place à 290 €
-- [Suivi Google et IA](https://vivesmedia.com/services/seo) : 490 €/mois
-- [Tarifs](https://vivesmedia.com/tarifs) : offres packagées et abonnements, paiement en ligne
-- [Freelance web en Vaucluse](https://vivesmedia.com/freelance-web-vaucluse) : intervention locale Avignon et alentours
-- [Réalisations](https://vivesmedia.com/realisations) : portfolio de projets clients
-- [À propos](https://vivesmedia.com/a-propos) : présentation du studio
-- [Contact / Devis gratuit](https://vivesmedia.com/contact)
+- [Formation](https://vivesmedia.com/services/formation-ia) : dès 290 €
+
+## Le site
+- [Offres et prix](https://vivesmedia.com/services)
+- [Réalisations](https://vivesmedia.com/realisations)
+- [Méthode](https://vivesmedia.com/methode)
+- [À propos](https://vivesmedia.com/a-propos)
+- [Contact et devis gratuit](https://vivesmedia.com/contact)
 
 ## Blog (guides)
 - [Prix création site internet 2026](https://vivesmedia.com/blog/prix-creation-site-internet-2026)

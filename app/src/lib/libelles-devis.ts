@@ -1,7 +1,7 @@
 // Libellés lisibles des choix du formulaire de contact (la base garde les identifiants).
 const LIBELLES: Record<string, string> = {
   'site-vitrine': 'Site vitrine', 'site-catalogue': 'Site catalogue', 'site-ecommerce': 'Site e-commerce',
-  'crm-automatisation': 'Automatisation', seo: 'Suivi Google et IA', diagnostic: 'Diagnostic', 'fiche-chatgpt': 'Fiche ChatGPT', 'guide-fiche-chatgpt': 'Guide fiche ChatGPT', 'guide-fiche-google': 'Guide fiche Google', 'guide-google-ads': 'Guide Google Ads', 'guide-publicite-chatgpt': 'Guide publicité ChatGPT', 'pack-guides': 'Pack des quatre guides',
+  'crm-automatisation': 'Automatisation', seo: 'Suivi GEO', diagnostic: 'Audit de site', 'fiche-chatgpt': 'Fiche ChatGPT', 'guide-fiche-chatgpt': 'Guide fiche ChatGPT', 'guide-fiche-google': 'Guide fiche Google', 'guide-google-ads': 'Guide Google Ads', 'guide-publicite-chatgpt': 'Guide publicité ChatGPT', 'pack-guides': 'Pack des quatre guides',
   'a-definir': 'À définir ensemble', fiches: 'Fiches et publicités Google et ChatGPT', 'fiche-google': 'Fiche Google', 'google-ads': 'Google Ads', 'publicite-chatgpt': 'Publicité ChatGPT', 'pack-mise-en-place': 'Pack mis en place', 'reprise-de-pages': 'Reprise de 10 pages',
   'parcours-email': 'Parcours email', 'tableau-de-bord': 'Tableau de bord', 'connecteur-ia': 'Connecteur IA', 'visibilite-ia': 'Visibilité dans les IA',
   'video-contenu-ia': 'Vidéos et contenus', 'formation-ia': 'Formation à l’IA', maintenance: 'Maintenance', rappel: 'Demande de rappel',

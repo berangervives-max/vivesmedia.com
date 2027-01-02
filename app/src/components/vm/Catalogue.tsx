@@ -37,7 +37,7 @@ export default function Catalogue({ besoins }: { besoins: Besoin[] }) {
 /** Les deux façons de commander, étape par étape. */
 export function Commander() {
   const voies = [
-    { titre: 'Vous payez en ligne', pour: 'Diagnostic, suivi, fiches, publicités, guides, formation et maintenance.', pas: ['Vous réglez par carte sur la page de l’offre', 'La facture arrive par email', 'Un guide s’ouvre tout de suite. Pour le reste, je vous écris pour démarrer'] },
+    { titre: 'Vous payez en ligne', pour: 'Audit, suivi, fiches, publicités, guides, formation et maintenance.', pas: ['Vous réglez par carte sur la page de l’offre', 'La facture arrive par email', 'Un guide s’ouvre tout de suite. Pour le reste, je vous écris pour démarrer'] },
     { titre: 'Vous demandez un devis', pour: 'Sites, reprise de pages, parcours email, tableau de bord et automatisation.', pas: ['Vous décrivez votre besoin en deux minutes', 'Le devis arrive sous 24 h, 48 h pour une automatisation', 'Le travail commence après votre accord et l’acompte'] },
   ]
   return (

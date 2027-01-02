@@ -69,21 +69,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       {vendue && <section className="es" aria-label="L’essentiel"><dl className="vm-w"><div><dt>Vous recevez</dt><dd>{net(vendue.recoit)}</dd></div><div><dt>Délai</dt><dd>{net(vendue.delai)}</dd></div><div><dt>Règlement</dt><dd>{net(vendue.reglement)}</dd></div></dl></section>}
 
-      {s.problem && <section className="vm-s vm-pb"><div className="vm-w"><h2>{net(s.problem)}</h2><p>{net(s.description)}</p></div></section>}
+      {s.problem && <section className="vm-s vm-pb"><div className="vm-w"><h2>{net(s.problem)}</h2><p>{net(s.description)}</p>{s.methode && <p><small>Une méthode que j’ai déjà appliquée en entreprise, avec un avant et un après mesurés.</small></p>}</div></section>}
 
-      {s.resultat && (
-        <section className="vm-s so">
-          <div className="vm-w">
-            <p className="so-n">{net(s.resultat.valeur)}</p>
-            <div>
-              <h2>{net(s.resultat.titre)}</h2>
-              <p>{net(s.resultat.texte)}</p>
-              <small>{net(s.resultat.source)}</small>
-              <Link href={`/resultats#${s.resultat.ancre}`} className="vm-lien">Voir comment j’ai procédé <ArrowRight aria-hidden /></Link>
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="vm-s vm-gris">
         <div className="vm-w">

@@ -14,7 +14,7 @@ export type BuyableOffer = {
 export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
   diagnostic: {
     slug: 'diagnostic',
-    name: 'Diagnostic — vivesmedia.com',
+    name: 'Audit de site — vivesmedia.com',
     amountCents: 49000,
     mode: 'payment',
   },
@@ -26,7 +26,7 @@ export const CHECKOUT_CATALOG: Record<string, BuyableOffer> = {
   },
   seo: {
     slug: 'seo',
-    name: 'Suivi Google et IA — vivesmedia.com',
+    name: 'Suivi GEO — vivesmedia.com',
     amountCents: 49000,
     mode: 'subscription',
   },

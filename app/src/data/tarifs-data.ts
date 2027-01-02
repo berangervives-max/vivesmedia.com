@@ -79,14 +79,14 @@ export const tarifsFaq: { q: string; a: string }[] = [
   },
   {
     q: 'Y a-t-il des frais cachés ou mensuels obligatoires ?',
-    a: "Non. Le prix de création est tout compris et annoncé d’avance. Les abonnements (suivi Google et IA, maintenance) sont facultatifs.",
+    a: "Non. Le prix de création est tout compris et annoncé d’avance. Les abonnements (suivi GEO, maintenance) sont facultatifs.",
   },
   {
-    q: 'Le diagnostic est-il remboursé ?',
+    q: 'L’audit de site est-il remboursé ?',
     a: "Il est déduit. Les 490€ sont retirés du prix de la mission suivante si vous la commandez dans les 60 jours.",
   },
   {
     q: 'Comment se règle une mission à prix fixe ?',
-    a: "40 % à la commande et 60 % à la livraison. Le diagnostic, la formation, les guides et les fiches se règlent en ligne à la commande, le suivi et la maintenance chaque mois.",
+    a: "40 % à la commande et 60 % à la livraison. L’audit, la formation, les guides et les fiches se règlent en ligne à la commande, le suivi et la maintenance chaque mois.",
   },
 ]

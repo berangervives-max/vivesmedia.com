@@ -49,7 +49,6 @@ export default function AProposPage() {
           <ol className="vm-pas vm-pas-l">
             {PARCOURS.map(p => <li key={p.titre}><span className="vm-pas-i">{p.logo ? <Image quality={90} src={p.logo} alt="" width={160} height={80} unoptimized={p.logo.endsWith('.svg')} /> : <Factory aria-hidden strokeWidth={1.4} />}</span><b>{p.quand}</b><h3>{p.titre}</h3><p>{p.texte}</p></li>)}
           </ol>
-          <p className="ap-r"><Link href="/resultats" className="vm-btn">Voir mes résultats en entreprise <ArrowRight aria-hidden /></Link></p>
         </div>
       </section>
 
